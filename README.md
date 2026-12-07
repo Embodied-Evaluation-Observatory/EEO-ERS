@@ -1,6 +1,6 @@
 # EEO-ERS — Reporting Standard for Real-Robot VLA Benchmarks
 
-**Status: draft, 0.9.0-draft** · for public comment · no DOI yet
+**Status: draft, 0.9.1-draft** · for public comment · no DOI yet
 
 A benchmark reports a number of trials. A reader supplies a binomial standard error. Both
 are usually wrong: the trials nest, the nesting is not published, and the standard error
@@ -110,14 +110,14 @@ Two licences, two files, because the two things being licensed are different:
 - **Code** (`tools/`, `tests/`): Apache-2.0 — see `LICENSE-APACHE-2.0.txt`.
 
 Attribution should name the standard and its version, e.g. "reported under EEO-ERS
-0.9.0-draft (CC BY 4.0)".
+0.9.1-draft (CC BY 4.0)".
 
 ## Citation
 
 `CITATION.cff` carries the preferred form. Until a DOI is minted:
 
 > Embodied Evaluation Observatory. *EEO-ERS: Reporting Standard for Real-Robot VLA
-> Benchmarks*, version 0.9.0-draft, 2026. github.com/Embodied-Evaluation-Observatory/EEO-ERS
+> Benchmarks*, version 0.9.1-draft, 2026. github.com/Embodied-Evaluation-Observatory/EEO-ERS
 
 Companion rationale: *From Trial Counts to Evidence: Effective Sample Sizes and a
 Reporting Standard for Real-Robot VLA Benchmarks*, EEO technical report, revision 7.2,

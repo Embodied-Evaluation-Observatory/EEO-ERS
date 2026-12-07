@@ -10,7 +10,7 @@ clauses at its declared rung. Anything else belongs in the notes.
 
 | Benchmark / project | Version | Rung declared | Clauses reported | Status | Evidence |
 |---|---|---|---|---|---|
-| EEO-ERS fixture (synthetic) | 0.9.0-draft | A | 1–10 | reference implementation, not a benchmark | `tests/golden/accepted/report.json` |
+| EEO-ERS fixture (synthetic) | 0.9.1-draft | A | 1–10 | reference implementation, not a benchmark | `tests/golden/accepted/report.json` |
 | PhAIL v1.0 | — | A (artifacts already sufficient) | invited: 2, 6 | pending | `contributions/2026-12-07-invite-phail.md` |
 | EEO-Archive public-eval tables | 2026-12-07 | C | 1, 8, 9 | partial, by design | `archive/2026-12-07.json` in EEO-Archive |
 | RoboTwin 2.0 | arXiv 2506.18088v2 | A- (per-cluster counts) | invited: 2, 4, 9 | pending | `contributions/2026-12-07-invite-phail.md` §"second invitation" |

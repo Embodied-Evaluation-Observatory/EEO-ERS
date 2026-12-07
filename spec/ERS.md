@@ -1,6 +1,6 @@
 # EEO-ERS — Reporting Standard for Real-Robot VLA Benchmarks
 
-**Version** 0.9.0-draft · **Status** draft for public comment · **Normative**
+**Version** 0.9.1-draft · **Status** draft for public comment · **Normative**
 
 **Editor** Embodied Evaluation Observatory · **Supersedes** the draft clauses in
 Appendix A of the EEO technical report, revision 7.2 (that appendix is now the informative

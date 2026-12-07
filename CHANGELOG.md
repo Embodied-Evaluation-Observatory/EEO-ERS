@@ -5,6 +5,19 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
+## 0.9.1-draft, 2026-12-08 — deposit metadata
+
+No normative change. Every clause, rule id, field name and fixture verdict is exactly as in
+0.9.0-draft. What changed is the version string, and only where it must be consistent with a
+tag: `VERSION`, `CITATION.cff`, the five spec headers, `schema/clauses.json`, the README
+status line and citation form, the fixture `ers_version`, the matrix header, the registry row.
+
+Added `.zenodo.json` so the first deposit carries the Observatory as creator and this
+standard as its title, rather than Zenodo's defaults (repository name and the GitHub account
+that happened to be logged in). `related_identifiers` stays empty until the rationale paper
+has an arXiv DOI; the relation is `isDerivedFrom`, and it is added by editing Zenodo metadata,
+not by moving a tag.
+
 ## 0.9.0-draft, amendments of 2026-12-07 (review round 4)
 
 Two of these fix checks that could not fail; one fixes a check that could flip its own verdict

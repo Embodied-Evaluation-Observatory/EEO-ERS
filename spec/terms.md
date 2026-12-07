@@ -1,6 +1,6 @@
 # ERS-0 — Terms
 
-**Version** EEO-ERS 0.9.0-draft · **Status** draft for public comment · **Normative**
+**Version** EEO-ERS 0.9.1-draft · **Status** draft for public comment · **Normative**
 
 This section is normative. Every other clause in the standard uses these words with
 exactly the meanings given here, and a report that uses them differently is not

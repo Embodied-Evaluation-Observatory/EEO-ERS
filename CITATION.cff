@@ -5,8 +5,8 @@ abstract: "Ten clauses, four compliance rungs and a validator for the reporting 
 type: "standard"
 authors:
   - name: "Embodied Evaluation Observatory"
-version: "0.9.0-draft"
-date-released: "2026-12-07"
+version: "0.9.1-draft"
+date-released: "2026-12-08"
 license: "CC-BY-4.0"
 keywords:
   - robot evaluation

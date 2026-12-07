@@ -6,7 +6,7 @@
 ## 1. Tag
 
 ```bash
-git tag -a v0.9.0-draft -m "EEO-ERS 0.9.0-draft: first public draft for comment"
+git tag -a v0.9.1-draft -m "EEO-ERS 0.9.1-draft: draft for comment"
 git push origin main --tags
 ```
 
@@ -19,6 +19,15 @@ locally at `d3cf84d`, then re-pointed once to the tip that carries the review-ro
 while the repository had never been pushed anywhere. Nothing had cited it, so nothing could
 resolve to the wrong content. From the first push onward the rule above applies without
 exception.
+
+A second exception is recorded for the same reason. `v0.9.1-draft` was pushed at `2ea8e14`
+with `.zenodo.json` alone, before the version bump reached `VERSION`, `CITATION.cff`, the
+spec headers, the schema, the README and the fixture `ers_version`; the tag's own contents
+therefore called themselves 0.9.0. No release was created and no DOI was minted, so nothing
+could cite it. The tag was re-pointed to the commit carrying the bump, and from the first
+deposit onward the rule applies without exception. The erroneous commit stays in `main`'s
+history rather than being rewritten out of it: a tag that had to be moved is worth being
+able to see.
 
 ## 2. DOI, per tag
 

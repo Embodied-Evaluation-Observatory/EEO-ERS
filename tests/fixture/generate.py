@@ -142,8 +142,8 @@ def main():
         return hashlib.sha256((acc / name).read_bytes()).hexdigest()
 
     report = {
-        "ers_version": "0.9.0-draft",
-        "standard_version_cited": "EEO-ERS 0.9.0-draft",
+        "ers_version": "0.9.1-draft",
+        "standard_version_cited": "EEO-ERS 0.9.1-draft",
         "conformance_target": "benchmark_report",
         "report": {
             "benchmark": "ERS-fixture (synthetic)",
