@@ -1,0 +1,12 @@
+{
+  "title": "EEO-ERS: a reporting standard for effective sample sizes in real-robot VLA benchmarks",
+  "upload_type": "publication",
+  "publication_type": "technical_note",
+  "description": "A reporting standard for real-robot vision-language-action benchmarks. It fixes the trial/cluster/cell triple, requires effective sample sizes and design effects, defines four compliance rungs (A, A-, B, C) and three verification states (verified, attested, declared), and ships a validator with golden fixtures. Draft series 0.9.",
+  "creators": [{"name": "Embodied Evaluation Observatory"}],
+  "license": "cc-by-4.0",
+  "version": "0.9.1-draft",
+  "keywords": ["benchmark reporting", "effective sample size", "design effect", "intraclass correlation", "robot learning", "evaluation methodology"],
+  "notes": "Draft for comment. Where this standard and its rationale paper differ, the standard governs.",
+  "related_identifiers": []
+}
