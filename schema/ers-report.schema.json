@@ -1,0 +1,572 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://embodied-evaluation-observatory.github.io/EEO-ERS/schema/ers-report.schema.json",
+  "title": "EEO-ERS conformance report",
+  "description": "One JSON object per benchmark release, declaring which clauses it meets and carrying the artifacts that let a third party check the verifiable ones. Fields marked x-ers-clause are the ones each clause requires.",
+  "type": "object",
+  "required": [
+    "ers_version",
+    "standard_version_cited",
+    "report",
+    "triple",
+    "rung",
+    "units"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ers_version": {
+      "type": "string",
+      "description": "x-ers-clause: ERS-10"
+    },
+    "standard_version_cited": {
+      "type": "string",
+      "description": "x-ers-clause: ERS-10"
+    },
+    "report": {
+      "type": "object",
+      "required": [
+        "benchmark",
+        "release"
+      ],
+      "properties": {
+        "benchmark": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "release": {
+          "type": "object",
+          "required": [
+            "id",
+            "date"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "commit": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "triple": {
+      "type": "object",
+      "description": "x-ers-clause: ERS-1",
+      "required": [
+        "trial_unit",
+        "cluster_unit",
+        "cell",
+        "estimand",
+        "clock",
+        "booking"
+      ],
+      "properties": {
+        "trial_unit": {
+          "enum": [
+            "operation",
+            "episode",
+            "rollout",
+            "attempt"
+          ]
+        },
+        "cluster_unit": {
+          "enum": [
+            "episode",
+            "task",
+            "cell",
+            "none"
+          ]
+        },
+        "cell": {
+          "type": "string"
+        },
+        "estimand": {
+          "type": "string"
+        },
+        "estimand_form": {
+          "enum": [
+            "per-cell rate",
+            "cluster-average",
+            "participant-average"
+          ]
+        },
+        "clock": {
+          "type": "object",
+          "required": [
+            "tau_s",
+            "event"
+          ],
+          "properties": {
+            "tau_s": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "event": {
+              "type": "string"
+            }
+          }
+        },
+        "booking": {
+          "type": "object",
+          "required": [
+            "failure",
+            "censoring"
+          ],
+          "properties": {
+            "failure": {
+              "type": "string"
+            },
+            "censoring": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "rung": {
+      "type": "object",
+      "description": "x-ers-clause: ERS-9",
+      "required": [
+        "claimed",
+        "estimator"
+      ],
+      "properties": {
+        "claimed": {
+          "enum": [
+            "A",
+            "A-",
+            "B",
+            "C"
+          ]
+        },
+        "estimator": {
+          "type": "string"
+        }
+      }
+    },
+    "units": {
+      "type": "object",
+      "required": [
+        "N"
+      ],
+      "properties": {
+        "N": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "J": {
+          "type": "number",
+          "minimum": 1
+        },
+        "k": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "m": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "declared_cells": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "correlation": {
+      "type": "object",
+      "description": "x-ers-clause: ERS-2",
+      "properties": {
+        "rho": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -0.999,
+          "maximum": 0.999
+        },
+        "rho_ci95": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          }
+        },
+        "deff": {
+          "type": "number"
+        },
+        "n_eff": {
+          "type": "number"
+        },
+        "se_basis": {
+          "enum": [
+            "cluster",
+            "operation"
+          ]
+        },
+        "pooling_rule": {
+          "enum": [
+            "variance ratio",
+            "fisher-z",
+            "single stratum"
+          ]
+        },
+        "rho_z_crosscheck": {
+          "type": "number"
+        },
+        "floor_interval": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Rung C only: [k, N]"
+        }
+      }
+    },
+    "cells": {
+      "type": "array",
+      "description": "x-ers-clause: ERS-8 (flags) and ERS-2 (recomputation)",
+      "items": {
+        "type": "object",
+        "required": [
+          "cell",
+          "n",
+          "successes"
+        ],
+        "properties": {
+          "cell": {
+            "type": "string"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "successes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rate": {
+            "type": "number"
+          },
+          "flag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rho": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "deff": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "n_eff": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "J": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "degenerate": {
+      "type": "object",
+      "description": "x-ers-clause: ERS-8",
+      "required": [
+        "rule"
+      ],
+      "properties": {
+        "rule": {
+          "type": "string"
+        },
+        "flagged": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "count": {
+          "type": "integer"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "description": "x-ers-clause: ERS-4 and ERS-5",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "per_trial": {
+          "type": "object",
+          "required": [
+            "path",
+            "schema",
+            "fields"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "schema": {
+              "type": "string"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "required": [
+            "path",
+            "schema"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "headline_recompute": {
+          "type": "object",
+          "description": "x-ers-clause: ERS-5",
+          "required": [
+            "commit",
+            "seeds",
+            "scripts"
+          ],
+          "properties": {
+            "commit": {
+              "type": "string"
+            },
+            "seeds": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "scripts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tolerance_abs": {
+              "type": "number"
+            },
+            "tolerance_rel": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "preregistration": {
+      "type": "object",
+      "description": "x-ers-clause: ERS-3",
+      "properties": {
+        "metric": {
+          "type": "string"
+        },
+        "threshold": {
+          "type": "string"
+        },
+        "analysis_plan": {
+          "type": "string"
+        },
+        "exclusions": {
+          "type": "string"
+        },
+        "cohort_rule": {
+          "type": "string"
+        }
+      }
+    },
+    "type1": {
+      "type": "array",
+      "description": "x-ers-clause: ERS-6",
+      "items": {
+        "type": "object",
+        "required": [
+          "test",
+          "alpha",
+          "rate",
+          "B",
+          "resolution_min"
+        ],
+        "properties": {
+          "test": {
+            "type": "string"
+          },
+          "alpha": {
+            "type": "number"
+          },
+          "rate": {
+            "type": "number"
+          },
+          "B": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "resolution_min": {
+            "type": "number"
+          },
+          "split": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "claims_tests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "description": "x-ers-clause: ERS-7",
+      "properties": {
+        "manual_review_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "disagreement_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "subpopulation_headlines": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "size_predicts_outcome": {
+          "type": "boolean"
+        },
+        "equal_weighted": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "budget": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "x-ers-clause: ERS-9. Non-null at Rung C is an error unless uses = envelope.",
+      "properties": {
+        "claimed_episodes": {
+          "type": "number"
+        },
+        "basis": {
+          "type": "string"
+        },
+        "uses": {
+          "enum": [
+            "envelope",
+            "floor"
+          ]
+        }
+      }
+    },
+    "attestations": {
+      "type": "array",
+      "description": "x-ers-clause: ERS-3, ERS-5, ERS-6, ERS-7",
+      "items": {
+        "type": "object",
+        "required": [
+          "clause",
+          "by",
+          "role",
+          "date",
+          "evidence"
+        ],
+        "properties": {
+          "clause": {
+            "enum": [
+              "ERS-3",
+              "ERS-5",
+              "ERS-6",
+              "ERS-7"
+            ]
+          },
+          "by": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "clusters": {
+      "type": "array",
+      "description": "x-ers-clause: ERS-2 and ERS-4. One row per cluster (Rung A-) or per trial-derived cluster (Rung A). Recognising that the cluster, not the cell, is the resampling unit is the point of this array.",
+      "items": {
+        "type": "object",
+        "required": [
+          "cluster",
+          "n",
+          "successes"
+        ],
+        "properties": {
+          "cluster": {
+            "type": "string"
+          },
+          "cell": {
+            "type": "string"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "successes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

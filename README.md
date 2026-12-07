@@ -1,0 +1,114 @@
+# EEO-ERS — Reporting Standard for Real-Robot VLA Benchmarks
+
+**Status: draft, 0.9.0-draft** · for public comment · no DOI yet
+
+A benchmark reports a number of trials. A reader supplies a binomial standard error. Both
+are usually wrong: the trials nest, the nesting is not published, and the standard error
+assumes an independence the run never had. This repository holds the reporting standard
+that closes that gap — ten clauses, a compliance ladder, a JSON schema and a validator
+that recomputes what can be recomputed and refuses to pretend about the rest.
+
+**The standard is normative here.** The technical report it grew out of — *From Trial
+Counts to Evidence* (EEO, revision 7.2) — is the rationale: it measures what the clauses
+cost on a real benchmark. You do not need to read it to apply the standard, and that is a
+requirement, not a courtesy (see `rationale.md` for why).
+
+## What is here
+
+| Path | Contents |
+|---|---|
+| `spec/ERS.md` | the ten clauses, ERS-1 … ERS-10: requirement, fields, verification method, rungs |
+| `spec/terms.md` | ERS-0: trial unit, episode, cell, cluster, stratum, estimand, clock, booking, rung, verification state |
+| `spec/rungs.md` | the compliance ladder A / A- / B / C, and the two rules that keep Rung C honest |
+| `spec/annex-A.md` | every formula the clauses refer to: ICC(1), mean squares, deff, n_eff, ESS, bootstrap, pooling |
+| `spec/matrix.md` | clause × rung matrix, generated from `schema/clauses.json` |
+| `schema/ers-report.schema.json` | JSON Schema for the conformance report a benchmark publishes |
+| `schema/clauses.json` | machine-readable clause table: the single source for the matrix and the validator |
+| `tools/validate.py` | the validator: schema, recomputation, attestation and declaration checks |
+| `tools/gen_matrix.py` | regenerates `spec/matrix.md` |
+| `tests/run_fixture.sh` | self-test: one accepted release and four rejected ones, each rejected by one clause |
+| `registry.md` | adoptions and implementations, in a markdown table — no platform, no database |
+| `rationale.md` | informative: why each clause exists, with links into the technical report |
+| `CHANGELOG.md` | every change, clause by clause |
+
+## Quick start
+
+```bash
+git clone https://github.com/Embodied-Evaluation-Observatory/EEO-ERS.git
+cd EEO-ERS
+python3 tools/validate.py path/to/your/report.json      # ACCEPTED / REJECTED + reasons
+bash tests/run_fixture.sh                               # the standard's own self-test
+```
+
+The validator needs Python 3.10+ and `jsonschema`; nothing else. It exits 0 on
+`ACCEPTED`, 1 on `REJECTED`, 2 when the report cannot be read.
+
+## Conforming in three steps
+
+1. **Write the report.** Fill `schema/ers-report.schema.json`. The fields are the clauses:
+   `triple` is ERS-1, `correlation` is ERS-2, `attestations` carry ERS-3/5/6/7, `clusters`
+   is the table ERS-2 recomputes from.
+2. **Declare a rung you can actually reach.** A, A-, B or C (`spec/rungs.md`). A benchmark
+   that publishes only a per-task success rate is at C and still compliant — five of the
+   ten clauses need no data at all.
+3. **Run the validator before you publish.** A REJECTED verdict lists the clause and the
+   rule; the four golden cases show what each rejection looks like.
+
+## Three verification states, not one
+
+| State | Clauses | What the validator does | What the reader does |
+|---|---|---|---|
+| verified | ERS-2, 4, 8, 9 | recomputes from the released artifacts, or checks them mechanically | nothing: the check is in the artifact |
+| attested | ERS-3, 5, 6, 7 | checks signer, date, evidence link, and field shape | reads the evidence |
+| declared | ERS-1, 10 | checks completeness | nothing |
+
+A pre-registration cannot be inferred from a results table and a seed cannot prove it was
+fixed before the run. Collapsing those into "verified" would let `validate.py` do nothing
+but spelling, which is why the distinction is in ERS-0 §0.3 rather than in a footnote.
+
+## Scope
+
+In scope: how a real-robot VLA benchmark reports a success rate, its clustering, its
+effective sample size, its null calibration, its provenance and its version. Out of scope:
+whether a policy is capable, safe or reproducible; whether a benchmark is worth running;
+and any claim about a system that a benchmark did not measure. A compliant report is an
+auditable report, not a good one, and an A-level report is not a better benchmark than a
+C-level one.
+
+## Adoption
+
+`registry.md` lists adopted and pending implementations. The first invitation went to
+PhAIL (`contributions/2026-12-07-invite-phail.md`), whose artifacts already satisfy Rung A,
+and the scope of that invitation is deliberately small: add an `n_eff` column and the
+Type-I table, change nothing else.
+
+## Versioning
+
+0.9 is a draft series. Clause numbering is permanent: `ERS-7` is `ERS-7` in every future
+version, retired clauses keep their number and move to `spec/retired/`. The standard
+becomes 1.0 when at least one external organisation has adopted a clause in a public
+release **or** the draft has drawn a substantive public review; until then this README and
+every release tag carry `draft`. Releases are tagged `v0.9.0-draft`, `v0.9.1-draft`, … and
+each tag gets its own Zenodo DOI; the concept DOI resolves to the latest.
+
+## Licensing
+
+Two licences, two files, because the two things being licensed are different:
+
+- **Text, schema and data** (this standard, the terms, the matrix, the example reports):
+  CC BY 4.0 — see `LICENSE-CC-BY-4.0.txt`.
+- **Code** (`tools/`, `tests/`): Apache-2.0 — see `LICENSE-APACHE-2.0.txt`.
+
+Attribution should name the standard and its version, e.g. "reported under EEO-ERS
+0.9.0-draft (CC BY 4.0)".
+
+## Citation
+
+`CITATION.cff` carries the preferred form. Until a DOI is minted:
+
+> Embodied Evaluation Observatory. *EEO-ERS: Reporting Standard for Real-Robot VLA
+> Benchmarks*, version 0.9.0-draft, 2026. github.com/Embodied-Evaluation-Observatory/EEO-ERS
+
+Companion rationale: *From Trial Counts to Evidence: Effective Sample Sizes and a
+Reporting Standard for Real-Robot VLA Benchmarks*, EEO technical report, revision 7.2,
+2026 (arXiv identifier to be added on posting).

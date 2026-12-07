@@ -1,0 +1,228 @@
+{
+  "standard": "EEO-ERS",
+  "version": "0.9.0-draft",
+  "status": "draft",
+  "rungs": [
+    "A",
+    "A-",
+    "B",
+    "C"
+  ],
+  "verification_states": [
+    "verified",
+    "attested",
+    "declared"
+  ],
+  "cell_states": {
+    "required": "clause must be met in full at this rung",
+    "floor": "met in the restricted floor form defined in spec/rungs.md \u00a74",
+    "conditional": "applies only when the release makes the corresponding claim (p-values, classifier-derived rates)",
+    "rowset": "required, with the artifact set this rung names in ERS-4"
+  },
+  "clauses": [
+    {
+      "id": "ERS-1",
+      "requirement": "MUST",
+      "title": "Declare the triple before the number",
+      "verification": "declared",
+      "rungs": {
+        "A": "required",
+        "A-": "required",
+        "B": "required",
+        "C": "required"
+      },
+      "fields": [
+        "triple.trial_unit",
+        "triple.cluster_unit",
+        "triple.cell",
+        "triple.estimand",
+        "triple.estimand_form",
+        "triple.clock.tau_s",
+        "triple.clock.event",
+        "triple.booking.failure",
+        "triple.booking.censoring"
+      ],
+      "check": "nine fields present; estimand_form named when trial and cluster units differ"
+    },
+    {
+      "id": "ERS-2",
+      "requirement": "MUST",
+      "title": "Print the effective-size column",
+      "verification": "verified",
+      "rungs": {
+        "A": "required",
+        "A-": "required",
+        "B": "required",
+        "C": "floor"
+      },
+      "fields": [
+        "correlation.rho",
+        "correlation.rho_ci95",
+        "correlation.deff",
+        "correlation.n_eff",
+        "correlation.se_basis",
+        "units.N",
+        "units.J",
+        "units.k"
+      ],
+      "check": "recompute MSW/MSB/n0/rho/deff/n_eff from cells or rows; rho within 0.01, deff and n_eff within 2%; n_eff = N/deff; C prints [k, N] and no point value"
+    },
+    {
+      "id": "ERS-3",
+      "requirement": "MUST",
+      "title": "Pre-register the scoring",
+      "verification": "attested",
+      "rungs": {
+        "A": "required",
+        "A-": "required",
+        "B": "required",
+        "C": "required"
+      },
+      "fields": [
+        "attestations[clause=ERS-3]",
+        "preregistration.metric",
+        "preregistration.threshold",
+        "preregistration.analysis_plan",
+        "preregistration.exclusions",
+        "preregistration.cohort_rule"
+      ],
+      "check": "attestation with signer, role, date not after release, evidence link; four rule fields non-empty"
+    },
+    {
+      "id": "ERS-4",
+      "requirement": "MUST",
+      "title": "Ship artifacts sufficient for third-party recomputation",
+      "verification": "verified",
+      "rungs": {
+        "A": "rowset",
+        "A-": "rowset",
+        "B": "rowset",
+        "C": "rowset"
+      },
+      "fields": [
+        "artifacts.version",
+        "artifacts.per_trial",
+        "artifacts.counts"
+      ],
+      "check": "A: per-trial rows with cluster id and timestamps, parse and reproduce ERS-2; A-: counts only; B: rate+SE+k; C: k",
+      "artifact_set": {
+        "A": "rows + cluster id + timestamps",
+        "A-": "per-cluster counts",
+        "B": "rate + clustered SE + k",
+        "C": "k only"
+      }
+    },
+    {
+      "id": "ERS-5",
+      "requirement": "MUST",
+      "title": "Make the headline recomputable",
+      "verification": "attested",
+      "rungs": {
+        "A": "required",
+        "A-": "required",
+        "B": "required",
+        "C": "required"
+      },
+      "fields": [
+        "attestations[clause=ERS-5]",
+        "artifacts.headline_recompute.commit",
+        "artifacts.headline_recompute.seeds",
+        "artifacts.headline_recompute.scripts",
+        "artifacts.headline_recompute.tolerance_abs"
+      ],
+      "check": "commit pinned, seeds listed, scripts listed, numeric tolerance; attestation present"
+    },
+    {
+      "id": "ERS-6",
+      "requirement": "MUST",
+      "title": "Calibrate the null and print the table",
+      "verification": "attested",
+      "rungs": {
+        "A": "required",
+        "A-": "required",
+        "B": "required",
+        "C": "conditional"
+      },
+      "fields": [
+        "attestations[clause=ERS-6]",
+        "type1[]"
+      ],
+      "check": "a row per claimed test; B >= 999; resolution_min <= 1/(B+1); split same-model"
+    },
+    {
+      "id": "ERS-7",
+      "requirement": "MUST",
+      "title": "State annotation provenance and run the sensitivity",
+      "verification": "attested",
+      "rungs": {
+        "A": "required",
+        "A-": "required",
+        "B": "required",
+        "C": "conditional"
+      },
+      "fields": [
+        "attestations[clause=ERS-7]",
+        "annotation.manual_review_fraction",
+        "annotation.disagreement_rate",
+        "annotation.subpopulation_headlines",
+        "annotation.equal_weighted"
+      ],
+      "check": "fields present; equal_weighted required when the clock makes cluster size an outcome; attestation present"
+    },
+    {
+      "id": "ERS-8",
+      "requirement": "MUST",
+      "title": "Handle the degenerate cells explicitly",
+      "verification": "verified",
+      "rungs": {
+        "A": "required",
+        "A-": "required",
+        "B": "required",
+        "C": "required"
+      },
+      "fields": [
+        "degenerate.rule",
+        "degenerate.flagged",
+        "cells[].flag"
+      ],
+      "check": "every constant-outcome cell flagged and still present; cell count matches; at C at least a count and the rule"
+    },
+    {
+      "id": "ERS-9",
+      "requirement": "MUST",
+      "title": "Report the rung, name the estimator, never spend the floor",
+      "verification": "verified",
+      "rungs": {
+        "A": "required",
+        "A-": "required",
+        "B": "required",
+        "C": "required"
+      },
+      "fields": [
+        "rung.claimed",
+        "rung.estimator",
+        "budget",
+        "budget.basis"
+      ],
+      "check": "rung supported by the artifact set; C with a budget citing the floor or k fails"
+    },
+    {
+      "id": "ERS-10",
+      "requirement": "MUST",
+      "title": "Version the standard and open it to comment",
+      "verification": "declared",
+      "rungs": {
+        "A": "required",
+        "A-": "required",
+        "B": "required",
+        "C": "required"
+      },
+      "fields": [
+        "ers_version",
+        "standard_version_cited",
+        "report.release.id"
+      ],
+      "check": "version fields present and recognised"
+    }
+  ]
+}

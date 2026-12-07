@@ -1,0 +1,3216 @@
+{
+  "ers_version": "0.9.0-draft",
+  "standard_version_cited": "EEO-ERS 0.9.0-draft",
+  "report": {
+    "benchmark": "ERS-fixture (synthetic)",
+    "url": "https://example.org/ers-fixture",
+    "release": {
+      "id": "2026-12-07",
+      "date": "2026-12-07",
+      "commit": "0000000000000000000000000000000000000000"
+    }
+  },
+  "triple": {
+    "trial_unit": "operation",
+    "cluster_unit": "episode",
+    "cell": "model\u00d7object",
+    "estimand": "within-cell success rate",
+    "estimand_form": "participant-average",
+    "clock": {
+      "tau_s": 30,
+      "event": "operation completed within 30 s"
+    },
+    "booking": {
+      "failure": "counted as failure at the clock",
+      "censoring": "none; unstarted operations booked as failures"
+    }
+  },
+  "rung": {
+    "claimed": "A",
+    "estimator": "one-way ICC(1) on episode clusters, binary outcome"
+  },
+  "units": {
+    "N": 3840,
+    "J": 8,
+    "k": 480,
+    "m": 16,
+    "declared_cells": 16
+  },
+  "correlation": {
+    "rho": 0.265,
+    "rho_ci95": [
+      0.2152,
+      0.3006
+    ],
+    "deff": 2.855,
+    "n_eff": 1345.0,
+    "se_basis": "cluster",
+    "pooling_rule": "variance ratio"
+  },
+  "cells": [
+    {
+      "cell": "smolvla/Scissors",
+      "n": 240,
+      "successes": 152,
+      "rate": 0.6333,
+      "rho": 0.3893,
+      "deff": 3.725,
+      "n_eff": 64.4,
+      "flag": null,
+      "J": 8
+    },
+    {
+      "cell": "smolvla/Bowls",
+      "n": 240,
+      "successes": 167,
+      "rate": 0.6958,
+      "rho": 0.2009,
+      "deff": 2.407,
+      "n_eff": 99.7,
+      "flag": null,
+      "J": 8
+    },
+    {
+      "cell": "smolvla/Towels",
+      "n": 240,
+      "successes": 0,
+      "rate": 0.0,
+      "rho": null,
+      "deff": null,
+      "n_eff": null,
+      "flag": null,
+      "J": 8
+    },
+    {
+      "cell": "smolvla/Cups",
+      "n": 240,
+      "successes": 84,
+      "rate": 0.35,
+      "rho": 0.3344,
+      "deff": 3.34,
+      "n_eff": 71.8,
+      "flag": null,
+      "J": 8
+    },
+    {
+      "cell": "act/Scissors",
+      "n": 240,
+      "successes": 180,
+      "rate": 0.75,
+      "rho": 0.2146,
+      "deff": 2.502,
+      "n_eff": 95.9,
+      "flag": null,
+      "J": 8
+    },
+    {
+      "cell": "act/Bowls",
+      "n": 240,
+      "successes": 240,
+      "rate": 1.0,
+      "rho": null,
+      "deff": null,
+      "n_eff": null,
+      "flag": "constant-success",
+      "J": 8
+    },
+    {
+      "cell": "act/Towels",
+      "n": 240,
+      "successes": 116,
+      "rate": 0.4833,
+      "rho": 0.3084,
+      "deff": 3.159,
+      "n_eff": 76.0,
+      "flag": null,
+      "J": 8
+    },
+    {
+      "cell": "act/Cups",
+      "n": 240,
+      "successes": 55,
+      "rate": 0.2292,
+      "rho": 0.1617,
+      "deff": 2.132,
+      "n_eff": 112.6,
+      "flag": null,
+      "J": 8
+    },
+    {
+      "cell": "openpi/Scissors",
+      "n": 240,
+      "successes": 151,
+      "rate": 0.6292,
+      "rho": 0.1838,
+      "deff": 2.287,
+      "n_eff": 105.0,
+      "flag": null,
+      "J": 8
+    },
+    {
+      "cell": "openpi/Bowls",
+      "n": 240,
+      "successes": 33,
+      "rate": 0.1375,
+      "rho": 0.0979,
+      "deff": 1.685,
+      "n_eff": 142.4,
+      "flag": null,
+      "J": 8
+    },
+    {
+      "cell": "openpi/Towels",
+      "n": 240,
+      "successes": 201,
+      "rate": 0.8375,
+      "rho": 0.1634,
+      "deff": 2.144,
+      "n_eff": 111.9,
+      "flag": null,
+      "J": 8
+    },
+    {
+      "cell": "openpi/Cups",
+      "n": 240,
+      "successes": 62,
+      "rate": 0.2583,
+      "rho": 0.2695,
+      "deff": 2.886,
+      "n_eff": 83.1,
+      "flag": null,
+      "J": 8
+    },
+    {
+      "cell": "gr00t/Scissors",
+      "n": 240,
+      "successes": 104,
+      "rate": 0.4333,
+      "rho": 0.3842,
+      "deff": 3.689,
+      "n_eff": 65.0,
+      "flag": null,
+      "J": 8
+    },
+    {
+      "cell": "gr00t/Bowls",
+      "n": 240,
+      "successes": 60,
+      "rate": 0.25,
+      "rho": 0.2082,
+      "deff": 2.457,
+      "n_eff": 97.7,
+      "flag": null,
+      "J": 8
+    },
+    {
+      "cell": "gr00t/Towels",
+      "n": 240,
+      "successes": 134,
+      "rate": 0.5583,
+      "rho": 0.3335,
+      "deff": 3.335,
+      "n_eff": 72.0,
+      "flag": null,
+      "J": 8
+    },
+    {
+      "cell": "gr00t/Cups",
+      "n": 240,
+      "successes": 60,
+      "rate": 0.25,
+      "rho": 0.2724,
+      "deff": 2.907,
+      "n_eff": 82.6,
+      "flag": null,
+      "J": 8
+    }
+  ],
+  "clusters": [
+    {
+      "cluster": "smolvla/Scissors#00",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Scissors#01",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Scissors#02",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "smolvla/Scissors#03",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "smolvla/Scissors#04",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Scissors#05",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Scissors#06",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "smolvla/Scissors#07",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Scissors#08",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Scissors#09",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "smolvla/Scissors#10",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "smolvla/Scissors#11",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "smolvla/Scissors#12",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "smolvla/Scissors#13",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Scissors#14",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "smolvla/Scissors#15",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Scissors#16",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "smolvla/Scissors#17",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "smolvla/Scissors#18",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Scissors#19",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Scissors#20",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "smolvla/Scissors#21",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "smolvla/Scissors#22",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Scissors#23",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "smolvla/Scissors#24",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "smolvla/Scissors#25",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "smolvla/Scissors#26",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Scissors#27",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Scissors#28",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "smolvla/Scissors#29",
+      "cell": "smolvla/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Bowls#00",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "smolvla/Bowls#01",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "smolvla/Bowls#02",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Bowls#03",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Bowls#04",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Bowls#05",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "smolvla/Bowls#06",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "smolvla/Bowls#07",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "smolvla/Bowls#08",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Bowls#09",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "smolvla/Bowls#10",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Bowls#11",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Bowls#12",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "smolvla/Bowls#13",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Bowls#14",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Bowls#15",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "smolvla/Bowls#16",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Bowls#17",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "smolvla/Bowls#18",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "smolvla/Bowls#19",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Bowls#20",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "smolvla/Bowls#21",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "smolvla/Bowls#22",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "smolvla/Bowls#23",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Bowls#24",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Bowls#25",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "smolvla/Bowls#26",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "smolvla/Bowls#27",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Bowls#28",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "smolvla/Bowls#29",
+      "cell": "smolvla/Bowls",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Towels#00",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#01",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#02",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#03",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#04",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#05",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#06",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#07",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#08",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#09",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#10",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#11",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#12",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#13",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#14",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#15",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#16",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#17",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#18",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#19",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#20",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#21",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#22",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#23",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#24",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#25",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#26",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#27",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#28",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Towels#29",
+      "cell": "smolvla/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Cups#00",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "smolvla/Cups#01",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Cups#02",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "smolvla/Cups#03",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "smolvla/Cups#04",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Cups#05",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "smolvla/Cups#06",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "smolvla/Cups#07",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "smolvla/Cups#08",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Cups#09",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Cups#10",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "smolvla/Cups#11",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "smolvla/Cups#12",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "smolvla/Cups#13",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "smolvla/Cups#14",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "smolvla/Cups#15",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "smolvla/Cups#16",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "smolvla/Cups#17",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Cups#18",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "smolvla/Cups#19",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "smolvla/Cups#20",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "smolvla/Cups#21",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "smolvla/Cups#22",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Cups#23",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "smolvla/Cups#24",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "smolvla/Cups#25",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Cups#26",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "smolvla/Cups#27",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "smolvla/Cups#28",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "smolvla/Cups#29",
+      "cell": "smolvla/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "act/Scissors#00",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "act/Scissors#01",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "act/Scissors#02",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "act/Scissors#03",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Scissors#04",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "act/Scissors#05",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "act/Scissors#06",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Scissors#07",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "act/Scissors#08",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "act/Scissors#09",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "act/Scissors#10",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Scissors#11",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Scissors#12",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Scissors#13",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "act/Scissors#14",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "act/Scissors#15",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "act/Scissors#16",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "act/Scissors#17",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Scissors#18",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "act/Scissors#19",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "act/Scissors#20",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "act/Scissors#21",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "act/Scissors#22",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Scissors#23",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "act/Scissors#24",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "act/Scissors#25",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "act/Scissors#26",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "act/Scissors#27",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "act/Scissors#28",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Scissors#29",
+      "cell": "act/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "act/Bowls#00",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#01",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#02",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#03",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#04",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#05",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#06",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#07",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#08",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#09",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#10",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#11",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#12",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#13",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#14",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#15",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#16",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#17",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#18",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#19",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#20",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#21",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#22",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#23",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#24",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#25",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#26",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#27",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#28",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Bowls#29",
+      "cell": "act/Bowls",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Towels#00",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "act/Towels#01",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "act/Towels#02",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "act/Towels#03",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "act/Towels#04",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "act/Towels#05",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "act/Towels#06",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "act/Towels#07",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "act/Towels#08",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "act/Towels#09",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "act/Towels#10",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "act/Towels#11",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "act/Towels#12",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Towels#13",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "act/Towels#14",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "act/Towels#15",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "act/Towels#16",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "act/Towels#17",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "act/Towels#18",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "act/Towels#19",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "act/Towels#20",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "act/Towels#21",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "act/Towels#22",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "act/Towels#23",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "act/Towels#24",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "act/Towels#25",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "act/Towels#26",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "act/Towels#27",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "act/Towels#28",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "act/Towels#29",
+      "cell": "act/Towels",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "act/Cups#00",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "act/Cups#01",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "act/Cups#02",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "act/Cups#03",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "act/Cups#04",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "act/Cups#05",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "act/Cups#06",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "act/Cups#07",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "act/Cups#08",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "act/Cups#09",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "act/Cups#10",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "act/Cups#11",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "act/Cups#12",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "act/Cups#13",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "act/Cups#14",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "act/Cups#15",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "act/Cups#16",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "act/Cups#17",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "act/Cups#18",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "act/Cups#19",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "act/Cups#20",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "act/Cups#21",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "act/Cups#22",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "act/Cups#23",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "act/Cups#24",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "act/Cups#25",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "act/Cups#26",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "act/Cups#27",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "act/Cups#28",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "act/Cups#29",
+      "cell": "act/Cups",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "openpi/Scissors#00",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "openpi/Scissors#01",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Scissors#02",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "openpi/Scissors#03",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "openpi/Scissors#04",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "openpi/Scissors#05",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "openpi/Scissors#06",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Scissors#07",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "openpi/Scissors#08",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "openpi/Scissors#09",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Scissors#10",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Scissors#11",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "openpi/Scissors#12",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "openpi/Scissors#13",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Scissors#14",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Scissors#15",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "openpi/Scissors#16",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "openpi/Scissors#17",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Scissors#18",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "openpi/Scissors#19",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "openpi/Scissors#20",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "openpi/Scissors#21",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Scissors#22",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "openpi/Scissors#23",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Scissors#24",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Scissors#25",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Scissors#26",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "openpi/Scissors#27",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "openpi/Scissors#28",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "openpi/Scissors#29",
+      "cell": "openpi/Scissors",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "openpi/Bowls#00",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Bowls#01",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "openpi/Bowls#02",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Bowls#03",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Bowls#04",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "openpi/Bowls#05",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Bowls#06",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Bowls#07",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Bowls#08",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Bowls#09",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "openpi/Bowls#10",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "openpi/Bowls#11",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Bowls#12",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Bowls#13",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Bowls#14",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Bowls#15",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Bowls#16",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Bowls#17",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "openpi/Bowls#18",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "openpi/Bowls#19",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Bowls#20",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Bowls#21",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Bowls#22",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "openpi/Bowls#23",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "openpi/Bowls#24",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Bowls#25",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Bowls#26",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Bowls#27",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Bowls#28",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Bowls#29",
+      "cell": "openpi/Bowls",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "openpi/Towels#00",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Towels#01",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Towels#02",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Towels#03",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Towels#04",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Towels#05",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "openpi/Towels#06",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Towels#07",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Towels#08",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Towels#09",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Towels#10",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Towels#11",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Towels#12",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "openpi/Towels#13",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Towels#14",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Towels#15",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "openpi/Towels#16",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Towels#17",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "openpi/Towels#18",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Towels#19",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "openpi/Towels#20",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "openpi/Towels#21",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Towels#22",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Towels#23",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Towels#24",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "openpi/Towels#25",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Towels#26",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "openpi/Towels#27",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Towels#28",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "openpi/Towels#29",
+      "cell": "openpi/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Cups#00",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "openpi/Cups#01",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Cups#02",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Cups#03",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Cups#04",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Cups#05",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Cups#06",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "openpi/Cups#07",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "openpi/Cups#08",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Cups#09",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "openpi/Cups#10",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "openpi/Cups#11",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Cups#12",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "openpi/Cups#13",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "openpi/Cups#14",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Cups#15",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Cups#16",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Cups#17",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Cups#18",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Cups#19",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Cups#20",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "openpi/Cups#21",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Cups#22",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "openpi/Cups#23",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "openpi/Cups#24",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "openpi/Cups#25",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "openpi/Cups#26",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "openpi/Cups#27",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "openpi/Cups#28",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "openpi/Cups#29",
+      "cell": "openpi/Cups",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Scissors#00",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "gr00t/Scissors#01",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Scissors#02",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "gr00t/Scissors#03",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "gr00t/Scissors#04",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "gr00t/Scissors#05",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Scissors#06",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Scissors#07",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Scissors#08",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Scissors#09",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "gr00t/Scissors#10",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Scissors#11",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Scissors#12",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "gr00t/Scissors#13",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Scissors#14",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "gr00t/Scissors#15",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Scissors#16",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "gr00t/Scissors#17",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Scissors#18",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Scissors#19",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "gr00t/Scissors#20",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "gr00t/Scissors#21",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "gr00t/Scissors#22",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "gr00t/Scissors#23",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "gr00t/Scissors#24",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "gr00t/Scissors#25",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "gr00t/Scissors#26",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "gr00t/Scissors#27",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Scissors#28",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "gr00t/Scissors#29",
+      "cell": "gr00t/Scissors",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "gr00t/Bowls#00",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Bowls#01",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "gr00t/Bowls#02",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Bowls#03",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "gr00t/Bowls#04",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Bowls#05",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Bowls#06",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Bowls#07",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Bowls#08",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Bowls#09",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Bowls#10",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Bowls#11",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Bowls#12",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "gr00t/Bowls#13",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Bowls#14",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "gr00t/Bowls#15",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Bowls#16",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "gr00t/Bowls#17",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Bowls#18",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "gr00t/Bowls#19",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "gr00t/Bowls#20",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "gr00t/Bowls#21",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Bowls#22",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Bowls#23",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Bowls#24",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "gr00t/Bowls#25",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Bowls#26",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Bowls#27",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "gr00t/Bowls#28",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "gr00t/Bowls#29",
+      "cell": "gr00t/Bowls",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Towels#00",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Towels#01",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "gr00t/Towels#02",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Towels#03",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Towels#04",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "gr00t/Towels#05",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "gr00t/Towels#06",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "gr00t/Towels#07",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "gr00t/Towels#08",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "gr00t/Towels#09",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Towels#10",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Towels#11",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 7
+    },
+    {
+      "cluster": "gr00t/Towels#12",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Towels#13",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "gr00t/Towels#14",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "gr00t/Towels#15",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Towels#16",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Towels#17",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "gr00t/Towels#18",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "gr00t/Towels#19",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Towels#20",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "gr00t/Towels#21",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "gr00t/Towels#22",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "gr00t/Towels#23",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Towels#24",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Towels#25",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "gr00t/Towels#26",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "gr00t/Towels#27",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Towels#28",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "gr00t/Towels#29",
+      "cell": "gr00t/Towels",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "gr00t/Cups#00",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "gr00t/Cups#01",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Cups#02",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "gr00t/Cups#03",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Cups#04",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Cups#05",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Cups#06",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Cups#07",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "gr00t/Cups#08",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 6
+    },
+    {
+      "cluster": "gr00t/Cups#09",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Cups#10",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Cups#11",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "gr00t/Cups#12",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "gr00t/Cups#13",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Cups#14",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Cups#15",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "gr00t/Cups#16",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Cups#17",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Cups#18",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Cups#19",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 3
+    },
+    {
+      "cluster": "gr00t/Cups#20",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "gr00t/Cups#21",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 4
+    },
+    {
+      "cluster": "gr00t/Cups#22",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 1
+    },
+    {
+      "cluster": "gr00t/Cups#23",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Cups#24",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 2
+    },
+    {
+      "cluster": "gr00t/Cups#25",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 8
+    },
+    {
+      "cluster": "gr00t/Cups#26",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Cups#27",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 5
+    },
+    {
+      "cluster": "gr00t/Cups#28",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 0
+    },
+    {
+      "cluster": "gr00t/Cups#29",
+      "cell": "gr00t/Cups",
+      "n": 8,
+      "successes": 1
+    }
+  ],
+  "degenerate": {
+    "rule": "cells with 0 % or 100 % success are flagged and retained, never dropped",
+    "flagged": [
+      "act/Bowls"
+    ]
+  },
+  "artifacts": {
+    "version": "ers-artifacts/0.9",
+    "per_trial": {
+      "path": "trials.csv",
+      "schema": "ers-trials/0.9",
+      "fields": [
+        "cell",
+        "cluster_id",
+        "trial_id",
+        "outcome",
+        "t_success",
+        "t_end"
+      ]
+    },
+    "counts": {
+      "path": "counts.csv",
+      "schema": "ers-counts/0.9"
+    },
+    "headline_recompute": {
+      "commit": "0000000000000000000000000000000000000000",
+      "seeds": [
+        20261207
+      ],
+      "scripts": [
+        "tests/fixture/generate.py"
+      ],
+      "tolerance_abs": 0.002
+    }
+  },
+  "preregistration": {
+    "metric": "per-cell operation success rate at \u03c4 = 30 s",
+    "threshold": "operation complete within 30 s",
+    "analysis_plan": "one-way ICC(1) on episode clusters; task bootstrap B=2000",
+    "exclusions": "none declared before the run",
+    "cohort_rule": "all 16 cells in the release are in the headline cohort"
+  },
+  "claims_tests": [
+    "binary \u03c4=30"
+  ],
+  "type1": [
+    {
+      "test": "binary \u03c4=30",
+      "alpha": 0.05,
+      "rate": 0.052,
+      "B": 999,
+      "resolution_min": 0.001,
+      "split": "same-model"
+    }
+  ],
+  "annotation": {
+    "manual_review_fraction": 0.41,
+    "disagreement_rate": 0.06,
+    "subpopulation_headlines": [
+      {
+        "sub": "reviewed",
+        "rho": 0.201
+      },
+      {
+        "sub": "classifier",
+        "rho": 0.194
+      }
+    ],
+    "size_predicts_outcome": false,
+    "equal_weighted": 0.196
+  },
+  "budget": null,
+  "attestations": [
+    {
+      "clause": "ERS-3",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-11-01",
+      "evidence": "https://example.org/prereg/2026-11-01",
+      "statement": "metric, threshold and cohort rules fixed before the first scored run"
+    },
+    {
+      "clause": "ERS-5",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-12-06",
+      "evidence": "https://example.org/repro/2026-12-06",
+      "statement": "headline reproduced from the pinned commit to 0.002 absolute"
+    },
+    {
+      "clause": "ERS-6",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-12-05",
+      "evidence": "https://example.org/type1/2026-12-05",
+      "statement": "Type-I table from the same-model split, B = 999"
+    },
+    {
+      "clause": "ERS-7",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-12-05",
+      "evidence": "https://example.org/annotation/2026-12-05",
+      "statement": "41 % manual review; disagreement 6 %; subpopulations reported"
+    }
+  ]
+}

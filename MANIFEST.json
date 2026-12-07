@@ -1,0 +1,112 @@
+{
+ "standard": "EEO-ERS",
+ "version": "0.9.0-draft",
+ "status": "draft",
+ "generated_at_utc": "2026-12-07T00:00:00+00:00",
+ "license": {
+  "text": "CC-BY-4.0 (LICENSE-CC-BY-4.0.txt)",
+  "code": "Apache-2.0 (LICENSE-APACHE-2.0.txt)"
+ },
+ "files": [
+  {
+   "path": "CHANGELOG.md",
+   "sha256": "1ec8ca0c2c93ed9297e3a588da041dfa08b7fe1fa68f48a8a194efe89ecd8f8a",
+   "bytes": 3824
+  },
+  {
+   "path": "CITATION.cff",
+   "sha256": "a461b7f5c50a1c13c03cc2a39a9b3262deea1d6a3021ce31d2c77445dcd140d6",
+   "bytes": 1454
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "sha256": "61209093c0dd6f833693ade9c5968fdfee841c4d4a4bed13ca89f416b57c3bbf",
+   "bytes": 1591
+  },
+  {
+   "path": "LICENSE-APACHE-2.0.txt",
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "bytes": 11358
+  },
+  {
+   "path": "LICENSE-CC-BY-4.0.txt",
+   "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+   "bytes": 18657
+  },
+  {
+   "path": "README.md",
+   "sha256": "2cca6367a9cb63f6d65ba9bdb5a78a00a4fb5539af79730ee1abbb94e5976cfc",
+   "bytes": 6158
+  },
+  {
+   "path": "contributions/2026-12-07-invite-phail.md",
+   "sha256": "8037d4350fe5c2ae9a8ad684bcaf677276884c9dd767b1fdccbe523e5869ae1d",
+   "bytes": 3656
+  },
+  {
+   "path": "rationale.md",
+   "sha256": "1af30d1694594f1c6aa029902f6387ee0b0ca2e1b0b724a1dea5a9cdb792b8b1",
+   "bytes": 6675
+  },
+  {
+   "path": "registry.md",
+   "sha256": "485351eb04fe99d850141511aea8b733c88815b1419ef67450ac700226e2cc56",
+   "bytes": 2269
+  },
+  {
+   "path": "schema/clauses.json",
+   "sha256": "06ddcd3ed8811d31762ae3f8c253a7f8fedd4ab6a1c8074b2a2a229edb57afc6",
+   "bytes": 5565
+  },
+  {
+   "path": "schema/ers-report.schema.json",
+   "sha256": "2241c897ed817a6ee8f11a2c9134005621bb298ed51142a4d8d71ad7f96a1709",
+   "bytes": 12327
+  },
+  {
+   "path": "spec/ERS.md",
+   "sha256": "b2261df654bfcc1b9663d47b4b72699f6d064235d96307cab6f11c962bf970cf",
+   "bytes": 15330
+  },
+  {
+   "path": "spec/annex-A.md",
+   "sha256": "17a032bdb120f88fa2466723232b7e96762c1d4d497034da8c52e12f6dc25ce9",
+   "bytes": 4749
+  },
+  {
+   "path": "spec/matrix.md",
+   "sha256": "21dfff756329e24fde4b14b433f3402d18de695a98ba584c87ea487658bb90e2",
+   "bytes": 2091
+  },
+  {
+   "path": "spec/rungs.md",
+   "sha256": "a38625155c84482b1ec7c6fb42b30347feee7b414b6dea22a8e1a6226aafc5d7",
+   "bytes": 5523
+  },
+  {
+   "path": "spec/terms.md",
+   "sha256": "a750479ec10b29e4965920071e5e1ed54e8de2cb8a8109bf7b223c96773a4f4e",
+   "bytes": 7485
+  },
+  {
+   "path": "tests/fixture/generate.py",
+   "sha256": "70885ccc652e147ffa1368bc7c769dafcc3dc1c81e3cc5f136257eacb2328254",
+   "bytes": 12125
+  },
+  {
+   "path": "tests/run_fixture.sh",
+   "sha256": "2f270f47c9ba01ca7005fcc005f7133445d6059e4025eb98718f1c08c5e5efd7",
+   "bytes": 1631
+  },
+  {
+   "path": "tools/gen_matrix.py",
+   "sha256": "65a8ebc8b5b396f675cf19cf6ebfc4445fddd39116ffeb6f16f219d5d3ae7fd0",
+   "bytes": 2776
+  },
+  {
+   "path": "tools/validate.py",
+   "sha256": "e18f3c3b60dbecdbc8316ea9142fb84ae79c5a89168ebd652a761688594c3b05",
+   "bytes": 21812
+  }
+ ]
+}

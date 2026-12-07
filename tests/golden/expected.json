@@ -1,0 +1,7 @@
+{
+  "accepted": "ACCEPTED",
+  "rejected_budget_on_floor": "REJECTED",
+  "rejected_unit_confusion": "REJECTED",
+  "rejected_missing_triple": "REJECTED",
+  "rejected_degenerate_unflagged": "REJECTED"
+}

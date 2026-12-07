@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "Cite the version you conformed to. Clause numbering is permanent, so a citation to ERS-2 stays meaningful across versions. A concept DOI will resolve to the latest tag once the first release is minted."
+title: "EEO-ERS: Reporting Standard for Real-Robot VLA Benchmarks"
+abstract: "Ten clauses, four compliance rungs and a validator for the reporting of success rates, clustering, effective sample size, null calibration and versioning in real-robot VLA benchmarks. Draft series 0.9; not yet 1.0."
+type: "standard"
+authors:
+  - name: "Embodied Evaluation Observatory"
+version: "0.9.0-draft"
+date-released: "2026-12-07"
+license: "CC-BY-4.0"
+keywords:
+  - robot evaluation
+  - benchmark reporting
+  - intraclass correlation
+  - effective sample size
+  - design effect
+identifiers:
+  - type: "url"
+    value: "https://github.com/Embodied-Evaluation-Observatory/EEO-ERS"
+    description: "repository (DOI to be minted per tag)"
+references:
+  - type: "generic"
+    title: "From Trial Counts to Evidence: Effective Sample Sizes and a Reporting Standard for Real-Robot VLA Benchmarks"
+    authors:
+      - name: "Embodied Evaluation Observatory"
+    notes: "Technical report, revision 7.2, 2026. Informative rationale for this standard; the standard does not depend on it."
+notes: >-
+  CC-BY-4.0 covers the standard text, the schema and the example reports. The code in
+  tools/ and tests/ is Apache-2.0; see LICENSE-APACHE-2.0.txt.
