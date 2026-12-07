@@ -35,13 +35,18 @@
   },
   {
    "path": "MANIFEST.json",
-   "sha256": "90bb845ade060ada5abfd6d9007125ad6a80905fbdc62edc2d4559bd30bfee75",
-   "bytes": 3047
+   "sha256": "1a88e1587ba5f27e40833048b5fc27e56e362de970ef34088d4a83b216e31a14",
+   "bytes": 3182
   },
   {
    "path": "README.md",
    "sha256": "2cca6367a9cb63f6d65ba9bdb5a78a00a4fb5539af79730ee1abbb94e5976cfc",
    "bytes": 6158
+  },
+  {
+   "path": "RELEASE.md",
+   "sha256": "f6efbd86b4a88ea5930327d4f8ee07ccd1b55698eab274d1cfbcc223ce4ba710",
+   "bytes": 2053
   },
   {
    "path": "contributions/2026-12-07-invite-phail.md",
