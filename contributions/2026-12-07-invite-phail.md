@@ -26,8 +26,11 @@ Nothing else in the tables changes. No rerun is needed: the numbers are computab
 metadata PhAIL already publishes, which is what Rung A means.
 
 **One table.** An appendix table of empirical Type-I rates for every test the paper reports,
-on a same-model split, with `B ≥ 999`, `p = (1+#)/(B+1)`, and the attainable resolution
-printed beside each rate (ERS-6).
+on a same-model split, with `B ≥ 999`, `p = (1+#)/(B+1)`, and two grid facts printed beside
+each rate (ERS-6): `resolution_min = 1/(B+1)`, and `attainable_max` — the largest `p` the
+grid can print while still rejecting at `α` (at `B = 999` and a strict rule, `0.049`). The
+second is the one that matters: if `attainable_max ≥ α`, the test cannot reject at `α`
+whatever the data, and the measured rate is describing a grid rather than a test.
 
 ## What the PR must not do
 

@@ -15,8 +15,8 @@
   ],
   "cell_states": {
     "required": "clause must be met in full at this rung",
-    "floor": "met in the restricted floor form defined in spec/rungs.md \u00a74",
-    "conditional": "applies only when the release makes the corresponding claim (p-values, classifier-derived rates)",
+    "floor": "met in the restricted floor form defined in spec/rungs.md §4",
+    "conditional": "applies only when the release makes the claim named in conditional_note",
     "rowset": "required, with the artifact set this rung names in ERS-4"
   },
   "clauses": [
@@ -40,9 +40,10 @@
         "triple.clock.tau_s",
         "triple.clock.event",
         "triple.booking.failure",
-        "triple.booking.censoring"
+        "triple.booking.censoring",
+        "triple.single_cluster_per_cell"
       ],
-      "check": "nine fields present; estimand_form named when trial and cluster units differ"
+      "check": "nine triple fields present; estimand_form named when the released cluster table shows unequal sizes; one cluster per cell (counted off the cluster table, not string equality) requires single_cluster_per_cell and a population-average estimand and forbids a per-cell design effect"
     },
     {
       "id": "ERS-2",
@@ -65,7 +66,7 @@
         "units.J",
         "units.k"
       ],
-      "check": "recompute MSW/MSB/n0/rho/deff/n_eff from cells or rows; rho within 0.01, deff and n_eff within 2%; n_eff = N/deff; C prints [k, N] and no point value"
+      "check": "recompute MSW/MSB/n0/rho from cells or rows: rho within 0.01 absolute; deff = 1+(J-1)rho and n_eff = N/deff exact to rounding on the report's own rho; interval self-consistent; k >= 2 or floor form; C prints [k, N] and no point value"
     },
     {
       "id": "ERS-3",
@@ -80,13 +81,14 @@
       },
       "fields": [
         "attestations[clause=ERS-3]",
+        "attestations[].evidence_sha256",
         "preregistration.metric",
         "preregistration.threshold",
         "preregistration.analysis_plan",
         "preregistration.exclusions",
         "preregistration.cohort_rule"
       ],
-      "check": "attestation with signer, role, date not after release, evidence link; four rule fields non-empty"
+      "check": "attestation with signer, role, date not after release, and immutable evidence (DOI, commit-pinned URL, or evidence_sha256); four rule fields non-empty"
     },
     {
       "id": "ERS-4",
@@ -102,14 +104,16 @@
       "fields": [
         "artifacts.version",
         "artifacts.per_trial",
-        "artifacts.counts"
+        "artifacts.counts",
+        "artifacts.per_trial.sha256",
+        "artifacts.counts.sha256"
       ],
-      "check": "A: per-trial rows with cluster id and timestamps, parse and reproduce ERS-2; A-: counts only; B: rate+SE+k; C: k",
+      "check": "declared files exist, parse, and match their sha256; row count = N at A and = k at A-; A reproduces ERS-2 from the rows",
       "artifact_set": {
-        "A": "rows + cluster id + timestamps",
-        "A-": "per-cluster counts",
+        "A": "rows + cluster id + timestamps + digest",
+        "A-": "per-cluster counts, one row per cluster, + digest",
         "B": "rate + clustered SE + k",
-        "C": "k only"
+        "C": "k + N"
       }
     },
     {
@@ -145,9 +149,21 @@
       },
       "fields": [
         "attestations[clause=ERS-6]",
-        "type1[]"
+        "type1[].test",
+        "type1[].alpha",
+        "type1[].rate",
+        "type1[].successes",
+        "type1[].B",
+        "type1[].resolution_min",
+        "type1[].attainable_max",
+        "type1[].attainable_max_comparison",
+        "type1[].replications",
+        "type1[].replications_basis",
+        "type1[].rate_rounding_decimals",
+        "type1[].split"
       ],
-      "check": "a row per claimed test; B >= 999; resolution_min <= 1/(B+1); split same-model"
+      "check": "a row per claimed test; B >= 999; resolution_min == 1/(B+1); attainable_max = largest grid p below alpha; rate consistent with an integer count at the declared replications within R*0.5*10^-d (never integrality); rate above attainable_max is a warning, not a failure; split same-model",
+      "conditional_note": "if the release prints a p-value or a significance claim"
     },
     {
       "id": "ERS-7",
@@ -167,7 +183,8 @@
         "annotation.subpopulation_headlines",
         "annotation.equal_weighted"
       ],
-      "check": "fields present; equal_weighted required when the clock makes cluster size an outcome; attestation present"
+      "check": "fields present; equal_weighted required when the clock makes cluster size an outcome; attestation present",
+      "conditional_note": "if the release's rates are classifier-derived rather than human-reviewed"
     },
     {
       "id": "ERS-8",
@@ -182,10 +199,11 @@
       },
       "fields": [
         "degenerate.rule",
-        "degenerate.flagged",
-        "cells[].flag"
+        "degenerate.excluded",
+        "cells[].flag",
+        "degenerate.count (MAY at C)"
       ],
-      "check": "every constant-outcome cell flagged and still present; cell count matches; at C at least a count and the rule"
+      "check": "every constant-outcome cell flagged and still present; cell count matches; at C the rule and the exclusion declaration"
     },
     {
       "id": "ERS-9",
@@ -202,9 +220,13 @@
         "rung.claimed",
         "rung.estimator",
         "budget",
-        "budget.basis"
+        "budget.basis",
+        "budget.rho_hi",
+        "budget.rho_source",
+        "budget.rho_source_triple",
+        "budget.rho_comparability"
       ],
-      "check": "rung supported by the artifact set; C with a budget citing the floor or k fails"
+      "check": "rung supported by the artifact set (C needs k and N); basis is floor_k | rho_hi | borrowed_rho; floor_k with any budget fails; envelope bases require rho_hi and rho_source; borrowed_rho also requires the lender's triple and a comparability statement; rho_hi must be >= rho"
     },
     {
       "id": "ERS-10",
@@ -224,5 +246,45 @@
       ],
       "check": "version fields present and recognised"
     }
-  ]
+  ],
+  "conformance_targets": [
+    "benchmark_report"
+  ],
+  "schema_root_clause": {
+    "ers_version": "ERS-10",
+    "standard_version_cited": "ERS-10",
+    "conformance_target": "ERS-10",
+    "report": "ERS-10",
+    "triple": "ERS-1",
+    "rung": "ERS-9",
+    "units": "ERS-2",
+    "correlation": "ERS-2",
+    "cells": "ERS-8",
+    "clusters": "ERS-2",
+    "degenerate": "ERS-8",
+    "artifacts": "ERS-4",
+    "preregistration": "ERS-3",
+    "type1": "ERS-6",
+    "claims_tests": "ERS-6",
+    "annotation": "ERS-7",
+    "budget": "ERS-9",
+    "attestations": "ERS-3"
+  },
+  "validator_rules": {
+    "R-9.3": {
+      "clause": "ERS-9",
+      "statement": "a budget whose basis is floor_k fails; envelope bases require rho_hi and rho_source"
+    },
+    "R-6.4d": "rate vs replications within declared rounding (not integrality)",
+    "R-6.4g": "observed Type-I rate above attainable_max: warning, not failure",
+    "R-3.5": "attestation evidence: evidence_sha256 required, immutable address form recommended",
+    "R-9.3d": "borrowed rho must carry the lender's triple",
+    "R-9.3e": "borrowed rho must carry a comparability statement",
+    "R-1.3": "one cluster per cell: structural, declared when no table is released",
+    "R-1.3c": "per-cell rate claimed with no cluster table and no single_cluster_per_cell declaration: not satisfied, not inferred from k and J",
+    "R-1.4": "per-cell design effect claimed where any cell holds exactly one cluster",
+    "R-6.4c": "attainable_max = 0: no grid point below alpha, the test cannot reject at its level",
+    "R-6.4h": "rate equals successes/replications rounded half-up to d decimals (integer arithmetic)",
+    "R-6.4i": "successes missing at Rung A- or A"
+  }
 }

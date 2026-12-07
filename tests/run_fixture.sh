@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# Self-test for the EEO-ERS validator. Regenerates the synthetic release, runs the
-# validator on every golden case, and fails if any verdict drifts from the expected one.
+# Self-test for the EEO-ERS validator. Regenerates the synthetic fixtures, runs the
+# validator on every golden case, and fails if a verdict, or the set of clauses that
+# blocks it, drifts from the expected one.
 #
-# The point of the rejected cases is that each one fails for exactly one clause:
-# a validator that cannot reproduce those failures is only spell-checking.
+# The rejected cases exist to show that each clause can reject on its own: a case
+# passes only if every clause that fires is one the case was built to trigger. A
+# validator that rejects the right file for the wrong clause still grades as a
+# failure here, because a rejection that names the wrong clause teaches the wrong
+# thing to whoever reads it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -16,27 +20,57 @@ import json, subprocess, sys
 from pathlib import Path
 expected = json.loads(Path("tests/golden/expected.json").read_text())
 bad = 0
-for name, want in expected.items():
+for name, spec in expected.items():
+    want = spec["verdict"]
+    want_clauses = spec.get("blocking", [])
     p = Path("tests/golden") / name / "report.json"
     r = subprocess.run([sys.executable, "tools/validate.py", str(p), "--json"],
                        capture_output=True, text=True)
-    got = json.loads(r.stdout)["verdict"]
-    mark = "ok  " if got == want else "FAIL"
-    if got != want:
+    if r.returncode == 2:
+        print(f"  FAIL {name:<30} validator could not read the report: {r.stderr.strip()[:90]}")
         bad += 1
-    failing = [f for f in json.loads(r.stdout)["findings"] if f["status"] in ("fail", "missing", "incomplete")]
-    why = failing[0]["clause"] + " " + failing[0]["rule"] if failing else "-"
-    print(f"  {mark} {name:<32} expected {want:<9} got {got:<9} {why}")
-print("PASS: validator reproduces every golden verdict" if not bad else f"FAIL: {bad} case(s) drifted")
+        continue
+    out = json.loads(r.stdout)
+    got = out["verdict"]
+    got_clauses = out["blocking_clauses"]
+    # ACCEPTED cases assert their warnings too: "nothing blocked it" must not be the only
+    # meaning of a pass, or a compliant-but-warned release looks identical to a clean one.
+    got_warn = sorted({f["clause"] for f in out["findings"] if f["status"] == "warning"})
+    want_warn = sorted(spec.get("warnings", []))
+    ok = (got == want) and (got_clauses == want_clauses) and (got_warn == want_warn)
+    if want_warn or got_warn:
+        print(f"       warnings {','.join(got_warn) or '-'} (expected {','.join(want_warn) or '-'})")
+    if not ok:
+        bad += 1
+    mark = "ok  " if ok else "FAIL"
+    print(f"  {mark} {name:<30} {got:<9} blocking {','.join(got_clauses) or '-':<10} "
+          f"(expected {want}, {','.join(want_clauses) or '-'})")
+    for f in out["findings"]:
+        if f["status"] in ("fail", "missing", "incomplete"):
+            print(f"        {f['clause']} {f['rule']}: {f['message'][:110]}")
+print("PASS: verdicts and blocking clauses all reproduce" if not bad
+      else f"FAIL: {bad} case(s) drifted in verdict or in which clause fired")
 sys.exit(1 if bad else 0)
 PY
 fail=$?
 
-# matrix must be reproducible from the clause table
-if git rev-parse --git-dir >/dev/null 2>&1; then
-  if ! git diff --quiet -- spec/matrix.md 2>/dev/null; then
-    echo "FAIL: spec/matrix.md is stale; run tools/gen_matrix.py"
+python3 tests/field_crosscheck.py
+fail=$(( fail + $? ))
+python3 tests/test_grid_arithmetic.py
+fail=$(( fail + $? ))
+
+# matrix must be reproducible from the clause table: regenerate to a scratch file and
+# compare with the committed one, so the check does not depend on the working tree state
+tmp=$(mktemp)
+python3 tools/gen_matrix.py --out "$tmp" >/dev/null 2>&1 || python3 tools/gen_matrix.py >/dev/null
+if [ -s "$tmp" ]; then
+  if ! diff -q "$tmp" spec/matrix.md >/dev/null; then
+    echo "FAIL: spec/matrix.md is stale; run python3 tools/gen_matrix.py"
     fail=1
   fi
+else
+  echo "FAIL: tools/gen_matrix.py did not produce a matrix"
+  fail=1
 fi
+rm -f "$tmp"
 exit $fail

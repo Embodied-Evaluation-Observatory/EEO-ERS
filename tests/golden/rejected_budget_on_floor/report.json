@@ -1,6 +1,7 @@
 {
   "ers_version": "0.9.0-draft",
   "standard_version_cited": "EEO-ERS 0.9.0-draft",
+  "conformance_target": "benchmark_report",
   "report": {
     "benchmark": "ERS-fixture (synthetic)",
     "url": "https://example.org/ers-fixture",
@@ -16,6 +17,7 @@
     "cell": "model\u00d7object",
     "estimand": "within-cell success rate",
     "estimand_form": "participant-average",
+    "single_cluster_per_cell": false,
     "clock": {
       "tau_s": 30,
       "event": "operation completed within 30 s"
@@ -3060,7 +3062,8 @@
     "flagged": [
       "smolvla/Towels",
       "act/Bowls"
-    ]
+    ],
+    "excluded": false
   },
   "artifacts": {
     "version": "ers-artifacts/0.9",
@@ -3074,11 +3077,13 @@
         "outcome",
         "t_success",
         "t_end"
-      ]
+      ],
+      "sha256": "f61c56383660d53233f4d029c1e5d664fa1a3fcc0a8cd85011f30bda558c583d"
     },
     "counts": {
       "path": "counts.csv",
-      "schema": "ers-counts/0.9"
+      "schema": "ers-counts/0.9",
+      "sha256": "87efb9e0cd995996aacf12e2fbba1362c09abbecac8f15797fee9d96fd741b19"
     },
     "headline_recompute": {
       "commit": "0000000000000000000000000000000000000000",
@@ -3105,9 +3110,15 @@
     {
       "test": "binary \u03c4=30",
       "alpha": 0.05,
-      "rate": 0.052,
+      "rate": 0.049,
+      "replications": 1600,
       "B": 999,
       "resolution_min": 0.001,
+      "attainable_max": 0.049,
+      "attainable_max_comparison": "<",
+      "replications_basis": "per-policy",
+      "rate_rounding_decimals": 3,
+      "successes": 78,
       "split": "same-model"
     }
   ],
@@ -3129,8 +3140,8 @@
   },
   "budget": {
     "claimed_episodes": 30,
-    "uses": "floor",
-    "basis": "certified floor k = 480 episodes, so 30 episodes per cell is sufficient"
+    "basis": "floor_k",
+    "uses": "floor"
   },
   "attestations": [
     {
@@ -3139,6 +3150,7 @@
       "role": "benchmark maintainer",
       "date": "2026-11-01",
       "evidence": "https://example.org/prereg/2026-11-01",
+      "evidence_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "statement": "metric, threshold and cohort rules fixed before the first scored run"
     },
     {
@@ -3147,6 +3159,7 @@
       "role": "benchmark maintainer",
       "date": "2026-12-06",
       "evidence": "https://example.org/repro/2026-12-06",
+      "evidence_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
       "statement": "headline reproduced from the pinned commit to 0.002 absolute"
     },
     {
@@ -3155,6 +3168,7 @@
       "role": "benchmark maintainer",
       "date": "2026-12-05",
       "evidence": "https://example.org/type1/2026-12-05",
+      "evidence_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
       "statement": "Type-I table from the same-model split, B = 999"
     },
     {
@@ -3163,6 +3177,7 @@
       "role": "benchmark maintainer",
       "date": "2026-12-05",
       "evidence": "https://example.org/annotation/2026-12-05",
+      "evidence_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
       "statement": "41 % manual review; disagreement 6 %; subpopulations reported"
     }
   ]

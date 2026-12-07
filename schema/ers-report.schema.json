@@ -6,6 +6,7 @@
   "type": "object",
   "required": [
     "ers_version",
+    "conformance_target",
     "standard_version_cited",
     "report",
     "triple",
@@ -129,6 +130,10 @@
               "type": "string"
             }
           }
+        },
+        "single_cluster_per_cell": {
+          "type": "boolean",
+          "description": "x-ers-clause: ERS-1. MUST be true when cell == cluster_unit, and then the estimand MUST be a population average."
         }
       }
     },
@@ -304,7 +309,12 @@
           }
         },
         "count": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded": {
+          "type": "boolean",
+          "description": "x-ers-clause: ERS-8. Whether any cell was excluded under the rule. Required at Rung C."
         }
       }
     },
@@ -334,6 +344,11 @@
               "items": {
                 "type": "string"
               }
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "x-ers-clause: ERS-4. Digest of the artifact file; the validator recomputes it."
             }
           }
         },
@@ -349,6 +364,11 @@
             },
             "schema": {
               "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "x-ers-clause: ERS-4. Digest of the artifact file; the validator recomputes it."
             }
           }
         },
@@ -417,7 +437,12 @@
           "alpha",
           "rate",
           "B",
-          "resolution_min"
+          "resolution_min",
+          "attainable_max",
+          "attainable_max_comparison",
+          "replications",
+          "replications_basis",
+          "rate_rounding_decimals"
         ],
         "properties": {
           "test": {
@@ -438,6 +463,36 @@
           },
           "split": {
             "type": "string"
+          },
+          "attainable_max": {
+            "type": "number"
+          },
+          "attainable_max_comparison": {
+            "enum": [
+              "<",
+              "<="
+            ]
+          },
+          "replications": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "replications_basis": {
+            "enum": [
+              "per-cell",
+              "per-policy",
+              "pooled"
+            ]
+          },
+          "rate_rounding_decimals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "successes": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "x-ers-clause: ERS-6. Numerator of the Type-I rate at this replication count. MUST at Rung A- and A, MAY at B and C: without it the rate check falls back to the form that cannot reject anything once R*10^-d >= 1."
           }
         }
       }
@@ -484,12 +539,24 @@
         "object",
         "null"
       ],
-      "description": "x-ers-clause: ERS-9. Non-null at Rung C is an error unless uses = envelope.",
+      "description": "x-ers-clause: ERS-9. basis is an enumerated token; floor_k with any budget is an error.",
       "properties": {
         "claimed_episodes": {
           "type": "number"
         },
         "basis": {
+          "enum": [
+            "floor_k",
+            "rho_hi",
+            "borrowed_rho"
+          ]
+        },
+        "rho_hi": {
+          "type": "number",
+          "exclusiveMinimum": -0.999,
+          "maximum": 0.999
+        },
+        "rho_source": {
           "type": "string"
         },
         "uses": {
@@ -497,8 +564,42 @@
             "envelope",
             "floor"
           ]
+        },
+        "rho_source_triple": {
+          "type": "object",
+          "required": [
+            "trial_unit",
+            "cluster_unit",
+            "estimand"
+          ],
+          "properties": {
+            "trial_unit": {
+              "type": "string"
+            },
+            "cluster_unit": {
+              "type": "string"
+            },
+            "estimand": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "rho_comparability": {
+          "type": "string"
+        },
+        "units": {
+          "enum": [
+            "episodes",
+            "operations",
+            "rollouts"
+          ]
         }
-      }
+      },
+      "required": [
+        "basis"
+      ],
+      "additionalProperties": false
     },
     "attestations": {
       "type": "array",
@@ -536,6 +637,11 @@
           },
           "statement": {
             "type": "string"
+          },
+          "evidence_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "x-ers-clause: ERS-3. sha256 of the bytes at `evidence`. Required: the digest is what makes the claim checkable; an immutable address (DOI, commit-pinned URL) is the recommended complement, not a substitute."
           }
         }
       }
@@ -567,6 +673,12 @@
           }
         }
       }
+    },
+    "conformance_target": {
+      "enum": [
+        "benchmark_report"
+      ],
+      "description": "x-ers-clause: ERS-10. The conformance target of 0.9 is one published benchmark report; a leaderboard or dataset may cite one but cannot conform."
     }
   }
 }

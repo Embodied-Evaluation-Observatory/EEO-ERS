@@ -22,19 +22,27 @@ canonical *cluster* for operation-level outcomes, and the canonical *trial* for
 task-level outcomes. Which one it is must be stated, because the same word covers both.
 
 **Cell** — the reporting unit of a leaderboard: a (policy, task) or (policy, object) pair,
-or any declared finest cross-classification. A cell is a *stratum* when a population
-average is taken over cells; a cell is a *cluster* only when the estimand is the cell's
-own rate and nothing inside it is pooled. **A cell is not a cluster by default.** Most
-level errors in this area come from assuming it is.
+or any declared finest cross-classification. Whether a cell is a cluster or a stratum
+depends on the estimand, and the dependency runs one way only:
+
+- **estimand = a population average over cells** (a suite mean) → the cell *is* the cluster,
+  and the between-cell share is the correlation that matters;
+- **estimand = that cell's own rate** → the cell *is* the stratum, and the cluster is the
+  nesting inside it (episode, session, task instance); if trials inside the cell are
+  independent, the cell has no cluster at all.
+
+**A cell is not a cluster by default.** Most level errors in this area come from assuming
+it is — including two in the technical report that motivates this standard (a suite-level
+design effect moved onto a single cell, and a between-task share read as a per-cell one).
 
 **Cluster** — the unit within which outcomes are assumed correlated, and which is
 therefore resampled as a block. The cluster is fixed by the nesting, not by the cell:
 operations in one episode cluster on the episode; rollouts in one task cluster on the
 task; cells in one suite cluster on the cell only when the estimand is a suite mean.
 
-**Stratum** — a set of clusters sharing a design feature (policy, setting, embodiment,
-pipeline). Strata are averaged, not pooled blindly; the averaging rule is part of the
-report (ERS-2).
+**Stratum** — a set of clusters, or of cells, sharing a design feature (policy, setting,
+embodiment, pipeline). Which of the two depends on the estimand, exactly as for **Cell**.
+Strata are averaged, not pooled blindly; the averaging rule is part of the report (ERS-2).
 
 **N** — the number of trials in the reported unit (operations or episodes, per the
 declared trial unit). **J** — the number of trials per cluster (the design's nominal
@@ -57,6 +65,19 @@ Every rate is about an object fixed by three choices, called the **triple**:
    When the two forms differ, the report MUST say which it reports. They are different
    numbers on the same data whenever cluster size is informative, and a budget built on
    one is not a budget for the other.
+
+**Single cluster per cell** — the structural condition **one cluster per cell**, counted
+off the released cluster table: every cell contains exactly one cluster, so the between-cell
+variation *is* the between-cluster variation. (`triple.cell == triple.cluster_unit` is its
+frequent case, not its definition: a `(policy, task)` cell whose cluster unit is `task`
+has one cluster per cell while the two strings differ, and that is exactly the shape in
+which a between-task share gets read as a per-cell one.) In that case a report MUST set `single_cluster_per_cell: true`, MUST declare a
+population-average estimand, and MUST NOT present the between-cell share as a per-cell
+design effect. The two numbers answer
+different questions — "how much do tasks differ from each other" versus "how much does a
+task's own outcome vary with its episodes" — and a suite whose cells are its clusters has
+no within-cell correlation to report. This condition is checked mechanically (ERS-1), not
+merely defined here.
 
 **Clock (τ)** — the definition of the event: the time threshold at which an operation
 counts as completed, or the terminal condition for a task-level outcome. A rate without
@@ -93,6 +114,14 @@ attestation as a computation — is not compliant, because the reader can no lon
 what was checked by whom. That distinction is the reason the standard has a schema at
 all.
 
+**What ACCEPTED means.** A report is ACCEPTED when every MUST that applies at its declared
+rung is satisfied *in the state its clause declares*: a verified clause is satisfied by
+recomputation, an attested clause by a complete, dated, signed statement whose evidence
+link resolves, a declared clause by a complete declaration. An attested clause that lacks
+its attestation is *missing*; it is never treated as a pass, and an attestation is never
+counted as a recomputation. The validator reports the three states separately, so a reader
+can see how much of the verdict rests on recomputation and how much on a signature.
+
 ## 0.4 Rungs
 
 **Rung** — how much a release's artifacts allow an analyst to compute, independent of
@@ -103,7 +132,8 @@ how good the benchmark is. The four rungs are defined in `spec/rungs.md`:
 - **A-** — aggregate-exact: per-cluster counts only;
 - **B** — retrospective: a per-cell rate with its cluster-robust standard error and the
   cluster count;
-- **C** — certified floor: the cluster count alone.
+- **C** — certified floor: the cluster count `k` and the trial count `N`, which is the
+  interval `[k, N]` the floor is.
 
 A rung is a statement about artifacts, never about quality: a C-level release is not a
 worse benchmark than an A-level one, it is a less auditable one. **Certified floor** —

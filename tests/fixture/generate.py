@@ -121,9 +121,30 @@ def main():
     boots.sort()
     lo, hi = boots[int(0.025 * len(boots))], boots[int(0.975 * len(boots))]
 
+    # CSVs first: the report carries their digests, so the digests must exist
+    # before the report can be written. Nothing here is typed twice.
+    acc = GOLD / "accepted"
+    acc.mkdir(parents=True, exist_ok=True)
+    with (acc / "trials.csv").open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["cell", "cluster_id", "trial_id", "outcome", "t_success", "t_end"])
+        w.writeheader()
+        w.writerows(rows)
+    cluster_rows = [{"cluster": key, "cell": cell, "n": eps[key][0], "successes": eps[key][1]}
+                    for cell, eps in by_cell.items() for key in sorted(eps)]
+    with (acc / "counts.csv").open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["cluster", "cell", "n", "successes"])
+        for c in cluster_rows:
+            w.writerow([c["cluster"], c["cell"], c["n"], c["successes"]])
+
+    def digest(name):
+        import hashlib
+        return hashlib.sha256((acc / name).read_bytes()).hexdigest()
+
     report = {
         "ers_version": "0.9.0-draft",
         "standard_version_cited": "EEO-ERS 0.9.0-draft",
+        "conformance_target": "benchmark_report",
         "report": {
             "benchmark": "ERS-fixture (synthetic)",
             "url": "https://example.org/ers-fixture",
@@ -133,6 +154,7 @@ def main():
             "trial_unit": "operation", "cluster_unit": "episode", "cell": "model×object",
             "estimand": "within-cell success rate",
             "estimand_form": "participant-average",
+            "single_cluster_per_cell": False,
             "clock": {"tau_s": 30, "event": "operation completed within 30 s"},
             "booking": {"failure": "counted as failure at the clock",
                         "censoring": "none; unstarted operations booked as failures"},
@@ -144,15 +166,16 @@ def main():
                         "deff": round(deff, 3), "n_eff": round(n_eff, 1),
                         "se_basis": "cluster", "pooling_rule": "variance ratio"},
         "cells": cell_rows,
-        "clusters": [{"cluster": key, "cell": cell, "n": eps[key][0], "successes": eps[key][1]}
-                     for cell, eps in by_cell.items() for key in sorted(eps)],
+        "clusters": cluster_rows,
         "degenerate": {"rule": "cells with 0 % or 100 % success are flagged and retained, never dropped",
-                       "flagged": flagged},
+                       "flagged": flagged, "excluded": False},
         "artifacts": {
             "version": "ers-artifacts/0.9",
             "per_trial": {"path": "trials.csv", "schema": "ers-trials/0.9",
-                          "fields": ["cell", "cluster_id", "trial_id", "outcome", "t_success", "t_end"]},
-            "counts": {"path": "counts.csv", "schema": "ers-counts/0.9"},
+                          "fields": ["cell", "cluster_id", "trial_id", "outcome", "t_success", "t_end"],
+                          "sha256": digest("trials.csv")},
+            "counts": {"path": "counts.csv", "schema": "ers-counts/0.9",
+                       "sha256": digest("counts.csv")},
             "headline_recompute": {"commit": "0" * 40, "seeds": [SEED],
                                    "scripts": ["tests/fixture/generate.py"], "tolerance_abs": 0.002},
         },
@@ -164,8 +187,11 @@ def main():
             "cohort_rule": "all 16 cells in the release are in the headline cohort",
         },
         "claims_tests": ["binary τ=30"],
-        "type1": [{"test": "binary τ=30", "alpha": 0.05, "rate": 0.052, "B": 999,
-                   "resolution_min": round(1 / 1000, 5), "split": "same-model"}],
+        "type1": [{"test": "binary τ=30", "alpha": 0.05, "rate": 0.049, "replications": 1600, "B": 999,
+                   "resolution_min": round(1 / 1000, 5), "attainable_max": 0.049,
+                   "attainable_max_comparison": "<", "replications": 1600,
+                   "replications_basis": "per-policy", "rate_rounding_decimals": 3, "successes": 78,
+                   "split": "same-model"}],
         "annotation": {"manual_review_fraction": 0.41, "disagreement_rate": 0.06,
                        "subpopulation_headlines": [{"sub": "reviewed", "rho": 0.201},
                                                    {"sub": "classifier", "rho": 0.194}],
@@ -174,31 +200,24 @@ def main():
         "attestations": [
             {"clause": "ERS-3", "by": "Fixture Maintainer", "role": "benchmark maintainer",
              "date": "2026-11-01", "evidence": "https://example.org/prereg/2026-11-01",
+             "evidence_sha256": "0" * 64,
              "statement": "metric, threshold and cohort rules fixed before the first scored run"},
             {"clause": "ERS-5", "by": "Fixture Maintainer", "role": "benchmark maintainer",
              "date": "2026-12-06", "evidence": "https://example.org/repro/2026-12-06",
+             "evidence_sha256": "1" * 64,
              "statement": "headline reproduced from the pinned commit to 0.002 absolute"},
             {"clause": "ERS-6", "by": "Fixture Maintainer", "role": "benchmark maintainer",
              "date": "2026-12-05", "evidence": "https://example.org/type1/2026-12-05",
+             "evidence_sha256": "2" * 64,
              "statement": "Type-I table from the same-model split, B = 999"},
             {"clause": "ERS-7", "by": "Fixture Maintainer", "role": "benchmark maintainer",
              "date": "2026-12-05", "evidence": "https://example.org/annotation/2026-12-05",
+             "evidence_sha256": "3" * 64,
              "statement": "41 % manual review; disagreement 6 %; subpopulations reported"},
         ],
     }
 
-    acc = GOLD / "accepted"
-    acc.mkdir(parents=True, exist_ok=True)
     (acc / "report.json").write_text(json.dumps(report, indent=2) + "\n")
-    with (acc / "trials.csv").open("w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=["cell", "cluster_id", "trial_id", "outcome", "t_success", "t_end"])
-        w.writeheader()
-        w.writerows(rows)
-    with (acc / "counts.csv").open("w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["cluster", "cell", "n", "successes"])
-        for c in report["clusters"]:
-            w.writerow([c["cluster"], c["cell"], c["n"], c["successes"]])
 
     # ---- rejected variants: each fails for exactly one clause ------------------
     import copy
@@ -210,14 +229,15 @@ def main():
         p.mkdir(parents=True, exist_ok=True)
         (p / "report.json").write_text(json.dumps(d, indent=2) + "\n")
         for f in ("trials.csv", "counts.csv"):
-            (p / f).write_text((acc / f).read_text())
+            import shutil
+            shutil.copyfile(acc / f, p / f)   # bytes, so the digests stay valid
 
     def budget_on_floor(d):
         """Rung C, no point estimates, and a sample-size recommendation built on k."""
         d["rung"]["claimed"] = "C"
         d["correlation"] = {"se_basis": "cluster", "floor_interval": [d["units"]["k"], d["units"]["N"]]}
-        d["budget"] = {"claimed_episodes": 30, "uses": "floor",
-                       "basis": "certified floor k = 480 episodes, so 30 episodes per cell is sufficient"}
+        d["budget"] = {"claimed_episodes": 30, "basis": "floor_k",
+                       "uses": "floor"}
         for c in d["cells"]:
             for f in ("rho", "deff", "n_eff"):
                 c.pop(f, None)
@@ -233,18 +253,116 @@ def main():
 
     def unflagged_degenerate(d):
         for c in d["cells"]:
-            if c["cell"] == "smolwla/Towels" or c["cell"] == "smolvla/Towels":
+            if c["cell"] == "smolvla/Towels":
                 c["flag"] = None
         d["degenerate"]["flagged"] = [f for f in d["degenerate"]["flagged"] if f != "smolvla/Towels"]
+
+    def cell_is_cluster(d):
+        """One cluster per cell, reported as a per-cell rate: the 2.9 error's shape.
+
+        The cluster table is collapsed so each (policy, task) cell holds exactly one cluster,
+        while cell and cluster_unit are *different strings* ("model/object" and "task") — the
+        case a string-equality gate misses.
+        """
+        d["triple"].update({"cell": "model/object", "cluster_unit": "task",
+                            "estimand": "per-cell success rate",
+                            "estimand_form": "per-cell rate"})
+        agg = {}
+        for c in d["clusters"]:
+            key = c["cell"]
+            a = agg.setdefault(key, {"cluster": key + "/main", "cell": key, "n": 0, "successes": 0})
+            a["n"] += c["n"]
+            a["successes"] += c["successes"]
+        d["clusters"] = list(agg.values())
+        d["units"]["k"] = len(agg)
+        d["units"]["J"] = 240
+        d["rung"]["claimed"] = "C"
+        d["correlation"] = {"se_basis": "cluster", "floor_interval": [len(agg), d["units"]["N"]]}
+        for f in ("rho", "deff", "n_eff", "rho_ci95", "pooling_rule"):
+            d["correlation"].pop(f, None)
+        for c in d["cells"]:
+            for f in ("rho", "deff", "n_eff", "J"):
+                c.pop(f, None)
+
+    variant("rejected_cell_is_cluster", cell_is_cluster)
+
+    def mixed_singleton_cell(d):
+        """A mixed suite: most cells hold many clusters, a few hold exactly one.
+
+        The per-cell rho of those few is not identifiable, and "all cells hold one cluster"
+        never fires on this shape — which is why the gate has to be per cell.
+        """
+        d["triple"].update({"estimand": "per-cell success rate", "estimand_form": "per-cell rate",
+                            "single_cluster_per_cell": False})
+        keep = {}
+        for c in d["clusters"]:
+            keep.setdefault(c["cell"], []).append(c)
+        first = sorted(keep)[:3]
+        for name in first:
+            rows = keep[name]
+            keep[name] = [dict(rows[0], cluster=name + "/main", n=sum(r["n"] for r in rows),
+                               successes=sum(r["successes"] for r in rows))]
+        d["clusters"] = [c for name in sorted(keep) for c in keep[name]]
+        d["units"]["k"] = len(d["clusters"])
+        # floor form: no point estimates, so the only thing under test is the structural gate
+        d["rung"]["claimed"] = "C"
+        d["correlation"] = {"se_basis": "cluster",
+                            "floor_interval": [d["units"]["k"], d["units"]["N"]]}
+        for f in ("rho", "deff", "n_eff", "rho_ci95", "pooling_rule"):
+            d["correlation"].pop(f, None)
+        for c in d["cells"]:
+            for f in ("rho", "deff", "n_eff", "J"):
+                c.pop(f, None)
+
+    variant("rejected_mixed_singleton_cell", mixed_singleton_cell)
+
+    def rate_tie(d):
+        """The count and the rate meet at a rounding tie: 17/400 = 0.0425 prints 0.043."""
+        t = d["type1"][0]
+        t.update({"replications": 400, "replications_basis": "per-cell",
+                  "successes": 17, "rate": 0.042})
+
+    variant("rejected_rate_tie", rate_tie)
 
     variant("rejected_budget_on_floor", budget_on_floor)
     variant("rejected_unit_confusion", unit_confusion)
     variant("rejected_missing_triple", missing_triple)
     variant("rejected_degenerate_unflagged", unflagged_degenerate)
 
-    expected = {"accepted": "ACCEPTED", "rejected_budget_on_floor": "REJECTED",
-                "rejected_unit_confusion": "REJECTED", "rejected_missing_triple": "REJECTED",
-                "rejected_degenerate_unflagged": "REJECTED"}
+    # ---- accepted floor case: k = 1, cells are the clusters, no correlation ----
+    # This is the RoboDojo-per-task shape: one cluster per cell, so the between-cell
+    # share is task heterogeneity and there is no per-cell design effect to report.
+    def floor_k1():
+        d = copy.deepcopy(report)
+        d["rung"]["claimed"] = "C"
+        d["triple"].update({"cell": "task", "cluster_unit": "task", "estimand": "suite mean",
+                            "estimand_form": "cluster-average", "single_cluster_per_cell": True})
+        d["units"] = {"N": N, "k": 1, "declared_cells": 1}
+        d["correlation"] = {"se_basis": "cluster", "floor_interval": [1, N]}
+        d["cells"] = []
+        d["clusters"] = []
+        d["degenerate"] = {"rule": "constant-outcome cells are declared, not dropped", "excluded": False}
+        d["artifacts"].pop("per_trial")
+        d["artifacts"].pop("counts")
+        return d
+
+    p = GOLD / "accepted_floor_k1"
+    p.mkdir(parents=True, exist_ok=True)
+    (p / "report.json").write_text(json.dumps(floor_k1(), indent=2) + "\n")
+
+    # ACCEPTED cases also assert their warning set: "no blocking clause" must not be the only
+    # thing a pass means, or a compliant-but-warned release reads the same as a clean one.
+    expected = {
+        "accepted": {"verdict": "ACCEPTED", "blocking": [], "warnings": []},
+        "accepted_floor_k1": {"verdict": "ACCEPTED", "blocking": [], "warnings": []},
+        "rejected_budget_on_floor": {"verdict": "REJECTED", "blocking": ["ERS-9"]},
+        "rejected_unit_confusion": {"verdict": "REJECTED", "blocking": ["ERS-2"]},
+        "rejected_missing_triple": {"verdict": "REJECTED", "blocking": ["ERS-1"]},
+        "rejected_degenerate_unflagged": {"verdict": "REJECTED", "blocking": ["ERS-8"]},
+        "rejected_cell_is_cluster": {"verdict": "REJECTED", "blocking": ["ERS-1"]},
+        "rejected_mixed_singleton_cell": {"verdict": "REJECTED", "blocking": ["ERS-1"]},
+        "rejected_rate_tie": {"verdict": "REJECTED", "blocking": ["ERS-6"]},
+    }
     (GOLD / "expected.json").write_text(json.dumps(expected, indent=2) + "\n")
     print(f"wrote golden fixtures: N={N} clusters={report['units']['k']} "
           f"rho={pooled:.4f} [{lo:.3f}, {hi:.3f}] deff={deff:.3f} n_eff={n_eff:.1f} "

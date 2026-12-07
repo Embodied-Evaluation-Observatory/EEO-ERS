@@ -1,0 +1,380 @@
+{
+  "ers_version": "0.9.0-draft",
+  "standard_version_cited": "EEO-ERS 0.9.0-draft",
+  "conformance_target": "benchmark_report",
+  "report": {
+    "benchmark": "ERS-fixture (synthetic)",
+    "url": "https://example.org/ers-fixture",
+    "release": {
+      "id": "2026-12-07",
+      "date": "2026-12-07",
+      "commit": "0000000000000000000000000000000000000000"
+    }
+  },
+  "triple": {
+    "trial_unit": "operation",
+    "cluster_unit": "task",
+    "cell": "model/object",
+    "estimand": "per-cell success rate",
+    "estimand_form": "per-cell rate",
+    "single_cluster_per_cell": false,
+    "clock": {
+      "tau_s": 30,
+      "event": "operation completed within 30 s"
+    },
+    "booking": {
+      "failure": "counted as failure at the clock",
+      "censoring": "none; unstarted operations booked as failures"
+    }
+  },
+  "rung": {
+    "claimed": "C",
+    "estimator": "one-way ICC(1) on episode clusters, binary outcome"
+  },
+  "units": {
+    "N": 3840,
+    "J": 240,
+    "k": 16,
+    "m": 16,
+    "declared_cells": 16
+  },
+  "correlation": {
+    "se_basis": "cluster",
+    "floor_interval": [
+      16,
+      3840
+    ]
+  },
+  "cells": [
+    {
+      "cell": "smolvla/Scissors",
+      "n": 240,
+      "successes": 152,
+      "rate": 0.6333,
+      "flag": null
+    },
+    {
+      "cell": "smolvla/Bowls",
+      "n": 240,
+      "successes": 167,
+      "rate": 0.6958,
+      "flag": null
+    },
+    {
+      "cell": "smolvla/Towels",
+      "n": 240,
+      "successes": 0,
+      "rate": 0.0,
+      "flag": "constant-failure"
+    },
+    {
+      "cell": "smolvla/Cups",
+      "n": 240,
+      "successes": 84,
+      "rate": 0.35,
+      "flag": null
+    },
+    {
+      "cell": "act/Scissors",
+      "n": 240,
+      "successes": 180,
+      "rate": 0.75,
+      "flag": null
+    },
+    {
+      "cell": "act/Bowls",
+      "n": 240,
+      "successes": 240,
+      "rate": 1.0,
+      "flag": "constant-success"
+    },
+    {
+      "cell": "act/Towels",
+      "n": 240,
+      "successes": 116,
+      "rate": 0.4833,
+      "flag": null
+    },
+    {
+      "cell": "act/Cups",
+      "n": 240,
+      "successes": 55,
+      "rate": 0.2292,
+      "flag": null
+    },
+    {
+      "cell": "openpi/Scissors",
+      "n": 240,
+      "successes": 151,
+      "rate": 0.6292,
+      "flag": null
+    },
+    {
+      "cell": "openpi/Bowls",
+      "n": 240,
+      "successes": 33,
+      "rate": 0.1375,
+      "flag": null
+    },
+    {
+      "cell": "openpi/Towels",
+      "n": 240,
+      "successes": 201,
+      "rate": 0.8375,
+      "flag": null
+    },
+    {
+      "cell": "openpi/Cups",
+      "n": 240,
+      "successes": 62,
+      "rate": 0.2583,
+      "flag": null
+    },
+    {
+      "cell": "gr00t/Scissors",
+      "n": 240,
+      "successes": 104,
+      "rate": 0.4333,
+      "flag": null
+    },
+    {
+      "cell": "gr00t/Bowls",
+      "n": 240,
+      "successes": 60,
+      "rate": 0.25,
+      "flag": null
+    },
+    {
+      "cell": "gr00t/Towels",
+      "n": 240,
+      "successes": 134,
+      "rate": 0.5583,
+      "flag": null
+    },
+    {
+      "cell": "gr00t/Cups",
+      "n": 240,
+      "successes": 60,
+      "rate": 0.25,
+      "flag": null
+    }
+  ],
+  "clusters": [
+    {
+      "cluster": "smolvla/Scissors/main",
+      "cell": "smolvla/Scissors",
+      "n": 240,
+      "successes": 152
+    },
+    {
+      "cluster": "smolvla/Bowls/main",
+      "cell": "smolvla/Bowls",
+      "n": 240,
+      "successes": 167
+    },
+    {
+      "cluster": "smolvla/Towels/main",
+      "cell": "smolvla/Towels",
+      "n": 240,
+      "successes": 0
+    },
+    {
+      "cluster": "smolvla/Cups/main",
+      "cell": "smolvla/Cups",
+      "n": 240,
+      "successes": 84
+    },
+    {
+      "cluster": "act/Scissors/main",
+      "cell": "act/Scissors",
+      "n": 240,
+      "successes": 180
+    },
+    {
+      "cluster": "act/Bowls/main",
+      "cell": "act/Bowls",
+      "n": 240,
+      "successes": 240
+    },
+    {
+      "cluster": "act/Towels/main",
+      "cell": "act/Towels",
+      "n": 240,
+      "successes": 116
+    },
+    {
+      "cluster": "act/Cups/main",
+      "cell": "act/Cups",
+      "n": 240,
+      "successes": 55
+    },
+    {
+      "cluster": "openpi/Scissors/main",
+      "cell": "openpi/Scissors",
+      "n": 240,
+      "successes": 151
+    },
+    {
+      "cluster": "openpi/Bowls/main",
+      "cell": "openpi/Bowls",
+      "n": 240,
+      "successes": 33
+    },
+    {
+      "cluster": "openpi/Towels/main",
+      "cell": "openpi/Towels",
+      "n": 240,
+      "successes": 201
+    },
+    {
+      "cluster": "openpi/Cups/main",
+      "cell": "openpi/Cups",
+      "n": 240,
+      "successes": 62
+    },
+    {
+      "cluster": "gr00t/Scissors/main",
+      "cell": "gr00t/Scissors",
+      "n": 240,
+      "successes": 104
+    },
+    {
+      "cluster": "gr00t/Bowls/main",
+      "cell": "gr00t/Bowls",
+      "n": 240,
+      "successes": 60
+    },
+    {
+      "cluster": "gr00t/Towels/main",
+      "cell": "gr00t/Towels",
+      "n": 240,
+      "successes": 134
+    },
+    {
+      "cluster": "gr00t/Cups/main",
+      "cell": "gr00t/Cups",
+      "n": 240,
+      "successes": 60
+    }
+  ],
+  "degenerate": {
+    "rule": "cells with 0 % or 100 % success are flagged and retained, never dropped",
+    "flagged": [
+      "smolvla/Towels",
+      "act/Bowls"
+    ],
+    "excluded": false
+  },
+  "artifacts": {
+    "version": "ers-artifacts/0.9",
+    "per_trial": {
+      "path": "trials.csv",
+      "schema": "ers-trials/0.9",
+      "fields": [
+        "cell",
+        "cluster_id",
+        "trial_id",
+        "outcome",
+        "t_success",
+        "t_end"
+      ],
+      "sha256": "f61c56383660d53233f4d029c1e5d664fa1a3fcc0a8cd85011f30bda558c583d"
+    },
+    "counts": {
+      "path": "counts.csv",
+      "schema": "ers-counts/0.9",
+      "sha256": "87efb9e0cd995996aacf12e2fbba1362c09abbecac8f15797fee9d96fd741b19"
+    },
+    "headline_recompute": {
+      "commit": "0000000000000000000000000000000000000000",
+      "seeds": [
+        20261207
+      ],
+      "scripts": [
+        "tests/fixture/generate.py"
+      ],
+      "tolerance_abs": 0.002
+    }
+  },
+  "preregistration": {
+    "metric": "per-cell operation success rate at \u03c4 = 30 s",
+    "threshold": "operation complete within 30 s",
+    "analysis_plan": "one-way ICC(1) on episode clusters; task bootstrap B=2000",
+    "exclusions": "none declared before the run",
+    "cohort_rule": "all 16 cells in the release are in the headline cohort"
+  },
+  "claims_tests": [
+    "binary \u03c4=30"
+  ],
+  "type1": [
+    {
+      "test": "binary \u03c4=30",
+      "alpha": 0.05,
+      "rate": 0.049,
+      "replications": 1600,
+      "B": 999,
+      "resolution_min": 0.001,
+      "attainable_max": 0.049,
+      "attainable_max_comparison": "<",
+      "replications_basis": "per-policy",
+      "rate_rounding_decimals": 3,
+      "successes": 78,
+      "split": "same-model"
+    }
+  ],
+  "annotation": {
+    "manual_review_fraction": 0.41,
+    "disagreement_rate": 0.06,
+    "subpopulation_headlines": [
+      {
+        "sub": "reviewed",
+        "rho": 0.201
+      },
+      {
+        "sub": "classifier",
+        "rho": 0.194
+      }
+    ],
+    "size_predicts_outcome": false,
+    "equal_weighted": 0.196
+  },
+  "budget": null,
+  "attestations": [
+    {
+      "clause": "ERS-3",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-11-01",
+      "evidence": "https://example.org/prereg/2026-11-01",
+      "evidence_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "statement": "metric, threshold and cohort rules fixed before the first scored run"
+    },
+    {
+      "clause": "ERS-5",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-12-06",
+      "evidence": "https://example.org/repro/2026-12-06",
+      "evidence_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "statement": "headline reproduced from the pinned commit to 0.002 absolute"
+    },
+    {
+      "clause": "ERS-6",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-12-05",
+      "evidence": "https://example.org/type1/2026-12-05",
+      "evidence_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "statement": "Type-I table from the same-model split, B = 999"
+    },
+    {
+      "clause": "ERS-7",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-12-05",
+      "evidence": "https://example.org/annotation/2026-12-05",
+      "evidence_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "statement": "41 % manual review; disagreement 6 %; subpopulations reported"
+    }
+  ]
+}

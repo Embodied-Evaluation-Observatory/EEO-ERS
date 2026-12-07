@@ -1,122 +1,66 @@
 {
- "standard": "EEO-ERS",
- "version": "0.9.0-draft",
- "status": "draft",
- "generated_at_utc": "2026-12-07T00:00:00+00:00",
- "license": {
-  "text": "CC-BY-4.0 (LICENSE-CC-BY-4.0.txt)",
-  "code": "Apache-2.0 (LICENSE-APACHE-2.0.txt)"
- },
- "files": [
-  {
-   "path": "CHANGELOG.md",
-   "sha256": "1ec8ca0c2c93ed9297e3a588da041dfa08b7fe1fa68f48a8a194efe89ecd8f8a",
-   "bytes": 3824
+  "standard": "EEO-ERS",
+  "version": "0.9.0-draft",
+  "status": "draft",
+  "generated_at_utc": "2026-12-07T14:10:00+00:00",
+  "license": {
+    "text": "CC-BY-4.0 (LICENSE-CC-BY-4.0.txt)",
+    "code": "Apache-2.0 (LICENSE-APACHE-2.0.txt)"
   },
-  {
-   "path": "CITATION.cff",
-   "sha256": "a461b7f5c50a1c13c03cc2a39a9b3262deea1d6a3021ce31d2c77445dcd140d6",
-   "bytes": 1454
+  "files": {
+    "RELEASE.md": "d06a4262f6aa7570c5e5c180a3a65c1c018e9b4cd37ab91ea0db1de8bc575758",
+    ".github/workflows/validate.yml": "7e7d368875209a2a21b017ea55b2d5ccec5eacfbc76a4fa3f4e094bf7c818a4d",
+    ".gitignore": "904fa30785de663f1b7c3e7e4e9fa2979d6a9ae27732a55046728c1634279676",
+    "CHANGELOG.md": "810f5f3de38ee070046497289c9db80ac6f2b9039acfe248c98c17e00b66dd7d",
+    "CITATION.cff": "d27a2f3c4eff50517071d207f6e6c518da9a4885fcb1e0772f4ff6d3f3a4741b",
+    "CONTRIBUTING.md": "61209093c0dd6f833693ade9c5968fdfee841c4d4a4bed13ca89f416b57c3bbf",
+    "LICENSE-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "LICENSE-CC-BY-4.0.txt": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+    "README.md": "1d0fc512cc4f105d4832dbfc4fb9ecfac862733773ad343ecf46bb75899fbfe2",
+    "VERSION": "03ca9df25962bcf2be2fa337f802a8adf705a5e4567e4650c00db93f92f101f1",
+    "contributions/2026-12-07-invite-phail.md": "6c0def4fbfe3630fdac157ef14d889b61612fc2ee29f4a2cb24c5b87253cbc1f",
+    "rationale.md": "1af30d1694594f1c6aa029902f6387ee0b0ca2e1b0b724a1dea5a9cdb792b8b1",
+    "registry.md": "485351eb04fe99d850141511aea8b733c88815b1419ef67450ac700226e2cc56",
+    "schema/clauses.json": "65b296a6054c15d7ddbc38681c7f8e0dae7485b1abcff033699226f7be869aa5",
+    "schema/ers-report.schema.json": "7bbc19321cf904147032c4c3c9fbfe7ef5c5fbf5418ce58d251d986316ea3373",
+    "spec/ERS.md": "e34739d75de730c8b0917fe610897cabd304fc9cb47e66a67cd121bbfaf361b2",
+    "spec/annex-A.md": "0140038ea1c8573d6af7b02052edd4216a49eb8391a3703411d5f740f20b6ab4",
+    "spec/matrix.md": "3b84a804f89d81b898d373deea44b3fb8e2753cbfedd2624c0783939ce3057c5",
+    "spec/rungs.md": "d0dc8767585af4b39d8adae1180558dfa2a6c9f2c2c708836eb0f5c54585c736",
+    "spec/terms.md": "a3732fdbd0521099474b73d32c992f871690fe09273f887716fadfdec3b09195",
+    "tests/field_crosscheck.py": "54bafce5a34d334c802f0dbca8447bca36a82e759c1abddc1d0cc118afe28b80",
+    "tests/fixture/generate.py": "8a16319ab811b921b01b7226fa869bd28ac535b060a6cff6725ff9d1a484494c",
+    "tests/golden/accepted/counts.csv": "87efb9e0cd995996aacf12e2fbba1362c09abbecac8f15797fee9d96fd741b19",
+    "tests/golden/accepted/report.json": "3ca4479e4553e8fba1de24a85b1e8036a58c16a3ee8b357c3288a0c49ee8579e",
+    "tests/golden/accepted/trials.csv": "f61c56383660d53233f4d029c1e5d664fa1a3fcc0a8cd85011f30bda558c583d",
+    "tests/golden/accepted_floor_k1/report.json": "988e1d2fcf6aa1bcfb75b600b84b2a0ec8788ab10ce4d747f09dd9ede91ee823",
+    "tests/golden/expected.json": "00c9151da2fe413b0a61ab557b3be4b39badd6a692e5cc87864ae8f925f769ce",
+    "tests/golden/rejected_budget_on_floor/counts.csv": "87efb9e0cd995996aacf12e2fbba1362c09abbecac8f15797fee9d96fd741b19",
+    "tests/golden/rejected_budget_on_floor/report.json": "5f272d7d7ef9d2a29d3d05ecdfb9eaa5d981edcf1f23e75f703c240a0998dada",
+    "tests/golden/rejected_budget_on_floor/trials.csv": "f61c56383660d53233f4d029c1e5d664fa1a3fcc0a8cd85011f30bda558c583d",
+    "tests/golden/rejected_cell_is_cluster/counts.csv": "87efb9e0cd995996aacf12e2fbba1362c09abbecac8f15797fee9d96fd741b19",
+    "tests/golden/rejected_cell_is_cluster/report.json": "80a3a9ac5c18ec41d29687d1866734ebccda7ce1d39a1334d06b2b32cfca6a9b",
+    "tests/golden/rejected_cell_is_cluster/trials.csv": "f61c56383660d53233f4d029c1e5d664fa1a3fcc0a8cd85011f30bda558c583d",
+    "tests/golden/rejected_degenerate_unflagged/counts.csv": "87efb9e0cd995996aacf12e2fbba1362c09abbecac8f15797fee9d96fd741b19",
+    "tests/golden/rejected_degenerate_unflagged/report.json": "1a565e5199d86a8cf9a484737596e73f02db1457c150d9542dd8de7b019f21f1",
+    "tests/golden/rejected_degenerate_unflagged/trials.csv": "f61c56383660d53233f4d029c1e5d664fa1a3fcc0a8cd85011f30bda558c583d",
+    "tests/golden/rejected_missing_triple/counts.csv": "87efb9e0cd995996aacf12e2fbba1362c09abbecac8f15797fee9d96fd741b19",
+    "tests/golden/rejected_missing_triple/report.json": "1a358f812c9ae6f2a4c87215874b7b4d05d415336c304e8758f5d49f06c72481",
+    "tests/golden/rejected_missing_triple/trials.csv": "f61c56383660d53233f4d029c1e5d664fa1a3fcc0a8cd85011f30bda558c583d",
+    "tests/golden/rejected_mixed_singleton_cell/counts.csv": "87efb9e0cd995996aacf12e2fbba1362c09abbecac8f15797fee9d96fd741b19",
+    "tests/golden/rejected_mixed_singleton_cell/report.json": "b7293f3ca7c8a9314f471b234f70f3cb55cb6d82d76eb1fbd1f26dc8cdcb05cc",
+    "tests/golden/rejected_mixed_singleton_cell/trials.csv": "f61c56383660d53233f4d029c1e5d664fa1a3fcc0a8cd85011f30bda558c583d",
+    "tests/golden/rejected_rate_tie/counts.csv": "87efb9e0cd995996aacf12e2fbba1362c09abbecac8f15797fee9d96fd741b19",
+    "tests/golden/rejected_rate_tie/report.json": "8f3188060e09947bd6121aee9dfac0b658495963eabb582de638eb87630c2a92",
+    "tests/golden/rejected_rate_tie/trials.csv": "f61c56383660d53233f4d029c1e5d664fa1a3fcc0a8cd85011f30bda558c583d",
+    "tests/golden/rejected_unit_confusion/counts.csv": "87efb9e0cd995996aacf12e2fbba1362c09abbecac8f15797fee9d96fd741b19",
+    "tests/golden/rejected_unit_confusion/report.json": "28d68887a8de6b407788264b04653c186c7370557b89912c2fd5f4411554ddcd",
+    "tests/golden/rejected_unit_confusion/trials.csv": "f61c56383660d53233f4d029c1e5d664fa1a3fcc0a8cd85011f30bda558c583d",
+    "tests/run_fixture.sh": "8729f19cbb7e19a70a9d58d746ce358bc67c0de5910317d9db02e080400387e7",
+    "tests/test_grid_arithmetic.py": "7848c8cf47e54f9ab6bd8df2282460eb29e2b40b78d0d53268a0ff81eb81a208",
+    "tools/__pycache__/validate.cpython-312.pyc": "1170dc333b08a03abe533bc283a638a843d7ea5d84794a22f090f43ebff37684",
+    "tools/gen_matrix.py": "0539403032a21659d3acf8331f72a731e4000a2107304501e27b8b995d628344",
+    "tools/validate.py": "d6f4fa88706884857005039cf522f066eec56fbff73a88256dc0ee24279bcd0d"
   },
-  {
-   "path": "CONTRIBUTING.md",
-   "sha256": "61209093c0dd6f833693ade9c5968fdfee841c4d4a4bed13ca89f416b57c3bbf",
-   "bytes": 1591
-  },
-  {
-   "path": "LICENSE-APACHE-2.0.txt",
-   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-   "bytes": 11358
-  },
-  {
-   "path": "LICENSE-CC-BY-4.0.txt",
-   "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
-   "bytes": 18657
-  },
-  {
-   "path": "MANIFEST.json",
-   "sha256": "1a88e1587ba5f27e40833048b5fc27e56e362de970ef34088d4a83b216e31a14",
-   "bytes": 3182
-  },
-  {
-   "path": "README.md",
-   "sha256": "2cca6367a9cb63f6d65ba9bdb5a78a00a4fb5539af79730ee1abbb94e5976cfc",
-   "bytes": 6158
-  },
-  {
-   "path": "RELEASE.md",
-   "sha256": "f6efbd86b4a88ea5930327d4f8ee07ccd1b55698eab274d1cfbcc223ce4ba710",
-   "bytes": 2053
-  },
-  {
-   "path": "contributions/2026-12-07-invite-phail.md",
-   "sha256": "8037d4350fe5c2ae9a8ad684bcaf677276884c9dd767b1fdccbe523e5869ae1d",
-   "bytes": 3656
-  },
-  {
-   "path": "rationale.md",
-   "sha256": "1af30d1694594f1c6aa029902f6387ee0b0ca2e1b0b724a1dea5a9cdb792b8b1",
-   "bytes": 6675
-  },
-  {
-   "path": "registry.md",
-   "sha256": "485351eb04fe99d850141511aea8b733c88815b1419ef67450ac700226e2cc56",
-   "bytes": 2269
-  },
-  {
-   "path": "schema/clauses.json",
-   "sha256": "a89daecdf87c647d13867f296bcddae41f2b62f8982a8214794a441700d83cf4",
-   "bytes": 6494
-  },
-  {
-   "path": "schema/ers-report.schema.json",
-   "sha256": "2241c897ed817a6ee8f11a2c9134005621bb298ed51142a4d8d71ad7f96a1709",
-   "bytes": 12327
-  },
-  {
-   "path": "spec/ERS.md",
-   "sha256": "b2261df654bfcc1b9663d47b4b72699f6d064235d96307cab6f11c962bf970cf",
-   "bytes": 15330
-  },
-  {
-   "path": "spec/annex-A.md",
-   "sha256": "17a032bdb120f88fa2466723232b7e96762c1d4d497034da8c52e12f6dc25ce9",
-   "bytes": 4749
-  },
-  {
-   "path": "spec/matrix.md",
-   "sha256": "11050456431eaae0ec5e888986a0e4174e228de2cc3e0bece639ee54cbd957d8",
-   "bytes": 2230
-  },
-  {
-   "path": "spec/rungs.md",
-   "sha256": "a38625155c84482b1ec7c6fb42b30347feee7b414b6dea22a8e1a6226aafc5d7",
-   "bytes": 5523
-  },
-  {
-   "path": "spec/terms.md",
-   "sha256": "a750479ec10b29e4965920071e5e1ed54e8de2cb8a8109bf7b223c96773a4f4e",
-   "bytes": 7485
-  },
-  {
-   "path": "tests/fixture/generate.py",
-   "sha256": "70885ccc652e147ffa1368bc7c769dafcc3dc1c81e3cc5f136257eacb2328254",
-   "bytes": 12125
-  },
-  {
-   "path": "tests/run_fixture.sh",
-   "sha256": "2f270f47c9ba01ca7005fcc005f7133445d6059e4025eb98718f1c08c5e5efd7",
-   "bytes": 1631
-  },
-  {
-   "path": "tools/gen_matrix.py",
-   "sha256": "335bca7559f39051046f6c024e89d86cb8cdf2261fa1b0d3dc4b587cc759c040",
-   "bytes": 2954
-  },
-  {
-   "path": "tools/validate.py",
-   "sha256": "e18f3c3b60dbecdbc8316ea9142fb84ae79c5a89168ebd652a761688594c3b05",
-   "bytes": 21812
-  }
- ]
+  "file_count": 53
 }

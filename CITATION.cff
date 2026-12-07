@@ -23,7 +23,11 @@ references:
     title: "From Trial Counts to Evidence: Effective Sample Sizes and a Reporting Standard for Real-Robot VLA Benchmarks"
     authors:
       - name: "Embodied Evaluation Observatory"
-    notes: "Technical report, revision 7.2, 2026. Informative rationale for this standard; the standard does not depend on it."
+    notes: >-
+      Informative rationale for this standard; the measurements motivating each clause.
+      The paper is supplemented by the standard, not the other way round: where the two
+      differ, the standard governs. Technical report, revision 7.2, 2026; arXiv identifier
+      added on posting.
 notes: >-
   CC-BY-4.0 covers the standard text, the schema and the example reports. The code in
   tools/ and tests/ is Apache-2.0; see LICENSE-APACHE-2.0.txt.

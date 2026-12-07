@@ -1,7 +1,54 @@
 {
-  "accepted": "ACCEPTED",
-  "rejected_budget_on_floor": "REJECTED",
-  "rejected_unit_confusion": "REJECTED",
-  "rejected_missing_triple": "REJECTED",
-  "rejected_degenerate_unflagged": "REJECTED"
+  "accepted": {
+    "verdict": "ACCEPTED",
+    "blocking": [],
+    "warnings": []
+  },
+  "accepted_floor_k1": {
+    "verdict": "ACCEPTED",
+    "blocking": [],
+    "warnings": []
+  },
+  "rejected_budget_on_floor": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-9"
+    ]
+  },
+  "rejected_unit_confusion": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-2"
+    ]
+  },
+  "rejected_missing_triple": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-1"
+    ]
+  },
+  "rejected_degenerate_unflagged": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-8"
+    ]
+  },
+  "rejected_cell_is_cluster": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-1"
+    ]
+  },
+  "rejected_mixed_singleton_cell": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-1"
+    ]
+  },
+  "rejected_rate_tie": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-6"
+    ]
+  }
 }

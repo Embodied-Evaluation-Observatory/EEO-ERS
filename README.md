@@ -8,6 +8,10 @@ assumes an independence the run never had. This repository holds the reporting s
 that closes that gap — ten clauses, a compliance ladder, a JSON schema and a validator
 that recomputes what can be recomputed and refuses to pretend about the rest.
 
+**Conformance target.** One published benchmark report. A leaderboard, a model card or a
+dataset may cite a conforming report; it cannot itself conform (see *Status of this
+document* in `spec/ERS.md`).
+
 **The standard is normative here.** The technical report it grew out of — *From Trial
 Counts to Evidence* (EEO, revision 7.2) — is the rationale: it measures what the clauses
 cost on a real benchmark. You do not need to read it to apply the standard, and that is a
@@ -20,13 +24,13 @@ requirement, not a courtesy (see `rationale.md` for why).
 | `spec/ERS.md` | the ten clauses, ERS-1 … ERS-10: requirement, fields, verification method, rungs |
 | `spec/terms.md` | ERS-0: trial unit, episode, cell, cluster, stratum, estimand, clock, booking, rung, verification state |
 | `spec/rungs.md` | the compliance ladder A / A- / B / C, and the two rules that keep Rung C honest |
-| `spec/annex-A.md` | every formula the clauses refer to: ICC(1), mean squares, deff, n_eff, ESS, bootstrap, pooling |
+| `spec/annex-A.md` | every formula the clauses refer to, normative: ICC(1), mean squares, deff, n_eff, ESS, bootstrap, pooling, Type-I resolution and attainable maximum |
 | `spec/matrix.md` | clause × rung matrix, generated from `schema/clauses.json` |
 | `schema/ers-report.schema.json` | JSON Schema for the conformance report a benchmark publishes |
 | `schema/clauses.json` | machine-readable clause table: the single source for the matrix and the validator |
 | `tools/validate.py` | the validator: schema, recomputation, attestation and declaration checks |
 | `tools/gen_matrix.py` | regenerates `spec/matrix.md` |
-| `tests/run_fixture.sh` | self-test: one accepted release and four rejected ones, each rejected by one clause |
+| `tests/run_fixture.sh` | self-test over the golden releases; it prints how many are accepted, how many rejected, and which clause blocks each rejection |
 | `registry.md` | adoptions and implementations, in a markdown table — no platform, no database |
 | `rationale.md` | informative: why each clause exists, with links into the technical report |
 | `CHANGELOG.md` | every change, clause by clause |
@@ -49,8 +53,14 @@ The validator needs Python 3.10+ and `jsonschema`; nothing else. It exits 0 on
    `triple` is ERS-1, `correlation` is ERS-2, `attestations` carry ERS-3/5/6/7, `clusters`
    is the table ERS-2 recomputes from.
 2. **Declare a rung you can actually reach.** A, A-, B or C (`spec/rungs.md`). A benchmark
-   that publishes only a per-task success rate is at C and still compliant — five of the
-   ten clauses need no data at all.
+   that publishes a per-task success rate *with its trial count* is at **A-**: for a
+   binary outcome the per-cluster counts already pin the intraclass correlation exactly,
+   and that is the rung most leaderboards can reach without releasing rows. A benchmark
+   that publishes a rate with no trial count and no cluster count is at **C**, and is still
+   compliant: at C, every clause except the two conditional ones still applies in full or
+   in floor form, and none of them needs a per-cell row. The exact count and list are
+   generated into `spec/matrix.md` (`tools/gen_matrix.py`), never typed into prose — the
+   earlier draft of that file contradicted its own table by doing exactly that.
 3. **Run the validator before you publish.** A REJECTED verdict lists the clause and the
    rule; the four golden cases show what each rejection looks like.
 

@@ -9,16 +9,16 @@ Generated from `schema/clauses.json` by `tools/gen_matrix.py`; do not edit by ha
 | **ERS-1** | MUST | Declare the triple before the number | declared | ● | ● | ● | ● |
 | **ERS-2** | MUST | Print the effective-size column | verified | ● | ● | ● | ◐ floor form |
 | **ERS-3** | MUST | Pre-register the scoring | attested | ● | ● | ● | ● |
-| **ERS-4** | MUST | Ship artifacts sufficient for third-party recomputation | verified | ● rows + cluster id + timestamps | ● per-cluster counts | ● rate + clustered SE + k | ● k only |
+| **ERS-4** | MUST | Ship artifacts sufficient for third-party recomputation | verified | ● rows + cluster id + timestamps + digest | ● per-cluster counts, one row per cluster, + digest | ● rate + clustered SE + k | ● k + N |
 | **ERS-5** | MUST | Make the headline recomputable | attested | ● | ● | ● | ● |
-| **ERS-6** | MUST | Calibrate the null and print the table | attested | ● | ● | ● | ○ conditional |
-| **ERS-7** | MUST | State annotation provenance and run the sensitivity | attested | ● | ● | ● | ○ conditional |
+| **ERS-6** | MUST | Calibrate the null and print the table | attested | ● | ● | ● | ○ if the release prints a p-value or a significance claim |
+| **ERS-7** | MUST | State annotation provenance and run the sensitivity | attested | ● | ● | ● | ○ if the release's rates are classifier-derived rather than human-reviewed |
 | **ERS-8** | MUST | Handle the degenerate cells explicitly | verified | ● | ● | ● | ● |
 | **ERS-9** | MUST | Report the rung, name the estimator, never spend the floor | verified | ● | ● | ● | ● |
 | **ERS-10** | MUST | Version the standard and open it to comment | declared | ● | ● | ● | ● |
 
-**Legend.** ● required in full (at Rung A-/A the artifact set is the one ERS-4 names for that rung) · ◐ required in the floor form of `spec/rungs.md` §4 (print `k` and `[k, N]`, never a point value) · ○ applies only when the release makes the corresponding claim.
+**Legend.** ● required in full (where ERS-4 names an artifact set for the rung, that set) · ◐ required in the floor form of `spec/rungs.md` §4 (print `k` and `[k, N]`, never a point value) · ○ conditional, and the cell says on what: **ERS-6** if the release prints a p-value or a significance claim; **ERS-7** if the release's rates are classifier-derived rather than human-reviewed.
 
 **How to read it.** A row says what a report must do; a column says what a release's artifacts allow. The matrix is not a ranking: Rung A is more auditable, not better, and `deff` depends on `J` and on the cluster definition before it depends on the benchmark.
 
-**Vertical reading is the useful one.** A benchmark that can only reach Rung C still owes ERS-1, 3, 5, 8, 9 and 10, and six of the ten clauses need no per-cell data at all — four are declarable or attestable and two ask only for `k` and a count. That is why the floor form exists.
+**Vertical reading is the useful one.** A benchmark that can only reach Rung C still owes ERS-1, ERS-2, ERS-3, ERS-4, ERS-5, ERS-8, ERS-9 and ERS-10: 8 of the 10 clauses apply in full or in floor form, 2 are conditional (ERS-6, ERS-7), and none of the 8 needs a per-cell row from the release. By state: 4 verified (ERS-2, ERS-4, ERS-8, ERS-9), 4 attested (ERS-3, ERS-5, ERS-6, ERS-7), 2 declared (ERS-1, ERS-10). That is why the floor form exists: a release with nothing but a success rate, a cluster count and a trial count still has 8 obligations it can meet.

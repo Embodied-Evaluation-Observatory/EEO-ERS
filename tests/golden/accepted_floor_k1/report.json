@@ -1,0 +1,146 @@
+{
+  "ers_version": "0.9.0-draft",
+  "standard_version_cited": "EEO-ERS 0.9.0-draft",
+  "conformance_target": "benchmark_report",
+  "report": {
+    "benchmark": "ERS-fixture (synthetic)",
+    "url": "https://example.org/ers-fixture",
+    "release": {
+      "id": "2026-12-07",
+      "date": "2026-12-07",
+      "commit": "0000000000000000000000000000000000000000"
+    }
+  },
+  "triple": {
+    "trial_unit": "operation",
+    "cluster_unit": "task",
+    "cell": "task",
+    "estimand": "suite mean",
+    "estimand_form": "cluster-average",
+    "single_cluster_per_cell": true,
+    "clock": {
+      "tau_s": 30,
+      "event": "operation completed within 30 s"
+    },
+    "booking": {
+      "failure": "counted as failure at the clock",
+      "censoring": "none; unstarted operations booked as failures"
+    }
+  },
+  "rung": {
+    "claimed": "C",
+    "estimator": "one-way ICC(1) on episode clusters, binary outcome"
+  },
+  "units": {
+    "N": 3840,
+    "k": 1,
+    "declared_cells": 1
+  },
+  "correlation": {
+    "se_basis": "cluster",
+    "floor_interval": [
+      1,
+      3840
+    ]
+  },
+  "cells": [],
+  "clusters": [],
+  "degenerate": {
+    "rule": "constant-outcome cells are declared, not dropped",
+    "excluded": false
+  },
+  "artifacts": {
+    "version": "ers-artifacts/0.9",
+    "headline_recompute": {
+      "commit": "0000000000000000000000000000000000000000",
+      "seeds": [
+        20261207
+      ],
+      "scripts": [
+        "tests/fixture/generate.py"
+      ],
+      "tolerance_abs": 0.002
+    }
+  },
+  "preregistration": {
+    "metric": "per-cell operation success rate at \u03c4 = 30 s",
+    "threshold": "operation complete within 30 s",
+    "analysis_plan": "one-way ICC(1) on episode clusters; task bootstrap B=2000",
+    "exclusions": "none declared before the run",
+    "cohort_rule": "all 16 cells in the release are in the headline cohort"
+  },
+  "claims_tests": [
+    "binary \u03c4=30"
+  ],
+  "type1": [
+    {
+      "test": "binary \u03c4=30",
+      "alpha": 0.05,
+      "rate": 0.049,
+      "replications": 1600,
+      "B": 999,
+      "resolution_min": 0.001,
+      "attainable_max": 0.049,
+      "attainable_max_comparison": "<",
+      "replications_basis": "per-policy",
+      "rate_rounding_decimals": 3,
+      "successes": 78,
+      "split": "same-model"
+    }
+  ],
+  "annotation": {
+    "manual_review_fraction": 0.41,
+    "disagreement_rate": 0.06,
+    "subpopulation_headlines": [
+      {
+        "sub": "reviewed",
+        "rho": 0.201
+      },
+      {
+        "sub": "classifier",
+        "rho": 0.194
+      }
+    ],
+    "size_predicts_outcome": false,
+    "equal_weighted": 0.196
+  },
+  "budget": null,
+  "attestations": [
+    {
+      "clause": "ERS-3",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-11-01",
+      "evidence": "https://example.org/prereg/2026-11-01",
+      "evidence_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "statement": "metric, threshold and cohort rules fixed before the first scored run"
+    },
+    {
+      "clause": "ERS-5",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-12-06",
+      "evidence": "https://example.org/repro/2026-12-06",
+      "evidence_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "statement": "headline reproduced from the pinned commit to 0.002 absolute"
+    },
+    {
+      "clause": "ERS-6",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-12-05",
+      "evidence": "https://example.org/type1/2026-12-05",
+      "evidence_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "statement": "Type-I table from the same-model split, B = 999"
+    },
+    {
+      "clause": "ERS-7",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-12-05",
+      "evidence": "https://example.org/annotation/2026-12-05",
+      "evidence_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "statement": "41 % manual review; disagreement 6 %; subpopulations reported"
+    }
+  ]
+}

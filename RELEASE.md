@@ -10,9 +10,15 @@ git tag -a v0.9.0-draft -m "EEO-ERS 0.9.0-draft: first public draft for comment"
 git push origin main --tags
 ```
 
-Tags are immutable. A correction gets a new tag (`v0.9.1-draft`), never a moved one, for
-the same reason clause numbers are permanent: a report cites the version it followed, and
-that citation must resolve to what it followed.
+Tags are immutable from the first push. A correction gets a new tag (`v0.9.1-draft`), never
+a moved one, for the same reason clause numbers are permanent: a report cites the version it
+followed, and that citation must resolve to what it followed.
+
+One exception is recorded here rather than hidden in the reflog: `v0.9.0-draft` was created
+locally at `d3cf84d`, then re-pointed once to the tip that carries the review-round amendments
+while the repository had never been pushed anywhere. Nothing had cited it, so nothing could
+resolve to the wrong content. From the first push onward the rule above applies without
+exception.
 
 ## 2. DOI, per tag
 
@@ -27,13 +33,49 @@ After the first mint, replace the placeholder identifier block in `CITATION.cff`
 "Until a DOI is minted" paragraph in `README.md` with the concept DOI, and leave the
 per-version DOI in the tag's release notes.
 
-## 3. Registry
+## 3. Binding the standard to the paper
+
+`CITATION.cff` (CFF 1.2) has no related-identifier field, so the two-way binding is recorded
+where it can actually be machine-read: in the Zenodo deposition metadata, at mint time.
+
+- **Standard → paper:** related identifier `isDerivedFrom`, pointing at the paper's DOI
+  (arXiv DOI after posting, `10.48550/arXiv.XXXX.XXXXX`) — `isDerivedFrom`, not
+  `isSupplementTo`: the standard governs and the paper is its informative rationale, so the
+  DataCite relation must not state the reverse of the normative hierarchy. Until the paper
+  has a DOI, the entry stays out rather than pointing at a placeholder that resolves to
+  nothing.
+- **Paper → standard:** the paper's Zenodo/arXiv metadata carries `isSupplementedBy` with
+  the **concept DOI** of this standard, so a reader of the paper always lands on the
+  current version, not on the version the paper happened to cite.
+- **In-repo:** `CITATION.cff` carries the version DOI of the tag it ships with and the
+  `references` entry for the report; `CHANGELOG.md` records the version each tag cited.
+
+The rule that follows from this: never publish a tag whose `CITATION.cff` names a DOI that
+does not yet resolve. A draft tag may say "DOI to be minted"; a 1.0 tag may not.
+
+The chicken-and-egg has a standard answer, and it is not "publish, then fix": Zenodo can
+**reserve** a DOI on an unpublished deposition. The order is: create the deposition draft,
+reserve the DOI, write it into `CITATION.cff`, upload, publish. Either the tag is cut after
+upload and before publication, or immediately after publication — either way no tag ever
+names a DOI that does not resolve.
+
+The inverse of `isDerivedFrom` is `IsSourceOf` (DataCite), not `IsSupplementedBy`: if the
+paper's record ever names this standard, that is the relation to use, and the pair must not
+claim supplementation in either direction.
+
+What `CITATION.cff` can and cannot say: CFF 1.2 has no typed-relation field, so
+`isDerivedFrom`/`isSupplementedBy` are DataCite relations and belong in Zenodo metadata. The
+CFF carries this work's own identifiers and states the relation to the paper as prose in
+`references[].notes`; putting the paper's DOI in `identifiers` would claim it as an
+identifier of this work, which is false.
+
+## 4. Registry
 
 Every adopted release gets a row in `registry.md` **with the version it cites**. A row
 without a version is not an adoption, because the standard changes and the row would
 otherwise silently follow it.
 
-## 4. The 1.0 gate
+## 5. The 1.0 gate
 
 1.0 is not a schedule, it is a condition: at least one external organisation has adopted a
 clause in a public release, **or** the draft has drawn a substantive public review (an issue
