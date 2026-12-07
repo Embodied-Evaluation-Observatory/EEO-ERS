@@ -34,6 +34,11 @@
    "bytes": 18657
   },
   {
+   "path": "MANIFEST.json",
+   "sha256": "90bb845ade060ada5abfd6d9007125ad6a80905fbdc62edc2d4559bd30bfee75",
+   "bytes": 3047
+  },
+  {
    "path": "README.md",
    "sha256": "2cca6367a9cb63f6d65ba9bdb5a78a00a4fb5539af79730ee1abbb94e5976cfc",
    "bytes": 6158
@@ -55,8 +60,8 @@
   },
   {
    "path": "schema/clauses.json",
-   "sha256": "06ddcd3ed8811d31762ae3f8c253a7f8fedd4ab6a1c8074b2a2a229edb57afc6",
-   "bytes": 5565
+   "sha256": "a89daecdf87c647d13867f296bcddae41f2b62f8982a8214794a441700d83cf4",
+   "bytes": 6494
   },
   {
    "path": "schema/ers-report.schema.json",
@@ -75,8 +80,8 @@
   },
   {
    "path": "spec/matrix.md",
-   "sha256": "21dfff756329e24fde4b14b433f3402d18de695a98ba584c87ea487658bb90e2",
-   "bytes": 2091
+   "sha256": "11050456431eaae0ec5e888986a0e4174e228de2cc3e0bece639ee54cbd957d8",
+   "bytes": 2230
   },
   {
    "path": "spec/rungs.md",
@@ -100,8 +105,8 @@
   },
   {
    "path": "tools/gen_matrix.py",
-   "sha256": "65a8ebc8b5b396f675cf19cf6ebfc4445fddd39116ffeb6f16f219d5d3ae7fd0",
-   "bytes": 2776
+   "sha256": "335bca7559f39051046f6c024e89d86cb8cdf2261fa1b0d3dc4b587cc759c040",
+   "bytes": 2954
   },
   {
    "path": "tools/validate.py",
