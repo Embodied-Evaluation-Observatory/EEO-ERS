@@ -5,6 +5,18 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
+## 0.9.1-draft, 2026-12-09 — first DOI
+
+No normative change. The 0.9.1-draft tag was deposited manually at Zenodo as a Technical
+note under CC BY 4.0: version DOI `10.5281/zenodo.24982255`, concept DOI
+`10.5281/zenodo.24982254`. The deposit holds one archive of the tag, sha256
+`585c8cce4e819cc829aa2cafb8ac573d602e198ec71ccedc8a09170d7837effc`, the same archive
+GitHub serves for that tag.
+
+`CITATION.cff` now carries the concept DOI and the citation block in `README.md` names both
+DOIs. A tag cannot contain the version DOI minted after it exists, so that DOI is recorded
+here, in `registry.md` and in the release notes instead.
+
 ## 0.9.1-draft, 2026-12-08 — deposit metadata
 
 No normative change. Every clause, rule id, field name and fixture verdict is exactly as in

@@ -16,6 +16,12 @@ clauses at its declared rung. Anything else belongs in the notes.
 | RoboTwin 2.0 | arXiv 2506.18088v2 | A- (per-cluster counts) | invited: 2, 4, 9 | pending | `contributions/2026-12-07-invite-phail.md` §"second invitation" |
 | RoboDojo-RealEval | arXiv 2607.04434 | C (structural floor) | invited: 6 | pending | — |
 
+## Deposits
+
+| Version | Version DOI | Concept DOI | Bytes |
+|---|---|---|---|
+| 0.9.1-draft | `10.5281/zenodo.24982255` | `10.5281/zenodo.24982254` | tag archive, sha256 `585c8cce4e819cc829aa2cafb8ac573d602e198ec71ccedc8a09170d7837effc` |
+
 ## Implementations of the validator
 
 | Implementation | Language | Checks | Status |

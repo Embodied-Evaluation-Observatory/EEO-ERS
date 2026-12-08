@@ -31,16 +31,32 @@ able to see.
 
 ## 2. DOI, per tag
 
-Zenodo's GitHub integration mints one DOI per release, plus a concept DOI that resolves to
-the latest. Enable the repository in the Zenodo dashboard once, then each tag creates a
-deposit automatically. Two things must be true before the first mint:
+DOIs are minted **by hand**. Zenodo's GitHub integration has never produced a deposit for
+this organisation: no repository under it carries a webhook, and the two `EEO-Archive`
+records that exist were uploaded file by file, which the integration cannot do — it uploads
+one archive. `EEO-ERS` 0.9.1-draft was deposited manually on 2026-12-09 for that reason.
+`.zenodo.json` stays in the tree as the record of the intended metadata; it does not drive
+deposits, and any deposit that is made by hand must be filled in to match it.
 
-- the tag message states `draft`;
-- `CITATION.cff` version and date match the tag.
+Once per tag:
 
-After the first mint, replace the placeholder identifier block in `CITATION.cff` and the
-"Until a DOI is minted" paragraph in `README.md` with the concept DOI, and leave the
-per-version DOI in the tag's release notes.
+1. `New upload`, resource type `Publication / Technical note`. One concept per standard.
+   Later versions use `New version` on that concept; a second `New upload` creates a second
+   concept and splits the citation, which is what happened to `EEO-Archive` in 2026-11.
+2. Creators: `Embodied Evaluation Observatory`, type `Organisation`. Licence `CC BY 4.0`.
+   Version and publication date as the tag states them. Related identifier `IsIdenticalTo`
+   → the release tag URL, scheme `URL`, type `Software`.
+3. Upload the archive GitHub serves for the tag
+   (`https://codeload.github.com/.../tar.gz/refs/tags/<tag>`), and put its sha256 in the
+   description. Do not re-pack the tree: the archive is what makes the deposit checkable
+   against `MANIFEST.json`.
+4. Publish, then copy the **concept DOI** into `CITATION.cff` (`doi:`) and into the citation
+   block in `README.md`, and the **version DOI** into `CHANGELOG.md`, `registry.md` and the
+   GitHub release notes.
+
+Two consequences of how this failed are now rules. The repository carries the concept DOI
+because it is the only identifier that stays correct across versions. And a tag can never
+contain its own version DOI, because the DOI is minted after the tag exists.
 
 ## 3. Binding the standard to the paper
 
@@ -56,8 +72,9 @@ where it can actually be machine-read: in the Zenodo deposition metadata, at min
 - **Paper → standard:** the paper's Zenodo/arXiv metadata carries `isSupplementedBy` with
   the **concept DOI** of this standard, so a reader of the paper always lands on the
   current version, not on the version the paper happened to cite.
-- **In-repo:** `CITATION.cff` carries the version DOI of the tag it ships with and the
-  `references` entry for the report; `CHANGELOG.md` records the version each tag cited.
+- **In-repo:** `CITATION.cff` carries the concept DOI — a tag cannot contain a DOI minted
+  after it exists — and the `references` entry for the report; the version DOI of each
+  deposit is recorded in `CHANGELOG.md`, `registry.md` and the release notes.
 
 The rule that follows from this: never publish a tag whose `CITATION.cff` names a DOI that
 does not yet resolve. A draft tag may say "DOI to be minted"; a 1.0 tag may not.

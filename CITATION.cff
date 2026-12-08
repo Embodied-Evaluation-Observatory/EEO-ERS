@@ -14,10 +14,17 @@ keywords:
   - intraclass correlation
   - effective sample size
   - design effect
+doi: 10.5281/zenodo.24982254
 identifiers:
+  - type: "doi"
+    value: "10.5281/zenodo.24982254"
+    description: "concept DOI; resolves to the latest version"
+  - type: "doi"
+    value: "10.5281/zenodo.24982255"
+    description: "version DOI of 0.9.1-draft"
   - type: "url"
     value: "https://github.com/Embodied-Evaluation-Observatory/EEO-ERS"
-    description: "repository (DOI to be minted per tag)"
+    description: "repository"
 references:
   - type: "generic"
     title: "From Trial Counts to Evidence: Effective Sample Sizes and a Reporting Standard for Real-Robot VLA Benchmarks"
