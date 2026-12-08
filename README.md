@@ -62,7 +62,7 @@ The validator needs Python 3.10+ and `jsonschema`; nothing else. It exits 0 on
    generated into `spec/matrix.md` (`tools/gen_matrix.py`), never typed into prose — the
    earlier draft of that file contradicted its own table by doing exactly that.
 3. **Run the validator before you publish.** A REJECTED verdict lists the clause and the
-   rule; the four golden cases show what each rejection looks like.
+   rule; the golden cases — two accepted, seven rejected — show what each verdict looks like.
 
 ## Three verification states, not one
 
@@ -87,10 +87,11 @@ C-level one.
 
 ## Adoption
 
-`registry.md` lists adopted and pending implementations. The first invitation went to
-PhAIL (`contributions/2026-12-07-invite-phail.md`), whose artifacts already satisfy Rung A,
-and the scope of that invitation is deliberately small: add an `n_eff` column and the
-Type-I table, change nothing else.
+`registry.md` lists existing implementations and the releases the standard has been offered
+to, and its `status` column is the only place a claim about adoption is made: `not invited
+yet`, `pending`, `partial`, `complete`. An invitation is sent by mail, one recipient at a
+time; this repository does not announce an invitation that has not been sent, and it does
+not state a scope for one before the recipient has seen it.
 
 ## Versioning
 

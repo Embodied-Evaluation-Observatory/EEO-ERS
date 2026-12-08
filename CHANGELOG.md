@@ -17,6 +17,17 @@ GitHub serves for that tag.
 DOIs. A tag cannot contain the version DOI minted after it exists, so that DOI is recorded
 here, in `registry.md` and in the release notes instead.
 
+The deposit's "no normative change from 0.9.0-draft" is checkable rather than asserted:
+
+```
+git diff v0.9.0-draft v0.9.1-draft -- spec/ schema/ tools/
+```
+
+returns version strings only (`0.9.0-draft` → `0.9.1-draft`) and no change at all under
+`tools/`. The review rounds 1–4 — the `resolution_min` equality, Rung C taking `k` and
+`N`, the `k = 1` routing, the narrowed degenerate-resampling rule — sit inside
+`v0.9.0-draft`, not between the two tags.
+
 ## 0.9.1-draft, 2026-12-08 — deposit metadata
 
 No normative change. Every clause, rule id, field name and fixture verdict is exactly as in

@@ -29,7 +29,7 @@ time; this registry records outcomes, not intentions, so the `Clauses reported` 
 
 | Implementation | Language | Checks | Status |
 |---|---|---|---|
-| `tools/validate.py` (this repository) | Python 3.10+ | all ten clauses, four golden rejections | reference |
+| `tools/validate.py` (this repository) | Python 3.10+ | all ten clauses; nine golden cases (two accepted, seven rejected) | reference |
 | — | — | — | no third-party implementation yet |
 
 ## How to be added
