@@ -1,7 +1,9 @@
 # Invitation: PhAIL adopts ERS-2 and ERS-6
 
-**Date** 2026-12-07 · **From** EEO (editor of EEO-ERS) · **To** the maintainers of PhAIL v1.0
-(`github.com/Positronic-Robotics/phail-paper`) · **Status** outgoing, draft period
+**Date** 2026-12-07 · **Standard** EEO-ERS 0.9.1-draft
+(`10.5281/zenodo.24982255`; concept `10.5281/zenodo.24982254`) · **From** EEO (editor of
+EEO-ERS) · **To** the maintainers of PhAIL v1.0 (`github.com/Positronic-Robotics/phail-paper`)
+· **Status** outgoing, draft period
 
 ## Why PhAIL first
 
@@ -45,7 +47,7 @@ whatever the data, and the measured rate is describing a grid rather than a test
 > `n_eff = N/deff` with `deff = 1 + (J − 1)ρ̂`, `ρ̂` from one-way ICC(1) on episode clusters
 > (per-cell estimates averaged on the variance ratio across cells; the z-scale average is
 > printed where it differs by more than 5%). `N` is the operation count, so `n_eff` is in
-> operations, not episodes. Reported under EEO-ERS 0.9.0-draft, ERS-2 and ERS-6.
+> operations, not episodes. Reported under EEO-ERS 0.9.1-draft, ERS-2 and ERS-6.
 
 ## Why the PR is worth taking
 
