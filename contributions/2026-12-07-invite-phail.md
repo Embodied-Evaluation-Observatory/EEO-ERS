@@ -56,17 +56,3 @@ answers a question a reader of the current table cannot answer: how much of the 
 evidence. PhAIL already did the expensive part — it published the rows and the timestamps.
 The remaining step is arithmetic plus one table, and it is the step that makes the
 standard's first adoption real rather than planned.
-
-## Second invitation (same date, different scope)
-
-**RoboTwin 2.0** (arXiv 2506.18088v2) publishes per-task success rates at 1 % resolution
-with `n = 100`, which is exactly what Rung A- needs: counts pin the within-cluster mean
-square and identify `ρ`. The invitation there is ERS-2 (report `ρ`, `deff`, `n_eff` for the
-*suite mean*, with the task as the cluster) and ERS-4/ERS-9 (state that the counts are the
-artifact and the rung is A-). No new runs; the tables already published are sufficient, and
-`analysis/robotwin_icc.py` in the EEO paper repository shows the arithmetic.
-
-**RoboDojo-RealEval** (arXiv 2607.04434) is at Rung C and is invited only to ERS-6: its
-three-evaluator double-blind protocol is a Type-I claim waiting for a calibration table.
-A round-level standard deviation is not a clustered standard error, and the invitation says
-so plainly rather than asking for a number the release does not have.
