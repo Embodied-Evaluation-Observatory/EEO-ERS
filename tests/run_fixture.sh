@@ -12,6 +12,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 python3 tools/gen_matrix.py >/dev/null
+python3 tools/gen_manifest.py >/dev/null
 python3 tests/fixture/generate.py
 
 fail=0
@@ -73,4 +74,6 @@ else
   fail=1
 fi
 rm -f "$tmp"
+
+python3 tools/gen_manifest.py --check || fail=1
 exit $fail

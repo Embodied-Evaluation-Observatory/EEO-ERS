@@ -11,3 +11,4 @@ jobs:
       - run: pip install jsonschema
       - run: bash tests/run_fixture.sh
       - run: python3 tools/gen_matrix.py && git diff --exit-code spec/matrix.md
+      - run: python3 tools/gen_manifest.py --check

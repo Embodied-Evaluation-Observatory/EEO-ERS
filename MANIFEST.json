@@ -1,27 +1,26 @@
 {
   "standard": "EEO-ERS",
-  "version": "0.9.0-draft",
+  "version": "0.9.1-draft",
   "status": "draft",
-  "generated_at_utc": "2026-12-07T14:10:00+00:00",
+  "generated_at_utc": "2026-12-09T04:47:05+00:00",
   "license": {
     "text": "CC-BY-4.0 (LICENSE-CC-BY-4.0.txt)",
     "code": "Apache-2.0 (LICENSE-APACHE-2.0.txt)"
   },
   "files": {
-    ".github/workflows/validate.yml": "7e7d368875209a2a21b017ea55b2d5ccec5eacfbc76a4fa3f4e094bf7c818a4d",
+    ".github/workflows/validate.yml": "bdb0fe797b071a985fae443addd83e7d530d77f3c881b0ebdce7a477eda2ce03",
     ".gitignore": "904fa30785de663f1b7c3e7e4e9fa2979d6a9ae27732a55046728c1634279676",
     ".zenodo.json": "f71b5b04b569e6b745c9afc4df37f37d2bd62a3093e93ca23fb9d00b46f117d2",
-    "CHANGELOG.md": "6aebf6b273b4767f0bd8cc786e1997fc8fbef418fa4e74830838ff226fa9555f",
-    "CITATION.cff": "4e0be6d7f1813bfbbb1e16c63ded8d6434129dcb9bf1e5cdf3d71d1e006d819f",
+    "CHANGELOG.md": "0054d1b969839c7663912e2940e00e9c32bb90c191422bb5d27260de5395d756",
+    "CITATION.cff": "de1b5dcd032581986f19eb87109935242853b017c4196db3e4f1a589ce5f5ad3",
     "CONTRIBUTING.md": "61209093c0dd6f833693ade9c5968fdfee841c4d4a4bed13ca89f416b57c3bbf",
     "LICENSE-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "LICENSE-CC-BY-4.0.txt": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
-    "README.md": "5bb506b24a5540ab654cfb2b50bdd50385977edfc94fe6dfa7efbf7e9db20720",
-    "RELEASE.md": "bc75c59cf249e67efbf8092aa00c6b5215cf6a23961397e0138636394aa67bca",
+    "README.md": "0dcd6aa8c96ca37f4300132a5fca7a66efa0bf2c4f90e4c0e7471ac006a74d29",
+    "RELEASE.md": "3d39da3cea16776b84117c2c8b8b84d4e013a4926fb270d6a3ba5954645c7607",
     "VERSION": "487367a95afb6762cccaaa92b857ab69d6abc9a14b1ae7013ba76f4978c5fcd9",
-    "contributions/2026-12-07-invite-phail.md": "6c0def4fbfe3630fdac157ef14d889b61612fc2ee29f4a2cb24c5b87253cbc1f",
     "rationale.md": "1af30d1694594f1c6aa029902f6387ee0b0ca2e1b0b724a1dea5a9cdb792b8b1",
-    "registry.md": "9aab50209c10ed891c5e2d908a6886689ec999a3e1f22bb0467a78a6e9ceaa70",
+    "registry.md": "86626c463ad18494b33e00fc1c965ca0a2333b440ac51336f5c40b9e8a57f468",
     "schema/clauses.json": "ee358511ec2c9b66183fb680f948b595fab45b0a5bd2f691b0c92584a442f361",
     "schema/ers-report.schema.json": "7bbc19321cf904147032c4c3c9fbfe7ef5c5fbf5418ce58d251d986316ea3373",
     "spec/ERS.md": "b44a7ed1554e044316c19978cd6de952791992a8af3344289fd5d932b60c664f",
@@ -57,10 +56,10 @@
     "tests/golden/rejected_unit_confusion/counts.csv": "87efb9e0cd995996aacf12e2fbba1362c09abbecac8f15797fee9d96fd741b19",
     "tests/golden/rejected_unit_confusion/report.json": "179bd5e18655eda67b650d90b08e63ee7a75159e2f553c903864545851c42b55",
     "tests/golden/rejected_unit_confusion/trials.csv": "f61c56383660d53233f4d029c1e5d664fa1a3fcc0a8cd85011f30bda558c583d",
-    "tests/run_fixture.sh": "8729f19cbb7e19a70a9d58d746ce358bc67c0de5910317d9db02e080400387e7",
+    "tests/run_fixture.sh": "d096651c31900db570335453593ca3882aa6865d669dc8a56e882e31fb84973c",
     "tests/test_grid_arithmetic.py": "7848c8cf47e54f9ab6bd8df2282460eb29e2b40b78d0d53268a0ff81eb81a208",
+    "tools/gen_manifest.py": "202decb8617b2d74d45172c5d226d4ad1d800d9f95950222789925a409676fce",
     "tools/gen_matrix.py": "0539403032a21659d3acf8331f72a731e4000a2107304501e27b8b995d628344",
     "tools/validate.py": "d6f4fa88706884857005039cf522f066eec56fbff73a88256dc0ee24279bcd0d"
-  },
-  "file_count": 53
+  }
 }
