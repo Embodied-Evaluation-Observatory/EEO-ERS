@@ -1,6 +1,6 @@
 # ERS-0 — Terms
 
-**Version** EEO-ERS 0.9.1-draft · **Status** draft for public comment · **Normative**
+**Version** EEO-ERS 0.10.0-draft · **Status** draft for public comment · **Normative**
 
 This section is normative. Every other clause in the standard uses these words with
 exactly the meanings given here, and a report that uses them differently is not
@@ -12,6 +12,16 @@ name the object a number is about, not the machinery that produced it.
 **Trial unit** — the unit that receives one binary outcome. Synonyms in the literature
 include *attempt*, *rollout*, *trial*. A report MUST say which of these it means and
 MUST NOT use two of them for one object.
+
+**Scope of the endpoint** — this standard governs binary endpoints. A report whose only
+outcomes are continuous — latent prediction error, effective rank, spectral statistics,
+distance to a goal in representation space — is outside it: such an outcome has no trial
+unit, so no conformance report can be assembled from one, and it MUST NOT claim
+conformance. A report that carries both MUST name the binary endpoint its downstream
+decision consumes — success at a declared budget, a verifier's acceptance — and that
+endpoint is the trial unit. The scope is stated rather than left to inference because a
+standard that does not say what it excludes lets every excluded report be read as
+compliant.
 
 **Operation** — an action performed by the robot inside an episode (a placement, a grasp,
 an insert). Operations are trials only when the reported event is defined per operation.

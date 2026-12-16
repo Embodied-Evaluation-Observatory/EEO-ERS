@@ -4,8 +4,8 @@ A markdown table, on purpose. A registry that needs a database needs an operator
 standard has one editor and a validator. This registry records adoptions and implementations,
 not invitations. A release appears here when it publishes EEO-ERS clauses at a declared rung,
 with evidence a reader can open. The `status` column has three values: `reference
-implementation` for our own fixture, which is not a benchmark; `partial` when fewer than ten
-clauses are published at the declared rung; `complete` when a release carries all ten. `partial,
+implementation` for our own fixture, which is not a benchmark; `partial` when fewer than the full
+clause set is published at the declared rung; `complete` when a release carries all ten. `partial,
 by design` marks a release that publishes a subset deliberately and says so. A release that has
 been contacted but has adopted nothing is not listed.
 
@@ -18,20 +18,21 @@ to adopt.
 
 | Benchmark / project | Version | Rung declared | Clauses reported | Status | Evidence |
 |---|---|---|---|---|---|
-| EEO-ERS fixture (synthetic) | 0.9.1-draft | A | 1–10 | reference implementation, not a benchmark | `tests/golden/accepted/report.json` |
+| EEO-ERS fixture (synthetic) | 0.10.0-draft | A | 1–13 | reference implementation, not a benchmark | `tests/golden/accepted/report.json` |
 | EEO-Archive public-eval tables | 2026-12-07 | C | 1, 8, 9 | partial, by design | `archive/2026-12-07.json` in EEO-Archive |
 
 ## Deposits
 
 | Version | Version DOI | Concept DOI | Bytes |
 |---|---|---|---|
+| 0.10.0-draft | — | — | not deposited; the row above names a draft, and a draft has no DOI until it is cut |
 | 0.9.1-draft | `10.5281/zenodo.24982255` | `10.5281/zenodo.24982254` | tag archive, sha256 `585c8cce4e819cc829aa2cafb8ac573d602e198ec71ccedc8a09170d7837effc` |
 
 ## Implementations of the validator
 
 | Implementation | Language | Checks | Status |
 |---|---|---|---|
-| `tools/validate.py` (this repository) | Python 3.10+ | all ten clauses; <!--counts:golden-->9<!--/counts:golden--> golden cases (<!--counts:accepted-->2<!--/counts:accepted--> accepted, <!--counts:rejected-->7<!--/counts:rejected--> rejected) | reference |
+| `tools/validate.py` (this repository) | Python 3.10+ | all thirteen clauses; <!--counts:golden-->21<!--/counts:golden--> golden cases (<!--counts:accepted-->3<!--/counts:accepted--> accepted, <!--counts:rejected-->18<!--/counts:rejected--> rejected) | reference |
 | — | — | — | no third-party implementation yet |
 
 ## How to be added

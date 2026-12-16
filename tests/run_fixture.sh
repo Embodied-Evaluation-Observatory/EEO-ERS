@@ -12,7 +12,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 python3 tools/gen_matrix.py >/dev/null
-python3 tools/gen_manifest.py >/dev/null
 python3 tests/fixture/generate.py
 
 fail=0
@@ -55,6 +54,8 @@ sys.exit(1 if bad else 0)
 PY
 fail=$?
 
+python3 tests/ers13_probe.py
+fail=$(( fail + $? ))
 python3 tests/field_crosscheck.py
 fail=$(( fail + $? ))
 python3 tests/test_grid_arithmetic.py
@@ -75,6 +76,19 @@ else
 fi
 rm -f "$tmp"
 
+# Fixture bytes travel through patches and mailers, and a carriage return survives neither:
+# `git am` strips it, so a CRLF fixture arrives here with different bytes than it left with,
+# and the manifest hash catches it only after the fact. The fixtures are line-ending free of
+# CR by construction; refuse a tree where one has crept back in.
+if python3 - <<'EOF'
+import sys
+from pathlib import Path
+bad = [p for p in Path("tests/golden").rglob("*") if p.is_file() and b"\r" in p.read_bytes()]
+for p in bad:
+    print(f"FAIL: carriage return in {p}; fixtures are LF-only so they survive git am")
+sys.exit(1 if bad else 0)
+EOF
+then :; else fail=1; fi
 python3 tools/gen_counts.py --check || fail=1
 python3 tools/gen_manifest.py --check || fail=1
 exit $fail

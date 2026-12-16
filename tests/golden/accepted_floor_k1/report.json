@@ -1,6 +1,6 @@
 {
-  "ers_version": "0.9.1-draft",
-  "standard_version_cited": "EEO-ERS 0.9.1-draft",
+  "ers_version": "0.10.0-draft",
+  "standard_version_cited": "EEO-ERS 0.10.0-draft",
   "conformance_target": "benchmark_report",
   "report": {
     "benchmark": "ERS-fixture (synthetic)",
@@ -17,6 +17,7 @@
     "cell": "task",
     "estimand": "suite mean",
     "estimand_form": "cluster-average",
+    "attribution": "composite",
     "single_cluster_per_cell": true,
     "clock": {
       "tau_s": 30,
@@ -57,7 +58,10 @@
         20261207
       ],
       "scripts": [
-        "tests/fixture/generate.py"
+        {
+          "path": "tests/fixture/generate.py",
+          "sha256": "a7c022059f65022de29799dac8fec75943d3d24ffc39374c852052a30b171ee0"
+        }
       ],
       "tolerance_abs": 0.002
     }

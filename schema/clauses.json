@@ -1,6 +1,6 @@
 {
   "standard": "EEO-ERS",
-  "version": "0.9.1-draft",
+  "version": "0.10.0-draft",
   "status": "draft",
   "rungs": [
     "A",
@@ -41,9 +41,10 @@
         "triple.clock.event",
         "triple.booking.failure",
         "triple.booking.censoring",
-        "triple.single_cluster_per_cell"
+        "triple.single_cluster_per_cell",
+        "triple.attribution"
       ],
-      "check": "nine triple fields present; estimand_form named when the released cluster table shows unequal sizes; one cluster per cell (counted off the cluster table, not string equality) requires single_cluster_per_cell and a population-average estimand and forbids a per-cell design effect"
+      "check": "nine triple fields present; estimand_form named when the released cluster table shows unequal sizes; one cluster per cell (counted off the cluster table, not string equality) requires single_cluster_per_cell and a population-average estimand and forbids a per-cell design effect; a component:<id> attribution requires an ablation naming that component, absent the field the rate is the composite's"
     },
     {
       "id": "ERS-2",
@@ -106,7 +107,8 @@
         "artifacts.per_trial",
         "artifacts.counts",
         "artifacts.per_trial.sha256",
-        "artifacts.counts.sha256"
+        "artifacts.counts.sha256",
+        "clusters"
       ],
       "check": "declared files exist, parse, and match their sha256; row count = N at A and = k at A-; A reproduces ERS-2 from the rows",
       "artifact_set": {
@@ -160,7 +162,8 @@
         "type1[].replications",
         "type1[].replications_basis",
         "type1[].rate_rounding_decimals",
-        "type1[].split"
+        "type1[].split",
+        "claims_tests"
       ],
       "check": "a row per claimed test; B >= 999; resolution_min == 1/(B+1); attainable_max = largest grid p below alpha; rate consistent with an integer count at the declared replications within R*0.5*10^-d (never integrality); rate above attainable_max is a warning, not a failure; split same-model",
       "conditional_note": "if the release prints a p-value or a significance claim"
@@ -224,7 +227,8 @@
         "budget.rho_hi",
         "budget.rho_source",
         "budget.rho_source_triple",
-        "budget.rho_comparability"
+        "budget.rho_comparability",
+        "conformance_target"
       ],
       "check": "rung supported by the artifact set (C needs k and N); basis is floor_k | rho_hi | borrowed_rho; floor_k with any budget fails; envelope bases require rho_hi and rho_source; borrowed_rho also requires the lender's triple and a comparability statement; rho_hi must be >= rho"
     },
@@ -245,6 +249,106 @@
         "report.release.id"
       ],
       "check": "version fields present and recognised"
+    },
+    {
+      "id": "ERS-11",
+      "requirement": "MUST",
+      "title": "Calibrate the judge before you trust the number",
+      "verification": "verified",
+      "rungs": {
+        "A": "conditional",
+        "A-": "conditional",
+        "B": "conditional",
+        "C": "conditional"
+      },
+      "fields": [
+        "judges[].scope",
+        "judges[].implementation",
+        "judges[].reference",
+        "judges[].reference_artifact",
+        "judges[].reference_artifact.sha256",
+        "judges[].adjudication_protocol",
+        "judges[].n",
+        "judges[].confusion.tp",
+        "judges[].confusion.fp",
+        "judges[].confusion.tn",
+        "judges[].confusion.fn",
+        "judges[].kappa",
+        "judges[].kappa_ci95",
+        "judges[].kappa_ci95_width",
+        "judges[].raw_agreement",
+        "judges[].false_pass_rate",
+        "judges[].false_fail_rate",
+        "judges[].human_human_kappa",
+        "judges[].recalibrated_for[]"
+      ],
+      "check": "reference is human; n = tp+fp+tn+fn; raw agreement = (tp+tn)/n; kappa recomputed from the 2x2 table to 0.001; interval brackets kappa; false_pass = fp/(fp+tn); false_fail = fn/(fn+tp); human-human kappa present, and a judge above the human ceiling is a warning about the labels",
+      "conditional_note": "if any reported outcome is produced by a model, classifier or script rather than a human"
+    },
+    {
+      "id": "ERS-12",
+      "requirement": "MUST",
+      "title": "Name the planner and print its budget",
+      "verification": "verified",
+      "rungs": {
+        "A": "conditional",
+        "A-": "conditional",
+        "B": "conditional",
+        "C": "conditional"
+      },
+      "fields": [
+        "planner.interface",
+        "planner.search.candidates",
+        "planner.search.iterations",
+        "planner.search.queries_per_decision",
+        "planner.search.queries_actual",
+        "planner.search.adaptive",
+        "planner.search.horizon_steps",
+        "planner.search.replan",
+        "planner.latency_ms",
+        "planner.hardware",
+        "planner.modes[].interface",
+        "planner.modes[].success_rate",
+        "planner.headline_mode",
+        "planner.budget_ratio.baseline_queries",
+        "planner.budget_ratio.ratio",
+        "planner.budget_ratio.basis"
+      ],
+      "check": "queries_per_decision = candidates x iterations in integer arithmetic; direct requires 0 candidates; search and guarded require at least 1; every published mode has its own success rate and the headline names one of them; a latency needs its hardware; a ratio needs both budgets",
+      "conditional_note": "if the reported success rate depends on planning with a learned world model"
+    },
+    {
+      "id": "ERS-13",
+      "requirement": "MUST",
+      "title": "Report seed dispersion, print the bounds and declare the floor",
+      "verification": "verified",
+      "rungs": {
+        "A": "conditional",
+        "A-": "conditional",
+        "B": "conditional",
+        "C": "conditional"
+      },
+      "fields": [
+        "stability.seeds",
+        "stability.per_seed",
+        "stability.headline",
+        "stability.aggregation",
+        "stability.diagnostic.name",
+        "stability.diagnostic.threshold",
+        "stability.diagnostic.per_seed",
+        "cells[].at_floor",
+        "stability.training.runs_started",
+        "stability.training.runs_reported",
+        "stability.training.exclusions",
+        "stability.training.selection_rule",
+        "stability.comparisons",
+        "cells[].upper95",
+        "cells[].lower95",
+        "cells[].attainable_max",
+        "cells[].floor_unreachable"
+      ],
+      "check": "seeds >= 3 and per_seed has one value per seed; headline equals the declared aggregate to 0.005; the ledger satisfies runs_started = runs_reported + exclusions and runs_reported = len(per_seed); a 0-of-n cell prints the exact one-sided upper bound 1 - 0.05^(1/n) and an n-of-n cell prints 0.05^(1/n); a cell at or above 0.95 on the one-sided 95 % Wilson bound sets at_floor, and an n-of-n cell at or above it does too; a cell below n = 59 prints attainable_max or floor_unreachable; a comparison whose method is interval overlap fails; a diagnostic prints its threshold and one category per seed",
+      "conditional_note": "if the headline comes from stochastic training runs that report seeds, or any latent diagnostic classifies runs"
     }
   ],
   "conformance_targets": [
@@ -268,7 +372,10 @@
     "claims_tests": "ERS-6",
     "annotation": "ERS-7",
     "budget": "ERS-9",
-    "attestations": "ERS-3"
+    "attestations": "ERS-3",
+    "judges": "ERS-11",
+    "planner": "ERS-12",
+    "stability": "ERS-13"
   },
   "validator_rules": {
     "R-9.3": {

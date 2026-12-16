@@ -1,11 +1,11 @@
 # EEO-ERS — Reporting Standard for Real-Robot VLA Benchmarks
 
-**Status: draft, 0.9.1-draft** · for public comment · DOI 10.5281/zenodo.24982255 (concept 10.5281/zenodo.24982254)
+**Status: draft, 0.10.0-draft** · for public comment · last deposited version 0.9.1-draft, DOI 10.5281/zenodo.24982255 (concept 10.5281/zenodo.24982254); 0.10.0 is deposited before release
 
 A benchmark reports a number of trials. A reader supplies a binomial standard error. Both
 are usually wrong: the trials nest, the nesting is not published, and the standard error
 assumes an independence the run never had. This repository holds the reporting standard
-that closes that gap — ten clauses, a compliance ladder, a JSON schema and a validator
+that closes that gap — thirteen clauses, a compliance ladder, a JSON schema and a validator
 that recomputes what can be recomputed and refuses to pretend about the rest.
 
 **Conformance target.** One published benchmark report. A leaderboard, a model card or a
@@ -21,7 +21,8 @@ requirement, not a courtesy (see `rationale.md` for why).
 
 | Path | Contents |
 |---|---|
-| `spec/ERS.md` | the ten clauses, ERS-1 … ERS-10: requirement, fields, verification method, rungs |
+| `spec/ERS.md` | the thirteen clauses, ERS-1 … ERS-13: requirement, fields, verification method, rungs |
+| `spec/ERS.md` §ERS-11 … §ERS-13 | the 0.10 extension: automated judges, world-model planners, seed dispersion — conditional, applied only when the release makes the claim |
 | `spec/terms.md` | ERS-0: trial unit, episode, cell, cluster, stratum, estimand, clock, booking, rung, verification state |
 | `spec/rungs.md` | the compliance ladder A / A- / B / C, and the two rules that keep Rung C honest |
 | `spec/annex-A.md` | every formula the clauses refer to, normative: ICC(1), mean squares, deff, n_eff, ESS, bootstrap, pooling, Type-I resolution and attainable maximum |
@@ -62,7 +63,7 @@ The validator needs Python 3.10+ and `jsonschema`; nothing else. It exits 0 on
    generated into `spec/matrix.md` (`tools/gen_matrix.py`), never typed into prose — the
    earlier draft of that file contradicted its own table by doing exactly that.
 3. **Run the validator before you publish.** A REJECTED verdict lists the clause and the
-   rule; the golden cases — <!--counts:accepted-->2<!--/counts:accepted--> accepted, <!--counts:rejected-->7<!--/counts:rejected--> rejected — show what each verdict looks like.
+   rule; the golden cases — <!--counts:accepted-->3<!--/counts:accepted--> accepted, <!--counts:rejected-->18<!--/counts:rejected--> rejected — show what each verdict looks like.
 
 ## Three verification states, not one
 

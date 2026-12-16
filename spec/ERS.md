@@ -1,6 +1,6 @@
 # EEO-ERS — Reporting Standard for Real-Robot VLA Benchmarks
 
-**Version** 0.9.1-draft · **Status** draft for public comment · **Normative**
+**Version** 0.10.0-draft · **Status** draft for public comment · **Normative**
 
 **Editor** Embodied Evaluation Observatory · **Supersedes** the draft clauses in
 Appendix A of the EEO technical report, revision 7.2 (that appendix is now the informative
@@ -14,7 +14,7 @@ is here or in Annex A. Where it needs a definition, the definition is in ERS-0.
 ## Status of this document
 
 **Normative parts.** The normative parts of this specification are ERS-0 (*Terms*), ERS-1
-through ERS-10 (*clauses*), the compliance ladder (`spec/rungs.md`), and Annex A
+through ERS-13 (*clauses*), the compliance ladder (`spec/rungs.md`), and Annex A
 (*Estimators*). Everything else — this preamble's examples, `rationale.md`, `registry.md`,
 the worked fixtures in `tests/golden/`, and the technical report the standard grew out of —
 is **informative**. An informative part cannot create an obligation, and where an
@@ -26,7 +26,7 @@ RFC 2119 and RFC 8174.
 **Conformance target.** The conformance target of this specification is a **published
 benchmark report** — the document and artifact set a benchmark releases alongside its
 numbers. A report conforms at Rung A, A-, B, or C when it satisfies, at that rung, every
-MUST of ERS-1 through ERS-10 that applies there, each in the verification state its clause
+MUST of ERS-1 through ERS-13 that applies there, each in the verification state its clause
 declares (ERS-0 §0.3). The conformance report is one JSON object of the shape
 `schema/ers-report.schema.json` names, and it declares that target in its
 `conformance_target` field; 0.9 recognises `benchmark_report` and nothing else. A
@@ -56,6 +56,9 @@ reused and never renumbered (ERS-10).
 | ERS-8 | MUST | Handle degenerate cells explicitly | verified | A, A-, B, C |
 | ERS-9 | MUST | Report the rung, name the estimator, never spend the floor | verified | A, A-, B, C |
 | ERS-10 | MUST | Version the standard and open it to comment | declared | A, A-, B, C |
+| ERS-11 | MUST | Calibrate the judge before you trust the number | verified | all, conditional on an automated judge |
+| ERS-12 | MUST | Name the planner and print its budget | verified | all, conditional on planning with a learned model |
+| ERS-13 | MUST | Report seed dispersion and declare the floor | verified | all, conditional on seeds or a run diagnostic |
 
 The generated matrix with cell-by-cell notes is `spec/matrix.md`; it is produced from
 `schema/clauses.json` so the two cannot drift.
@@ -69,17 +72,26 @@ cell, its estimand (per-cell rate or population average; participant-average or
 cluster-average when they differ), its clock `τ`, and its booking rule (censoring or
 ghost). MUST NOT print a rate whose triple is only recoverable from the code. When the
 cell is the cluster, the report MUST say so (`single_cluster_per_cell`) and MUST NOT
-present a between-cell share as a per-cell design effect.
+present a between-cell share as a per-cell design effect. A rate measured on a system
+with more than one moving part MUST also say whether the claim is about the system as run
+or about one of its parts (`triple.attribution`), and a claim about one part MUST be
+accompanied by a run that removes it; otherwise the number belongs to the composite and
+is reported as the composite's.
 
 **Fields.** `triple.trial_unit`, `triple.cluster_unit`, `triple.cell`, `triple.estimand`,
 `triple.estimand_form`, `triple.clock.tau_s`, `triple.clock.event`,
-`triple.booking.failure`, `triple.booking.censoring`, `triple.single_cluster_per_cell`.
+`triple.booking.failure`, `triple.booking.censoring`, `triple.single_cluster_per_cell`,
+`triple.attribution` (`composite`, or `component:<id>`).
 
 **Verification (declared).** The validator checks that all nine triple fields are present,
 and that the estimand names one of the two forms whenever cluster size can be informative
 — that is, whenever the released cluster table shows clusters of unequal size. It cannot
 check that the declaration is *true*; it can check that it is *complete*, which is what
-stops a rate from being about nothing in particular.
+stops a rate from being about nothing in particular. The attribution is checked the same
+way: `component:<id>` obliges an ablation that names the same component, and a claim
+without one fails. Absent the field, the claim is read as the composite's, which is the
+conservative reading — a gain recorded for a system that gained it is right whichever part
+earned it.
 
 **The mechanical gate.** The gate is on the structure, not on the spelling of two strings.
 `cell == cluster_unit` is only a proxy: a `(policy, task)` cell whose cluster unit is `task`
@@ -247,13 +259,17 @@ most releases can ship counts long before they can ship rows.
 headline, publish the seeds, publish the scripts, and state the tolerance within which the
 headline reproduces. Uncertainty about reproduction MUST be stated, not smoothed.
 
-**Fields.** `artifacts.headline_recompute.commit`, `.seeds[]`, `.scripts[]`,
-`.tolerance_abs` or `.tolerance_rel`.
+**Fields.** `artifacts.headline_recompute.commit`, `.seeds[]`, `.scripts[]` (a path, or
+`{path, sha256}`), `.tolerance_abs` or `.tolerance_rel`.
 
 **Verification (attested).** The pins and the seed list can be checked for presence, and a
 third party can re-run them; whether the run actually reproduces is an attestation until
-someone does. The validator checks presence and shape, and that `tolerance` is a number
-rather than "approximately".
+someone does. Three things are checked rather than attested: `tolerance` is a number rather
+than "approximately"; every entry in `scripts[]` resolves to a file, against the report bundle
+first and the repository root second; and an entry that carries `sha256` matches it. A script
+list naming files that do not exist is not a pin, it is a claim about a file that may never
+have existed — the same defect ERS-4 closes for the data artifacts, and it is closed here for
+the code that produced them.
 
 **Rungs.** All four. A C-level release can still pin the commit that produced its counts.
 
@@ -419,12 +435,208 @@ that `standard_version_cited` is a version string it recognises. Nothing else is
 mechanical: the clause is a commitment about process, and its check is that the commitment
 is on the record.
 
-**Numbering.** Clauses are numbered `ERS-1 … ERS-10` in the 0.9 series and are never
+**Numbering.** Clauses are numbered `ERS-1 … ERS-13` from the 0.10 series and are never
 renumbered. A new requirement takes the next free number; a retired one keeps its number
 and moves to `spec/retired/` with a pointer. Cross-references in papers, issues and pull
 requests therefore remain valid forever, which is the point of numbering anything.
 
 **Rungs.** All four.
+
+---
+
+## ERS-11 — Calibrate the judge before you trust the number (verified)
+
+**Requirement.** If any outcome, rate or cell verdict in the report is produced by an automated
+judge — a model, a classifier, or a script that maps artifacts to a verdict — the report MUST
+publish a calibration table for each such judge: the reference it was measured against, the
+labelled cases as a bound artifact, the 2×2 confusion counts, chance-corrected agreement `κ`
+with a 95 % interval **and that interval's width**, raw agreement, and the two one-sided error
+rates. The reference MUST be human: either a person labelled each case, or a person adjudicated
+model-produced labels, in which case the adjudication protocol MUST be printed. A judge whose
+reference is missing, or is another model's output with nobody over it, MUST NOT carry a
+headline. Where the calibration set was labelled by more than one person, human–human `κ` MUST
+be printed: it is the ceiling the judge is read against, not a formality.
+
+**Fields.** `judges[]` with `scope`, `implementation` (name, version, hash), `reference`
+(`human` or `human_adjudicated`), `adjudication_protocol` (required for the latter),
+`reference_artifact` (`path`, `sha256`), `n`, `confusion` (`tp`, `fp`, `tn`, `fn`), `kappa`,
+`kappa_ci95`, `kappa_ci95_width`, `raw_agreement`, `false_pass_rate`, `false_fail_rate`,
+`human_human_kappa`, `recalibrated_for[]`.
+
+**Verification (verified).** The counts come from the artifact, not from the report: the
+reference artifact is a CSV with one row per labelled case and two 0/1 columns, `human` and
+`judge`, and the validator recomputes the 2×2 from those bytes. A table that disagrees with its
+own labels fails, because a summary of labels is not a claim beside them. Everything else is a
+function of the four counts and is recomputed: `n = tp+fp+tn+fn`; raw agreement `(tp+tn)/n`;
+`κ` from the two margins; the interval must bracket `κ`, and the printed width must equal
+`upper − lower`. A table with any empty cell fails: with a zero margin the interval is not
+estimable and `κ` is undefined at one end. A judge that clears all of this but names a non-human
+reference fails on `R-11.2`. Human–human `κ` is required; a judge scoring above the human
+ceiling is a **warning**, not a failure — when a judge beats its own label set, the labels are
+what needs re-reading.
+
+**Why the width is printed, and why no `κ ≥ 0.6` threshold.** `κ` without its interval is a
+number whose precision the reader cannot see: at `n = 350` the interval is about 0.07 wide and
+decides something; at `n = 30` it is about 0.34 wide and decides nothing. Printing the width is
+the same move as printing `attainable_max` in ERS-6 — the report shows the resolution it
+actually has, instead of being held to a threshold that a large enough `n` would buy. A fixed
+acceptance line (`κ ≥ 0.6`, `≥ 0.8`) would be a target to optimise rather than a description of
+the calibration, and it would move the argument from "is this judge's agreement measurable" to
+"is this judge's `κ` above the line", which the line cannot answer.
+
+**Why the two error rates and not one number.** `κ` is symmetric and says nothing about direction,
+and direction is the whole risk. A judge that passes what a human fails inflates every rate in the
+report; one that fails what a human passes deflates them. Two judges can share a `κ` and sit on
+opposite sides of that trade, so the report prints both.
+
+**Why human adjudication is allowed.** The common and legitimate arrangement is a model labelling
+at scale with people adjudicating a sample or a contested subset. Forbidding it would forbid the
+only affordable way most releases will ever be scored, and would push the practice out of the
+calibration table rather than into it. What the clause requires is that the arrangement is
+described: who adjudicated, on what basis, with what disagreement rule — because "human-checked"
+covers everything from a second full pass to a skim of the disagreements.
+
+**Why now.** The cost of automated scoring has fallen faster than its validation has. A frontier
+model in this class reads video natively, costs a few dollars a task, and posts a 64 % hallucination
+rate on an open factuality benchmark — cheap enough that reaching for one is the default, wrong
+often enough that the calibration table is the only thing standing between a report and its
+scorer's optimism. This clause does not forbid an automated judge. It prices one.
+
+**Rungs.** All four, conditional: it applies when the release reports an automated judge, and is
+silent when every verdict is human.
+
+---
+
+## ERS-12 — Name the planner and print its budget (verified)
+
+**Requirement.** A report whose success rate depends on planning with a learned world model MUST
+declare the planner interface (`search`, `direct`, or `guarded`), the search budget as candidate
+sequences per decision (`K × I`), whether the planner is adaptive or early-stopping, the plan
+horizon, the replan rule, and the hardware behind any latency it prints. Success MUST be reported
+per interface. The headline MUST name the mode it comes from. A speed-up MUST print both numbers
+it divides **and say which one it used** — the declared budget or the measured usage.
+
+**Fields.** `planner.interface`, `.search.candidates`, `.search.iterations`,
+`.search.queries_per_decision`, `.search.adaptive`, `.search.queries_actual`,
+`.search.horizon_steps`, `.search.replan`, `.latency_ms`, `.hardware`, `.modes[]` (`interface`,
+`success_rate`), `.headline_mode`, `.budget_ratio` (`baseline_queries`, `ratio`, `basis`).
+
+**Verification (verified).** `queries_per_decision` MUST equal `candidates × iterations` in integer
+arithmetic: a budget that does not multiply is not a budget, it is a phrase. `queries_actual` is
+the candidate sequences actually scored per decision: an adaptive planner MUST print it, and a
+fixed planner MUST print it equal to the budget, because a fixed planner spends what it declares.
+Actual above budget fails — one of the two is not the run. `direct` with a non-zero candidate count
+fails; `search` or `guarded` with zero fails. `budget_ratio` MUST name its `basis` (`budget` or
+`actual`) and the ratio is recomputed from that number and the baseline; a ratio that does not say
+which of the two it divides is not a ratio, and a "300×" computed on a budget the planner never
+spends is an overstatement with a decimal point. Every interface the release prints has its own
+row, the interfaces are distinct, and `headline_mode` names one of them. A latency without hardware
+fails — a millisecond is a property of a machine.
+
+**Why the budget is not the usage.** The published planners are increasingly adaptive: they stop
+when a candidate clears a threshold, or allocate per decision. For those, `K × I` is a ceiling,
+and a ratio computed on the ceiling credits the planner with work it did not do. The two numbers
+are cheap to print and they answer different questions — "what did it cost at worst" and "what did
+it cost" — and the second is the one an efficiency claim is about.
+
+**Why.** The planner is not a detail of the evaluation; in the published record it is often the
+larger part of it. Over 1,188 episodes across nine model–benchmark settings, at least 55 % of the
+reported failures were search errors — failures a different planner with the same model and budget
+avoids — and replacing the planner cut failures from 135 to 61 without touching a weight. In the
+other direction, on Push-T, 2,400 scored sequences and 9,000 reach the same 96 %: the same model,
+two budgets, one number. A success rate printed without `K` and `I` is therefore a statement about
+a planner and a model, attributed to the model.
+
+**Rungs.** All four, conditional: it applies when a reported rate depends on planning, and is
+silent for policies that emit actions directly.
+
+---
+
+## ERS-13 — Report seed dispersion and declare the floor (verified)
+
+**Requirement.** A headline that comes from stochastic training runs MUST report the number of
+seeds and every per-seed value, and the headline MUST be the declared aggregate of them. It MUST
+also declare the ledger the seeds came from: how many runs were started, how many were reported,
+what was excluded and why, and by which rule the reported run was chosen. A cell whose one-sided
+95 % lower bound on its success rate reaches 0.95 MUST set `at_floor: true`, and the release MUST
+NOT cite that cell alone as evidence of improvement. A cell with no successes MUST print its
+one-sided upper bound, and a cell with no failures MUST print its lower bound: a count of zero is
+a bound, not a zero. A comparison the release draws between two arms MUST be backed by a test or
+by a difference interval, and MUST NOT rest on the overlap of the two arms' own intervals. A
+diagnostic that classifies runs — collapse, divergence, a norm threshold — MUST print its
+threshold and one category per seed.
+
+**Fields.** `stability.seeds`, `.per_seed[]`, `.headline`, `.aggregation` (`mean` or `median`),
+`.training` (`runs_started`, `runs_reported`, `exclusions[]`, `selection_rule`, and for
+`best_of_k` the `k` and `selected_rank`), `.comparisons[]` (`a`, `b`, `method`, and `p` or
+`difference_ci`), `.diagnostic` (`name`, `threshold`, `per_seed[]`), and per cell `at_floor`,
+`upper95`, `lower95`, `attainable_max`, `floor_unreachable` beside the cell's `n`.
+
+**Verification (verified).** Three seeds minimum: two runs describe a range, not a distribution.
+`per_seed` MUST carry one value per seed, and the headline MUST equal the declared aggregate to
+0.005 — a headline that is not the mean of its own runs is a different experiment. The ledger is
+an identity, not a courtesy: `runs_started = runs_reported + Σ exclusions`, and `runs_reported`
+must equal the length of `per_seed`. A ledger that does not add up is a run dropped after the
+fact with the arithmetic left to the reader.
+
+The floor mark is computed, not declared: the one-sided 95 % Wilson lower bound is a closed form
+on `(k, n)`, and a non-degenerate cell at or above the floor without the mark fails. A mark below
+the floor is a warning. The mark MUST travel with the cell's `n`, because the trigger point moves
+with it — 240 cases need 97.5 %, 2,000 need about 96 %.
+
+**Degenerate cells are where the bound matters most, not where it can be skipped.** A 0 of 240
+cell is not a rate of zero; it is the statement that the rate is below 1.2 %, and the exact
+one-sided bound `1 − 0.05^(1/n)` is the only thing such a cell supports. The same holds at the
+other end, where `0.05^(1/n)` is the whole content of an n of n cell. Both are required, and both
+are checked against the closed form, because a printed 0 % or 100 % is the one number that always
+reads as more than it is. A cell at n of n is also *at* the floor by construction, so the mark is
+required there; the earlier version skipped both ends and thereby excused the cell the floor most
+plainly describes.
+
+**The floor is unreachable below n = 59, and the report must say so.** Solving `0.05^(1/n) ≥ 0.95`
+gives `n ≥ ln 0.05 / ln 0.95 = 58.4`, so no cell smaller than 59 can reach the floor even at n of
+n. A release that reports smaller cells MUST print `attainable_max = 0.05^(1/n)` — the ceiling its
+size allows — or set `floor_unreachable`. Without it, an absent mark reads as a low level when it
+is only a small sample. This is the same move as ERS-6's `attainable_max`: print the ceiling, so
+the reader is not asked to guess which of the two a blank means.
+
+**Overlap is not absence of difference.** Two arms' intervals can overlap while a test on the same
+two arms is significant, and the case is not exotic: 0 of 10 against 5 of 10 gives exact intervals
+[0, 0.308] and [0.187, 0.813], which overlap, and a one-sided exact test at p = 0.016. Both
+statements are true because the marginal intervals answer a different question from the
+comparison. A `comparisons[]` entry whose method is interval overlap therefore fails: it is not
+weak evidence, it is the wrong inference. Report a test, or the difference's own interval —
+[0.117, 0.763] for that pair, which excludes zero.
+
+**What the floor means, and what it does not.** A one-sided lower bound at 0.95 says the interval
+excludes every rate below 95 %: the cell is *confident at* the floor. It does not say the cell can
+no longer separate two models. That is a property of the pair being compared, not of the level, and
+this series has measured it: on far pairs a cell of 20 is saturated, on near pairs 60 is still
+under 0.80. A single-arm level mark cannot establish "does not discriminate", so the clause does
+not claim it — it marks the level, requires the `n` that makes the mark readable, and says (SHOULD)
+that any comparison drawn inside a marked cell reports the difference's interval rather than the
+two rates.
+
+**Why seeds are a clause and not a courtesy.** The stability claims this series has to read are
+counts over seeds: a collapse rate reported as 50 % → 0 % is five of ten runs becoming none of ten,
+and "none of ten" is not "never" — its one-sided exact test gives p = 0.016, which is a real
+effect, while its one-sided 95 % upper bound is 26 %, which is what ten seeds can actually
+license. Both numbers are needed: the test says the change is unlikely under no effect, the bound
+says how much room is left. Reporting only the first is how "0 %" comes to be read as "never". The
+same clause catches the opposite: a per-seed list that does not average to the headline, which is
+the signature of a run dropped after the fact — and the ledger makes that signature arithmetic
+instead of inference.
+
+**Why the scoring rule is a field.** A headline can be a pass@1 or the best of k attempts, and the
+two differ by ten points on the same model and the same benchmark — 90.0 % pass@1 against 100 %
+credit where any of five attempts suffices, as one 2026 system card reports of itself, adding that
+full credit does not mean every attempt succeeded. Neither rule is dishonest; leaving the rule
+unstated is, because the reader cannot tell which number they are reading. `selection_rule` is
+therefore disclosed and not judged: best-of-k is a legitimate way to score, and a clause that
+forbade it would get silence instead of a label.
+
+**Rungs.** All four, conditional: it applies when a release reports seeds or a run diagnostic, and
+is silent for a single-run evaluation that makes no stability claim.
 
 ---
 

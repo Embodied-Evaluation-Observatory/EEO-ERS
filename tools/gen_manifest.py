@@ -41,11 +41,35 @@ def tracked_files() -> list[str]:
         )
 
 
+def untracked_files() -> list[str]:
+    """Files on disk that git would still add: present in the tree, absent from the release."""
+    try:
+        out = subprocess.run(
+            ["git", "ls-files", "--others", "--exclude-standard"],
+            cwd=ROOT, capture_output=True, text=True, check=True,
+        ).stdout
+        return sorted(p for p in out.split("\n") if p and p not in SKIP)
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return []
+
+
 def sha256(rel: str) -> str:
+    """Hash the bytes the release ships: the index entry, not the working-tree file.
+
+    A working-tree file can differ from its blob for reasons that have nothing to do with the
+    release — a checkout that rewrites line endings is the usual one — and hashing it made
+    `--check` depend on how the repository happened to be checked out. Git's own object is the
+    thing a reader downloads, so that is what gets hashed.
+    """
     h = hashlib.sha256()
-    with open(ROOT / rel, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 16), b""):
-            h.update(chunk)
+    try:
+        blob = subprocess.run(
+            ["git", "cat-file", "blob", f":{rel}"], cwd=ROOT, capture_output=True, check=True
+        ).stdout
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        blob = (ROOT / rel).read_bytes()
+    for chunk in [blob]:
+        h.update(chunk)
     return h.hexdigest()
 
 
@@ -64,7 +88,15 @@ def build() -> dict:
             "text": "CC-BY-4.0 (LICENSE-CC-BY-4.0.txt)",
             "code": "Apache-2.0 (LICENSE-APACHE-2.0.txt)",
         },
-        "files": {rel: sha256(rel) for rel in tracked_files() if rel not in SKIP},
+        # the tree, not the index: a file that exists but is not yet added is still part of
+        # the artefact a reader would see, and a manifest that silently omits it describes
+        # nothing. `--check` then refuses a tree with untracked files, because a release is
+        # the index and a check against a half-staged tree cannot fail for the right reason.
+        "files": {
+            rel: sha256(rel)
+            for rel in sorted(set(tracked_files()) | set(untracked_files()))
+            if rel not in SKIP
+        },
     }
 
 
@@ -76,6 +108,8 @@ def main() -> int:
             return 1
         old = json.loads(MANIFEST.read_text())
         problems = []
+        for rel in untracked_files():
+            problems.append(f"not in the index: {rel} — a release is the index, not the working tree")
         if old.get("version") != fresh["version"]:
             problems.append(f"version: manifest says {old.get('version')!r}, VERSION says {fresh['version']!r}")
         oldf, newf = old.get("files", {}), fresh["files"]
@@ -96,6 +130,9 @@ def main() -> int:
 
     MANIFEST.write_text(json.dumps(fresh, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote MANIFEST.json: {len(fresh['files'])} files, version {fresh['version']}")
+    pending = untracked_files()
+    if pending:
+        print(f"note: {len(pending)} file(s) not in the index yet; --check will refuse until they are added")
     return 0
 
 

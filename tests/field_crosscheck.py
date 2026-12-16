@@ -25,6 +25,17 @@ CASES = {
     "rejected_cell_is_cluster": ("triple.estimand", "one cluster per cell reported as a per-cell rate"),
     "rejected_mixed_singleton_cell": ("triple.estimand", "a mixed suite with three singleton cells reported as per-cell rates"),
     "rejected_rate_tie": ("type1.successes", "17/400 printed as 0.042 where it rounds to 0.043"),
+    "rejected_judge_no_reference": ("judges[].reference", "a judge with no human reference"),
+    "rejected_planner_budget": ("planner.search.queries_per_decision", "300 x 30 candidates printed as 384 queries"),
+    "rejected_seed_dispersion": ("stability.per_seed", "a per-seed value changed under a fixed headline"),
+    "rejected_judge_empty_cell": ("judges[].confusion.fp", "a zero false-pass margin: kappa undefined at one end"),
+    "rejected_judge_artifact_mismatch": ("judges[].reference_artifact", "artifact digest rewritten"),
+    "rejected_planner_actual": ("planner.search.queries_actual", "adaptive planner spending 5 000 of a 384 budget"),
+    "rejected_script_missing": ("artifacts.headline_recompute.scripts", "a script path that resolves nowhere"),
+    "rejected_component_no_ablation": ("triple.attribution", "a component claim with no run that removes it"),
+    "rejected_training_ledger": ("stability.training.exclusions", "six runs started, four reported, one exclusion"),
+    "rejected_comparison_overlap": ("stability.comparisons", "two arms compared by their own intervals' overlap"),
+    "rejected_zero_bound_missing": ("cells[].upper95", "a 0/240 cell printed with no upper bound"),
 }
 
 
@@ -40,8 +51,33 @@ def owner(field: str) -> list[str]:
     return sorted(set(out))
 
 
+def schema_orphans() -> list[str]:
+    """Every top-level key of the report schema must belong to some clause.
+
+    Three blocks — judges, planner, stability — sat in the schema from 0.9 with no clause
+    owning them: fields nobody verified, in the artefact whose job is to say what gets
+    verified. This finds the next one before a reader does.
+    """
+    schema = json.loads((ROOT / "schema/ers-report.schema.json").read_text())
+    out = []
+    for key, spec in schema["properties"].items():
+        blob = json.dumps(spec)
+        if "x-ers-clause: ERS-" in blob:
+            continue
+        if owner(key):
+            continue
+        out.append(key)
+    return out
+
+
 def main() -> int:
     bad = 0
+    orphans = schema_orphans()
+    if orphans:
+        print(f"  FAIL top-level keys no clause owns: {', '.join(orphans)}")
+        bad += len(orphans)
+    else:
+        print("  ok   every top-level schema key belongs to a clause")
     # every rejected fixture in expected.json must appear here, or the cross-check silently
     # covers less than the suite does — the same "green because it asserts too little" failure
     expected = json.loads((ROOT / "tests/golden/expected.json").read_text())

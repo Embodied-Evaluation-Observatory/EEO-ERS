@@ -5,6 +5,89 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
+## 0.10.0-draft, 2026-12-17 — three conditional clauses: automated judges, planning budgets, seed dispersion
+
+No change to ERS-1 … ERS-10. Three requirements are added for report shapes the 0.9 series did
+not cover, each verified rather than attested, each conditional on the release making the claim
+it prices.
+
+- **ERS-11 — Calibrate the judge before you trust the number.** An automated judge owes a
+  calibration table: human reference, `n`, the 2×2 counts, `κ` with an interval, raw agreement,
+  and the two one-sided error rates. The validator recomputes all six from the four counts; a
+  non-human reference fails outright.
+- **ERS-12 — Name the planner and print its budget.** A success rate that depends on planning
+  with a learned model owes its interface, `K × I` candidate sequences per decision, horizon,
+  replan rule and the hardware behind any latency; success is reported per interface.
+- **ERS-13 — Report seed dispersion and declare saturation.** A headline from stochastic runs
+  owes its per-seed values and the aggregate it claims; a non-degenerate cell whose one-sided
+  95 % Wilson lower bound reaches 0.95 is flagged `saturated` and cannot be cited as progress.
+
+What forced the extension is measured, not stylistic. The published record now contains
+evaluations scored by models (a frontier judge in this class reads video natively and posts a
+64 % hallucination rate on open factuality), success rates that move by a third when the planner
+changes at fixed weights (at least 55 % of reported failures across nine world-model settings
+were search errors), and stability claims that are counts over ten seeds. None of these were
+reportable in the 0.9 vocabulary, and all three are exactly the quantities a reader needs to
+recompute the claim.
+
+**Revision after review (same draft, before release).** Four points came back and are folded in:
+
+- **ERS-11 is now verified against bytes, not against its own arithmetic.** The 2×2 is recomputed
+  from a bound `reference_artifact` CSV (one row per labelled case, two 0/1 columns); a printed
+  table that disagrees with its labels fails, an empty cell fails, and the interval's width is
+  printed and checked against `upper − lower`. Human adjudication of model labels is allowed, and
+  requires the protocol. No `κ` threshold: the width is what says whether the calibration decides
+  anything, and a fixed line would be a target rather than a measurement.
+- **ERS-12 separates the ceiling from the usage.** `queries_actual` is required for adaptive
+  planners, must equal the budget for fixed ones, and `budget_ratio.basis` names which number the
+  ratio divides. A "300×" computed on a budget the planner never spends is not the speed-up.
+- **ERS-13's mark was renamed and its meaning corrected.** `saturated` implied the cell can no
+  longer separate models; a one-sided lower bound at 0.95 says the cell is *confident at* the
+  floor, which is a level, not a property of a pair. The field is `at_floor`, it must travel with
+  the cell's `n` (the trigger point moves: 240 needs 97.5 %, 2,000 about 96 %), and the clause now
+  says SHOULD on reporting the difference interval for comparisons inside a marked cell.
+- **ERS-5's script list is resolved, not merely present.** A path that resolves to no file fails;
+  an entry with `sha256` is checked against it. `tools/field_crosscheck.py` also fails on any
+  top-level schema key that no clause owns, which is how `judges`, `planner` and `stability` had
+  gone unverified from 0.9 to 0.10.
+
+Fixtures after this revision: 17 golden cases (3 accepted, 14 rejected). The four added are
+`rejected_judge_empty_cell`, `rejected_judge_artifact_mismatch`, `rejected_planner_actual` and
+`rejected_script_missing`; `tests/ers13_probe.py` checks the floor from both sides, because no
+accepted fixture contains a cell that reaches it.
+
+Also in this release: `VERSION` moves to `0.10.0-draft`; `schema/clauses.json`,
+`schema/ers-report.schema.json` and `tools/validate.py` carry the three clauses; four fixtures
+are added (`accepted_wm`, `rejected_judge_no_reference`, `rejected_planner_budget`,
+`rejected_seed_dispersion`), each rejected case failing on exactly the clause it is named for.
+Counts and matrix are generated, never typed. No clause text in ERS-1 … ERS-10 changed, so
+reports conforming at 0.9.1 remain conforming here.
+
+**Second revision before release (same draft).** The clause set is unchanged at thirteen; three
+of them gained the fields their scope implied:
+
+- **ERS-0 states its scope.** The standard governs binary endpoints. A report whose only outcomes
+  are continuous — latent prediction error, effective rank — has no trial unit and MUST NOT claim
+  conformance; a report carrying both names the binary endpoint its decision consumes. Said out
+  loud because a scope that is only implied lets every excluded report be read as compliant.
+- **ERS-1 says whose rate it is.** `triple.attribution` marks a claim as the composite's or as one
+  component's, and `component:<id>` obliges an ablation naming that component. A gain recorded for
+  a system that gained it is right whichever part earned it; a gain recorded for one part without
+  a run that removes the others is the composite's number wearing a component's name.
+- **ERS-13 prints bounds instead of skipping ends.** A 0-of-n cell now prints the exact one-sided
+  upper bound `1 − 0.05^(1/n)` and an n-of-n cell prints `0.05^(1/n)`; both ends used to be skipped
+  as degenerate, which meant a 0/240 cell printed nothing while its bound was 1.2 %, and a 240/240
+  cell was excused from the floor mark it satisfies by construction. Cells below n = 59 — the
+  smallest arm that can reach 0.95, since `0.05^(1/n) ≥ 0.95` needs n ≥ 58.4 — print
+  `attainable_max` or `floor_unreachable`, so a blank mark reads as a small sample and not a low
+  level. `stability.training` makes the dropped-run problem arithmetic: `runs_started` must equal
+  `runs_reported` plus the exclusions, and `runs_reported` must equal the printed seeds.
+  `stability.comparisons` fails a comparison resting on interval overlap: 0/10 and 5/10 have
+  overlapping exact intervals and a one-sided p of 0.016, so overlap is the wrong inference rather
+  than weak evidence. `selection_rule` discloses pass@1 against best-of-k without judging either.
+- **ERS-5's script binding and the four new rejected fixtures.** Four cases were added for the
+  rules above, and the fixture suite now covers both ends of every bound it asserts.
+
 ## 0.9.1-draft, 2026-12-17 — registry scope: adoptions and implementations only (no normative change)
 
 No normative change: every clause, rule id, field name and fixture verdict is exactly as in

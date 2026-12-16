@@ -50,5 +50,79 @@
     "blocking": [
       "ERS-6"
     ]
+  },
+  "accepted_wm": {
+    "verdict": "ACCEPTED",
+    "blocking": [],
+    "warnings": []
+  },
+  "rejected_judge_no_reference": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-11"
+    ]
+  },
+  "rejected_planner_budget": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-12"
+    ]
+  },
+  "rejected_judge_empty_cell": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-11"
+    ],
+    "warnings": [
+      "ERS-11"
+    ]
+  },
+  "rejected_judge_artifact_mismatch": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-11"
+    ]
+  },
+  "rejected_planner_actual": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-12"
+    ]
+  },
+  "rejected_seed_dispersion": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-13"
+    ]
+  },
+  "rejected_script_missing": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-5"
+    ]
+  },
+  "rejected_component_no_ablation": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-1"
+    ]
+  },
+  "rejected_training_ledger": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-13"
+    ]
+  },
+  "rejected_comparison_overlap": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-13"
+    ]
+  },
+  "rejected_zero_bound_missing": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-13"
+    ]
   }
 }

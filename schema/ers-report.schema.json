@@ -287,6 +287,26 @@
           },
           "J": {
             "type": "integer"
+          },
+          "at_floor": {
+            "type": "boolean",
+            "description": "x-ers-clause: ERS-13. True when the one-sided 95 % Wilson lower bound on this cell's rate reaches 0.95: the cell is confident at the floor. A level mark, not a claim that the cell cannot separate models — that depends on the pair being compared."
+          },
+          "upper95": {
+            "type": "number",
+            "description": "x-ers-clause: ERS-13. Exact one-sided 95 % upper bound, required when the cell has no successes: 1 - 0.05^(1/n). A count of zero is a bound, not a zero."
+          },
+          "lower95": {
+            "type": "number",
+            "description": "x-ers-clause: ERS-13. Exact one-sided 95 % lower bound, required when every trial succeeded: 0.05^(1/n)."
+          },
+          "attainable_max": {
+            "type": "number",
+            "description": "x-ers-clause: ERS-13. The best one-sided lower bound a cell of this n can reach, 0.05^(1/n); required below n = 59, where the 0.95 floor is out of reach at any outcome."
+          },
+          "floor_unreachable": {
+            "type": "boolean",
+            "description": "x-ers-clause: ERS-13. Set when the cell is too small to reach the 0.95 floor; says the absent mark means a small sample, not a low level."
           }
         },
         "additionalProperties": false
@@ -392,8 +412,30 @@
             },
             "scripts": {
               "type": "array",
+              "description": "x-ers-clause: ERS-5. Each entry is a path, or an object with path and sha256. A script that cannot be resolved is a claim about a file that may not exist.",
               "items": {
-                "type": "string"
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "path",
+                      "sha256"
+                    ],
+                    "properties": {
+                      "path": {
+                        "type": "string"
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      }
+                    }
+                  }
+                ]
               }
             },
             "tolerance_abs": {
@@ -679,6 +721,435 @@
         "benchmark_report"
       ],
       "description": "x-ers-clause: ERS-10. The conformance target of 0.9 is one published benchmark report; a leaderboard or dataset may cite one but cannot conform."
+    },
+    "judges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope",
+          "implementation",
+          "reference",
+          "reference_artifact",
+          "n",
+          "confusion",
+          "kappa",
+          "kappa_ci95",
+          "kappa_ci95_width",
+          "raw_agreement",
+          "false_pass_rate",
+          "false_fail_rate"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string"
+          },
+          "implementation": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string",
+            "enum": [
+              "human",
+              "human_adjudicated",
+              "model",
+              "none"
+            ],
+            "description": "x-ers-clause: ERS-11. 'human' means a person labelled each case; 'human_adjudicated' means a person adjudicated model-produced labels, which is allowed and requires adjudication_protocol."
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "confusion": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tp",
+              "fp",
+              "tn",
+              "fn"
+            ],
+            "properties": {
+              "tp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "fp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tn": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "fn": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "kappa": {
+            "type": "number"
+          },
+          "kappa_ci95": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "raw_agreement": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "false_pass_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "false_fail_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "human_human_kappa": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          },
+          "recalibrated_for": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reference_artifact": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "description": "x-ers-clause: ERS-11. CSV with one row per labelled case and two 0/1 columns, human and judge. The 2x2 is recomputed from these bytes, not taken from the report.",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "kappa_ci95_width": {
+            "type": "number",
+            "minimum": 0,
+            "description": "x-ers-clause: ERS-11. Printed width of the interval. A kappa without its width is a number whose precision the reader cannot see."
+          },
+          "adjudication_protocol": {
+            "type": "string",
+            "description": "x-ers-clause: ERS-11. Required when reference is 'human_adjudicated': who adjudicated, on what basis, and with what disagreement rule."
+          }
+        }
+      }
+    },
+    "planner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interface",
+        "search",
+        "modes",
+        "headline_mode"
+      ],
+      "properties": {
+        "interface": {
+          "type": "string",
+          "enum": [
+            "search",
+            "direct",
+            "guarded"
+          ]
+        },
+        "search": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "candidates",
+            "iterations",
+            "queries_per_decision"
+          ],
+          "properties": {
+            "candidates": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "iterations": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "queries_per_decision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "horizon_steps": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "replan": {
+              "type": "string"
+            },
+            "adaptive": {
+              "type": "boolean",
+              "description": "x-ers-clause: ERS-12. True when the planner stops early or allocates its budget per decision."
+            },
+            "queries_actual": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "x-ers-clause: ERS-12. Candidate sequences actually scored per decision. Required when adaptive; must equal queries_per_decision otherwise."
+            }
+          }
+        },
+        "latency_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hardware": {
+          "type": "string"
+        },
+        "modes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "interface",
+              "success_rate"
+            ],
+            "properties": {
+              "interface": {
+                "type": "string",
+                "enum": [
+                  "search",
+                  "direct",
+                  "guarded"
+                ]
+              },
+              "success_rate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        "headline_mode": {
+          "type": "string",
+          "enum": [
+            "search",
+            "direct",
+            "guarded"
+          ]
+        },
+        "budget_ratio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "baseline_queries",
+            "ratio",
+            "basis"
+          ],
+          "properties": {
+            "baseline_queries": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "ratio": {
+              "type": "number",
+              "minimum": 0
+            },
+            "basis": {
+              "type": "string",
+              "enum": [
+                "budget",
+                "actual"
+              ],
+              "description": "x-ers-clause: ERS-12. Which number the ratio divides: the declared budget or the measured usage. A ratio that does not say is not a ratio."
+            }
+          }
+        }
+      }
+    },
+    "stability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seeds",
+        "per_seed",
+        "headline",
+        "aggregation"
+      ],
+      "properties": {
+        "seeds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "per_seed": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "headline": {
+          "type": "number"
+        },
+        "aggregation": {
+          "type": "string",
+          "enum": [
+            "mean",
+            "median"
+          ]
+        },
+        "diagnostic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "threshold",
+            "per_seed"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "threshold": {
+              "type": "number"
+            },
+            "per_seed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "training": {
+          "type": "object",
+          "description": "x-ers-clause: ERS-13. The ledger the printed seeds were chosen from: started, reported, excluded and why, and by which rule the reported run was chosen.",
+          "required": [
+            "runs_started",
+            "runs_reported",
+            "selection_rule"
+          ],
+          "properties": {
+            "runs_started": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "x-ers-clause: ERS-13"
+            },
+            "runs_reported": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "x-ers-clause: ERS-13. Must equal len(per_seed)."
+            },
+            "exclusions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "count",
+                  "reason"
+                ],
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "description": "x-ers-clause: ERS-13. runs_started = runs_reported + sum(count)."
+            },
+            "selection_rule": {
+              "type": "string",
+              "enum": [
+                "all",
+                "best_of_k",
+                "last",
+                "fixed_seed"
+              ],
+              "description": "x-ers-clause: ERS-13. Disclosed, not judged: best-of-k is a legitimate way to score and an unstated one is not readable."
+            },
+            "k": {
+              "type": "integer",
+              "minimum": 2,
+              "description": "x-ers-clause: ERS-13. Required when selection_rule is best_of_k."
+            },
+            "selected_rank": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "x-ers-clause: ERS-13. Where the reported run placed among the k."
+            }
+          },
+          "additionalProperties": false
+        },
+        "comparisons": {
+          "type": "array",
+          "description": "x-ers-clause: ERS-13. Every comparison the release draws between two arms. A method of interval overlap fails: it is the wrong inference, not weak evidence.",
+          "items": {
+            "type": "object",
+            "required": [
+              "a",
+              "b",
+              "method"
+            ],
+            "properties": {
+              "a": {
+                "type": "string"
+              },
+              "b": {
+                "type": "string"
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "fisher_exact_one_sided",
+                  "fisher_exact_two_sided",
+                  "difference_ci",
+                  "newcombe"
+                ]
+              },
+              "p": {
+                "type": "number"
+              },
+              "direction": {
+                "type": "string"
+              },
+              "difference_ci": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 {
-  "ers_version": "0.9.1-draft",
-  "standard_version_cited": "EEO-ERS 0.9.1-draft",
+  "ers_version": "0.10.0-draft",
+  "standard_version_cited": "EEO-ERS 0.10.0-draft",
   "conformance_target": "benchmark_report",
   "report": {
     "benchmark": "ERS-fixture (synthetic)",
@@ -17,6 +17,7 @@
     "cell": "model/object",
     "estimand": "per-cell success rate",
     "estimand_form": "per-cell rate",
+    "attribution": "composite",
     "single_cluster_per_cell": false,
     "clock": {
       "tau_s": 30,
@@ -65,7 +66,8 @@
       "n": 240,
       "successes": 0,
       "rate": 0.0,
-      "flag": "constant-failure"
+      "flag": "constant-failure",
+      "upper95": 0.0124
     },
     {
       "cell": "smolvla/Cups",
@@ -86,7 +88,9 @@
       "n": 240,
       "successes": 240,
       "rate": 1.0,
-      "flag": "constant-success"
+      "flag": "constant-success",
+      "lower95": 0.9876,
+      "at_floor": true
     },
     {
       "cell": "act/Towels",
@@ -278,12 +282,12 @@
         "t_success",
         "t_end"
       ],
-      "sha256": "f61c56383660d53233f4d029c1e5d664fa1a3fcc0a8cd85011f30bda558c583d"
+      "sha256": "d7ea3b767ecd325360a8aca29771275dd419186d45802ef4236bcd1ebe3d8efc"
     },
     "counts": {
       "path": "counts.csv",
       "schema": "ers-counts/0.9",
-      "sha256": "87efb9e0cd995996aacf12e2fbba1362c09abbecac8f15797fee9d96fd741b19"
+      "sha256": "9f451b796a5bae6aba09275d50dcef2be508ae801b708814805ce857a6a10a0c"
     },
     "headline_recompute": {
       "commit": "0000000000000000000000000000000000000000",
@@ -291,7 +295,10 @@
         20261207
       ],
       "scripts": [
-        "tests/fixture/generate.py"
+        {
+          "path": "tests/fixture/generate.py",
+          "sha256": "a7c022059f65022de29799dac8fec75943d3d24ffc39374c852052a30b171ee0"
+        }
       ],
       "tolerance_abs": 0.002
     }

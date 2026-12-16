@@ -13,6 +13,8 @@ non-zero. One cell is all failures and one all successes, so ERS-8 has something
 to flag.
 """
 import csv
+import hashlib
+import io
 import json
 import math
 import random
@@ -90,11 +92,20 @@ def main():
         if st["rho"] is not None:
             num += st["msb"] - st["msw"]
             den += st["msb"] + (st["n0"] - 1) * st["msw"]
-        cell_rows.append({"cell": cell, "n": n_tot, "successes": s_tot, "rate": round(rate, 4),
-                          "rho": None if st["rho"] is None else round(st["rho"], 4),
-                          "deff": None if st["rho"] is None else round(1 + (J - 1) * st["rho"], 3),
-                          "n_eff": None if st["rho"] is None else round(n_tot / (1 + (J - 1) * st["rho"]), 1),
-                          "flag": flag})
+        row = {"cell": cell, "n": n_tot, "successes": s_tot, "rate": round(rate, 4),
+               "rho": None if st["rho"] is None else round(st["rho"], 4),
+               "deff": None if st["rho"] is None else round(1 + (J - 1) * st["rho"], 3),
+               "n_eff": None if st["rho"] is None else round(n_tot / (1 + (J - 1) * st["rho"]), 1),
+               "flag": flag}
+        # a count of zero is a bound, not a zero: both ends print their exact one-sided limit
+        if s_tot == 0:
+            row["upper95"] = round(1 - 0.05 ** (1.0 / n_tot), 4)
+        elif s_tot == n_tot:
+            row["lower95"] = round(0.05 ** (1.0 / n_tot), 4)
+            row["at_floor"] = True
+        if n_tot < 59 and not row.get("at_floor"):
+            row["attainable_max"] = round(0.05 ** (1.0 / n_tot), 4)
+        cell_rows.append(row)
         cell_rows[-1]["J"] = J
 
     pooled = num / den
@@ -126,13 +137,17 @@ def main():
     acc = GOLD / "accepted"
     acc.mkdir(parents=True, exist_ok=True)
     with (acc / "trials.csv").open("w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=["cell", "cluster_id", "trial_id", "outcome", "t_success", "t_end"])
+        w = csv.DictWriter(
+            fh,
+            fieldnames=["cell", "cluster_id", "trial_id", "outcome", "t_success", "t_end"],
+            lineterminator="\n",
+        )
         w.writeheader()
         w.writerows(rows)
     cluster_rows = [{"cluster": key, "cell": cell, "n": eps[key][0], "successes": eps[key][1]}
                     for cell, eps in by_cell.items() for key in sorted(eps)]
     with (acc / "counts.csv").open("w", newline="") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["cluster", "cell", "n", "successes"])
         for c in cluster_rows:
             w.writerow([c["cluster"], c["cell"], c["n"], c["successes"]])
@@ -142,8 +157,8 @@ def main():
         return hashlib.sha256((acc / name).read_bytes()).hexdigest()
 
     report = {
-        "ers_version": "0.9.1-draft",
-        "standard_version_cited": "EEO-ERS 0.9.1-draft",
+        "ers_version": "0.10.0-draft",
+        "standard_version_cited": "EEO-ERS 0.10.0-draft",
         "conformance_target": "benchmark_report",
         "report": {
             "benchmark": "ERS-fixture (synthetic)",
@@ -154,6 +169,7 @@ def main():
             "trial_unit": "operation", "cluster_unit": "episode", "cell": "model×object",
             "estimand": "within-cell success rate",
             "estimand_form": "participant-average",
+            "attribution": "composite",
             "single_cluster_per_cell": False,
             "clock": {"tau_s": 30, "event": "operation completed within 30 s"},
             "booking": {"failure": "counted as failure at the clock",
@@ -177,7 +193,10 @@ def main():
             "counts": {"path": "counts.csv", "schema": "ers-counts/0.9",
                        "sha256": digest("counts.csv")},
             "headline_recompute": {"commit": "0" * 40, "seeds": [SEED],
-                                   "scripts": ["tests/fixture/generate.py"], "tolerance_abs": 0.002},
+                                   "scripts": [{"path": "tests/fixture/generate.py",
+                                                "sha256": hashlib.sha256(
+                                                    (Path(__file__).resolve()).read_bytes()).hexdigest()}],
+                                   "tolerance_abs": 0.002},
         },
         "preregistration": {
             "metric": "per-cell operation success rate at τ = 30 s",
@@ -227,6 +246,7 @@ def main():
         mutate(d)
         p = GOLD / name
         p.mkdir(parents=True, exist_ok=True)
+        cal = d.pop("_cal", None)
         (p / "report.json").write_text(json.dumps(d, indent=2) + "\n")
         for f in ("trials.csv", "counts.csv"):
             import shutil
@@ -350,6 +370,165 @@ def main():
     p.mkdir(parents=True, exist_ok=True)
     (p / "report.json").write_text(json.dumps(floor_k1(), indent=2) + "\n")
 
+    # ---- world-model extension: a judge, a planner, and seeds ------------------
+    # The three clauses added in 0.10 are conditional: a report that judges with a model owes
+    # a calibration table, a report that plans with a learned model owes its search budget, and
+    # a report that averages seeds owes the per-seed values. This fixture is the accepted shape
+    # of all three at once, with every number computed from the counts printed beside it.
+    def calibration_bytes(tp=180, fp=12, tn=150, fn=8):
+        """One row per labelled case, two 0/1 columns. The 2x2 the report prints must equal this."""
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\n")
+        w.writerow(["case", "human", "judge"])
+        i = 0
+        for human, judge, count in ((1, 1, tp), (0, 1, fp), (0, 0, tn), (1, 0, fn)):
+            for _ in range(count):
+                w.writerow([f"c{i:04d}", human, judge])
+                i += 1
+        return buf.getvalue().encode()
+
+    CAL = calibration_bytes()
+    import hashlib as _h
+    CAL_SHA = _h.sha256(CAL).hexdigest()
+
+    def wm_blocks(d, cal_sha=CAL_SHA):
+        tp, fp, tn, fn = 180, 12, 150, 8
+        n = tp + fp + tn + fn
+        po = (tp + tn) / n
+        pe = ((tp + fn) / n) * ((tp + fp) / n) + ((fp + tn) / n) * ((fn + tn) / n)
+        kap = (po - pe) / (1 - pe)
+        d["judges"] = [{
+            "scope": "operation success at tau = 30 s, video-scored",
+            "implementation": "video-scorer@2026.11, sha256 " + "9" * 64,
+            "reference": "human",
+            "reference_artifact": {"path": "calibration.csv", "sha256": cal_sha},
+            "n": n,
+            "confusion": {"tp": tp, "fp": fp, "tn": tn, "fn": fn},
+            "kappa": round(kap, 4),
+            "kappa_ci95": [round(kap - 0.034, 4), round(kap + 0.034, 4)],
+            "kappa_ci95_width": 0.068,
+            "raw_agreement": round(po, 4),
+            "false_pass_rate": round(fp / (fp + tn), 4),
+            "false_fail_rate": round(fn / (fn + tp), 4),
+            "human_human_kappa": 0.91,
+            "recalibrated_for": ["video-scorer@2026.11"],
+        }]
+        cand, iters = 384, 1
+        d["planner"] = {
+            "interface": "guarded",
+            "search": {"candidates": cand, "iterations": iters,
+                       "queries_per_decision": cand * iters,
+                       "adaptive": False, "queries_actual": cand * iters,
+                       "horizon_steps": 5,
+                       "replan": "per decision; open-loop inside a plan"},
+            "latency_ms": 4.8,
+            "hardware": "single L40S",
+            "modes": [{"interface": "direct", "success_rate": 0.9561},
+                      {"interface": "guarded", "success_rate": 0.9658}],
+            "headline_mode": "direct",
+            "budget_ratio": {"baseline_queries": 9000, "ratio": round(9000 / (cand * iters), 2),
+                             "basis": "budget"},
+        }
+        per = [0.9412, 0.9603, 0.9651, 0.9578]
+        d["stability"] = {
+            "seeds": len(per), "per_seed": per,
+            "headline": round(sum(per) / len(per), 4),
+            "aggregation": "mean",
+            "diagnostic": {"name": "collapse: sample-variation energy fraction",
+                           "threshold": 0.05,
+                           "per_seed": ["normal", "normal", "normal", "degraded"]},
+            "training": {"runs_started": 6, "runs_reported": len(per),
+                         "exclusions": [{"count": 2, "reason": "diverged before epoch 1"}],
+                         "selection_rule": "all"},
+        }
+        return d
+
+    def write_case(name, d):
+        p = GOLD / name
+        p.mkdir(parents=True, exist_ok=True)
+        cal = d.pop("_cal", None)
+        (p / "report.json").write_text(json.dumps(d, indent=2) + "\n")
+        for f in ("trials.csv", "counts.csv"):
+            import shutil
+            shutil.copyfile(acc / f, p / f)
+        if d.get("judges"):
+            (p / "calibration.csv").write_bytes(CAL if cal is None else cal)
+
+    wm = wm_blocks(copy.deepcopy(report))
+    write_case("accepted_wm", wm)
+
+    def judge_no_reference(d):
+        d["judges"][0]["reference"] = "none"
+        d["judges"][0]["human_human_kappa"] = 0.91
+
+    def planner_budget(d):
+        d["planner"]["search"].update({"candidates": 300, "iterations": 30})
+
+    def seed_dispersion(d):
+        d["stability"]["per_seed"] = [0.9412, 0.9603, 0.9651, 0.9100]
+
+    def refit(d, tp, fp, tn, fn, cal):
+        """Rebuild the judge from its own labels, so the only thing wrong is the empty margin."""
+        n = tp + fp + tn + fn
+        po = (tp + tn) / n
+        pe = ((tp + fn) / n) * ((tp + fp) / n) + ((fp + tn) / n) * ((fn + tn) / n)
+        kap = (po - pe) / (1 - pe)
+        j = d["judges"][0]
+        j["n"] = n
+        j["confusion"] = {"tp": tp, "fp": fp, "tn": tn, "fn": fn}
+        j["kappa"] = round(kap, 4)
+        j["kappa_ci95"] = [round(kap - 0.034, 4), round(kap + 0.034, 4)]
+        j["kappa_ci95_width"] = 0.068
+        j["raw_agreement"] = round(po, 4)
+        j["false_pass_rate"] = round(fp / (fp + tn), 4) if (fp + tn) else 0.0
+        j["false_fail_rate"] = round(fn / (fn + tp), 4)
+        j["reference_artifact"]["sha256"] = hashlib.sha256(cal).hexdigest()
+        d["_cal"] = cal
+
+    def judge_empty_cell(d):
+        # a table with an empty margin: the interval is not estimable and kappa is undefined at
+        # one end, so the calibration bends nothing anyone can compute. Everything else in the
+        # table is rebuilt from the same labels, so this one defect is the only one on show.
+        refit(d, 180, 0, 150, 8, calibration_bytes(180, 0, 150, 8))
+
+    def judge_artifact_mismatch(d):
+        d["judges"][0]["reference_artifact"]["sha256"] = "0" * 64
+
+    def planner_actual(d):
+        d["planner"]["search"].update({"adaptive": True, "queries_actual": 5000})
+
+    def script_missing(d):
+        d["artifacts"]["headline_recompute"]["scripts"] = ["tools/not-a-script.py"]
+
+    def component_no_ablation(d):
+        d["triple"]["attribution"] = "component:planner"
+
+    def training_ledger(d):
+        d["stability"]["training"]["exclusions"] = [{"count": 1, "reason": "diverged"}]
+
+    def comparison_overlap(d):
+        d["stability"]["comparisons"] = [{"a": d["cells"][0]["cell"], "b": d["cells"][1]["cell"],
+                                          "method": "interval_overlap"}]
+
+    def zero_bound_missing(d):
+        for c in d["cells"]:
+            c.pop("upper95", None)
+
+    for name, mutate in (("rejected_judge_no_reference", judge_no_reference),
+                         ("rejected_judge_empty_cell", judge_empty_cell),
+                         ("rejected_judge_artifact_mismatch", judge_artifact_mismatch),
+                         ("rejected_planner_budget", planner_budget),
+                         ("rejected_planner_actual", planner_actual),
+                         ("rejected_seed_dispersion", seed_dispersion),
+                         ("rejected_script_missing", script_missing),
+                         ("rejected_component_no_ablation", component_no_ablation),
+                         ("rejected_training_ledger", training_ledger),
+                         ("rejected_comparison_overlap", comparison_overlap),
+                         ("rejected_zero_bound_missing", zero_bound_missing)):
+        d = copy.deepcopy(wm)
+        mutate(d)
+        write_case(name, d)
+
     # ACCEPTED cases also assert their warning set: "no blocking clause" must not be the only
     # thing a pass means, or a compliant-but-warned release reads the same as a clean one.
     expected = {
@@ -362,6 +541,21 @@ def main():
         "rejected_cell_is_cluster": {"verdict": "REJECTED", "blocking": ["ERS-1"]},
         "rejected_mixed_singleton_cell": {"verdict": "REJECTED", "blocking": ["ERS-1"]},
         "rejected_rate_tie": {"verdict": "REJECTED", "blocking": ["ERS-6"]},
+        "accepted_wm": {"verdict": "ACCEPTED", "blocking": [], "warnings": []},
+        "rejected_judge_no_reference": {"verdict": "REJECTED", "blocking": ["ERS-11"]},
+        "rejected_planner_budget": {"verdict": "REJECTED", "blocking": ["ERS-12"]},
+        # the empty margin lifts kappa above the human ceiling as a side effect, so this case
+        # carries one warning as well as one blocking clause — both are asserted
+        "rejected_judge_empty_cell": {"verdict": "REJECTED", "blocking": ["ERS-11"],
+                                      "warnings": ["ERS-11"]},
+        "rejected_judge_artifact_mismatch": {"verdict": "REJECTED", "blocking": ["ERS-11"]},
+        "rejected_planner_actual": {"verdict": "REJECTED", "blocking": ["ERS-12"]},
+        "rejected_seed_dispersion": {"verdict": "REJECTED", "blocking": ["ERS-13"]},
+        "rejected_script_missing": {"verdict": "REJECTED", "blocking": ["ERS-5"]},
+        "rejected_component_no_ablation": {"verdict": "REJECTED", "blocking": ["ERS-1"]},
+        "rejected_training_ledger": {"verdict": "REJECTED", "blocking": ["ERS-13"]},
+        "rejected_comparison_overlap": {"verdict": "REJECTED", "blocking": ["ERS-13"]},
+        "rejected_zero_bound_missing": {"verdict": "REJECTED", "blocking": ["ERS-13"]},
     }
     (GOLD / "expected.json").write_text(json.dumps(expected, indent=2) + "\n")
     print(f"wrote golden fixtures: N={N} clusters={report['units']['k']} "

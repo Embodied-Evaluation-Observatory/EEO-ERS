@@ -325,6 +325,23 @@ def check_ers1(doc, rep, rung):
     else:
         rep.ok("ERS-1", "R-1.3", "cells hold more than one cluster each")
 
+    # a claim about one component needs a run that removes it; absent the field the rate is the
+    # composite's, which is the conservative reading and costs nobody anything
+    attr = (t.get("attribution") or "composite")
+    if isinstance(attr, str) and attr.strip().lower().startswith("component"):
+        comp = attr.split(":", 1)[1].strip() if ":" in attr else ""
+        claims = [str(x) for x in (doc.get("claims_tests") or [])]
+        has = any("ablation" in c.lower() and comp.lower() in c for c in claims)
+        if not comp:
+            rep.fail("ERS-1", "R-1.4", f"attribution {attr!r} names no component")
+        elif not has:
+            rep.fail("ERS-1", "R-1.4",
+                     f"attribution {attr!r} claims one component of the system, but claims_tests "
+                     f"carries no ablation naming {comp!r}; the composite and its parts are not "
+                     "the same object, and the difference is exactly the size of the claim")
+        else:
+            rep.ok("ERS-1", "R-1.4", f"component claim {comp!r} carries an ablation")
+
 
 def check_ers2(doc, rep, rung, base):
     cor = doc.get("correlation") or {}
@@ -545,13 +562,46 @@ def check_ers4(doc, rep, rung, base):
             rep.ok("ERS-4", "R-4.8", f"Rung C artifact set present (k = {doc['units']['k']}, N = {doc['units']['N']})")
 
 
-def check_ers5(doc, rep):
+def resolve_artifact(path_str, base):
+    """A declared path is resolved against the report bundle first, then the repository root.
+
+    Both are legitimate: a submitted bundle ships its scripts beside the report, while the
+    fixtures live inside the standard's own tree. Neither is guessed — a path that resolves
+    nowhere is a claim about a file that may not exist.
+    """
+    cand = []
+    if base:
+        cand.append((base / path_str))
+    cand.append((ROOT / path_str))
+    for c in cand:
+        if c.exists():
+            return c
+    return None
+
+
+def check_ers5(doc, rep, base=None):
     h = (doc.get("artifacts") or {}).get("headline_recompute") or {}
     lacking = [f for f in ("commit", "seeds", "scripts") if not h.get(f)]
     if lacking:
         rep.incomplete("ERS-5", "R-5.1", f"recompute fields missing: {', '.join(lacking)}")
     if h.get("tolerance_abs") is None and h.get("tolerance_rel") is None:
         rep.incomplete("ERS-5", "R-5.2", "no numeric tolerance: 'approximately' is not a tolerance")
+    for entry in h.get("scripts") or []:
+        if isinstance(entry, dict):
+            name, want = entry.get("path"), entry.get("sha256")
+        else:
+            name, want = entry, None
+        found = resolve_artifact(str(name), base)
+        if found is None:
+            rep.fail("ERS-5", "R-5.4",
+                     f"script {name!r} does not resolve against the report or the repository: "
+                     "a scripted pipeline is a claim about files, and the files are not there")
+            continue
+        if want is None:
+            rep.warn("ERS-5", "R-5.5",
+                     f"script {name!r} carries no sha256: present, but not bound to the bytes")
+        elif sha256_file(found) != want:
+            rep.fail("ERS-5", "R-5.4b", f"script {name!r} does not match its declared sha256")
     att = [a for a in (doc.get("attestations") or []) if a.get("clause") == "ERS-5"]
     if not att:
         rep.missing("ERS-5", "R-5.3", "no ERS-5 attestation: reproduction is attested, not verified here")
@@ -776,11 +826,399 @@ def check_ers9(doc, rep, rung):
     rep.ok("ERS-9", "R-9.0", f"rung {rung} declared with estimator {r.get('estimator')!r}")
 
 
+
+# ------------------------------------------------- ERS-11: judge calibration
+
+def kappa_from_2x2(tp, fp, tn, fn):
+    """Cohen's kappa for a binary judge against a binary human reference.
+
+    Rows are the human verdict, columns the judge: tp = both pass, fp = judge passes what the
+    human fails, fn = judge fails what the human passes, tn = both fail. The statistic is
+    recomputed from the counts rather than trusted, because this is the one place in a report
+    where a plausible-looking number can be produced by a model that was never calibrated.
+    """
+    n = tp + fp + tn + fn
+    if n == 0:
+        return None, None
+    po = (tp + tn) / n
+    h_pass, h_fail = (tp + fn) / n, (fp + tn) / n
+    j_pass, j_fail = (tp + fp) / n, (fn + tn) / n
+    pe = h_pass * j_pass + h_fail * j_fail
+    if pe == 1:
+        return po, None
+    return po, (po - pe) / (1 - pe)
+
+
+def _confusion_from_csv(path):
+    """Two 0/1 columns, `human` and `judge`, one row per labelled case."""
+    rows = load_rows(path)
+    if rows is None:
+        return None
+    out = {"tp": 0, "fp": 0, "tn": 0, "fn": 0}
+    for r in rows:
+        h, j = str(r.get("human", "")).strip(), str(r.get("judge", "")).strip()
+        if h not in ("0", "1") or j not in ("0", "1"):
+            return None
+        if h == "1" and j == "1":
+            out["tp"] += 1
+        elif h == "0" and j == "1":
+            out["fp"] += 1
+        elif h == "0" and j == "0":
+            out["tn"] += 1
+        else:
+            out["fn"] += 1
+    return out
+
+
+def check_ers11(doc, rep, rung, base=None):
+    judges = doc.get("judges")
+    if not judges:
+        return                      # conditional: no automated judgement, no calibration owed
+    for i, j in enumerate(judges):
+        tag = f"judges[{i}]"
+        c = j.get("confusion") or {}
+        try:
+            tp, fp, tn, fn = (int(c[k]) for k in ("tp", "fp", "tn", "fn"))
+        except (KeyError, TypeError, ValueError):
+            rep.incomplete("ERS-11", "R-11.1", f"{tag}: confusion counts tp/fp/tn/fn missing")
+            continue
+        # the counts must come from bytes, not from the report: otherwise the validator only
+        # checks that the arithmetic of a self-reported table is arithmetic
+        art = j.get("reference_artifact") or {}
+        found = resolve_artifact(str(art.get("path", "")), base) if art else None
+        if not art:
+            rep.fail("ERS-11", "R-11.1b",
+                     f"{tag}: no reference_artifact; a 2x2 typed into the report cannot be checked "
+                     "against the labels it claims to summarise")
+        elif found is None:
+            rep.fail("ERS-11", "R-11.1b", f"{tag}: reference_artifact {art.get('path')!r} does not resolve")
+        elif art.get("sha256") and sha256_file(found) != art.get("sha256"):
+            rep.fail("ERS-11", "R-11.1c", f"{tag}: reference_artifact does not match its declared sha256")
+        else:
+            counted = _confusion_from_csv(found)
+            if counted is None:
+                rep.fail("ERS-11", "R-11.1d",
+                         f"{tag}: reference_artifact {art.get('path')!r} is not two 0/1 columns "
+                         "named human and judge")
+            elif counted != {"tp": tp, "fp": fp, "tn": tn, "fn": fn}:
+                rep.fail("ERS-11", "R-11.3b",
+                         f"{tag}: printed table {dict(tp=tp, fp=fp, tn=tn, fn=fn)} != the artifact's "
+                         f"{counted}; the calibration table is a summary of the labels, not a claim beside them")
+        if tp == 0 or fp == 0 or tn == 0 or fn == 0:
+            rep.fail("ERS-11", "R-11.3c",
+                     f"{tag}: table has an empty cell ({dict(tp=tp, fp=fp, tn=tn, fn=fn)}); with a "
+                     "zero margin the interval is not estimable and kappa is undefined at one end")
+        n = tp + fp + tn + fn
+        ref = j.get("reference")
+        if ref not in ("human", "human_adjudicated"):
+            rep.fail("ERS-11", "R-11.2",
+                     f"{tag}: reference is {ref!r}; a judge with no human labels can only agree "
+                     "with itself, so its verdicts cannot carry a headline")
+        if ref == "human_adjudicated" and not str(j.get("adjudication_protocol") or "").strip():
+            rep.fail("ERS-11", "R-11.2b",
+                     f"{tag}: labels were adjudicated by a person but no adjudication_protocol is "
+                     "printed; who resolved the disagreements is part of the reference")
+        if int(j.get("n", -1)) != n:
+            rep.fail("ERS-11", "R-11.3",
+                     f"{tag}: n = {j.get('n')} but the table sums to {n}")
+        po, kap = kappa_from_2x2(tp, fp, tn, fn)
+        if kap is None:
+            rep.fail("ERS-11", "R-11.4", f"{tag}: kappa undefined (one margin is degenerate)")
+            continue
+        if j.get("raw_agreement") is not None and not near(po, j["raw_agreement"], absolute=0.001):
+            rep.fail("ERS-11", "R-11.5",
+                     f"{tag}: raw agreement {j['raw_agreement']} != (tp+tn)/n = {po:.4f}")
+        if j.get("kappa") is not None and not near(kap, j["kappa"], absolute=0.001):
+            rep.fail("ERS-11", "R-11.6",
+                     f"{tag}: kappa {j['kappa']} != {kap:.4f} recomputed from the table")
+        ci = j.get("kappa_ci95") or []
+        if len(ci) != 2 or not (ci[0] <= kap + 1e-9 <= ci[1] if len(ci) == 2 else False):
+            rep.fail("ERS-11", "R-11.7", f"{tag}: 95 % interval {ci} does not bracket kappa {kap:.4f}")
+        width = j.get("kappa_ci95_width")
+        if width is None:
+            rep.fail("ERS-11", "R-11.7b",
+                     f"{tag}: interval printed without its width; the width is what says whether "
+                     "the calibration bends a headline or merely decorates it")
+        elif len(ci) == 2 and not near(float(ci[1]) - float(ci[0]), float(width), absolute=0.002):
+            rep.fail("ERS-11", "R-11.7c",
+                     f"{tag}: kappa_ci95_width {width} != upper - lower = {float(ci[1])-float(ci[0]):.4f}")
+        denom_fp = fp + tn
+        if denom_fp:
+            want = fp / denom_fp
+            if j.get("false_pass_rate") is not None and not near(want, j["false_pass_rate"], absolute=0.001):
+                rep.fail("ERS-11", "R-11.8",
+                         f"{tag}: false-pass rate {j['false_pass_rate']} != fp/(fp+tn) = {want:.4f}")
+        elif j.get("false_pass_rate") not in (None, 0):
+            rep.fail("ERS-11", "R-11.9", f"{tag}: false-pass rate printed with no human-fail row")
+        denom_fn = fn + tp
+        if denom_fn:
+            want = fn / denom_fn
+            if j.get("false_fail_rate") is not None and not near(want, j["false_fail_rate"], absolute=0.001):
+                rep.fail("ERS-11", "R-11.10",
+                         f"{tag}: false-fail rate {j['false_fail_rate']} != fn/(fn+tp) = {want:.4f}")
+        hh = j.get("human_human_kappa")
+        if hh is None:
+            rep.incomplete("ERS-11", "R-11.11",
+                           f"{tag}: human-human kappa missing; a judge cannot be shown to beat "
+                           "the label set it is measured against")
+        elif kap > hh + 0.02:
+            rep.warn("ERS-11", "R-11.12",
+                     f"{tag}: judge kappa {kap:.3f} exceeds the human ceiling {hh}; the labels, "
+                     "not the judge, are what needs checking")
+        rep.ok("ERS-11", "R-11.0", f"{tag}: kappa {kap:.3f} recomputed from {n} labelled cases")
+
+
+# ------------------------------------------------- ERS-12: planner and budget
+
+def check_ers12(doc, rep, rung):
+    pl = doc.get("planner")
+    if not pl:
+        return
+    iface = pl.get("interface")
+    srch = pl.get("search") or {}
+    cand, iters = srch.get("candidates"), srch.get("iterations")
+    qpd = srch.get("queries_per_decision")
+    if None in (cand, iters, qpd):
+        rep.incomplete("ERS-12", "R-12.1",
+                       "planner.search needs candidates, iterations and queries_per_decision")
+    else:
+        if int(qpd) != int(cand) * int(iters):
+            rep.fail("ERS-12", "R-12.2",
+                     f"queries_per_decision {qpd} != candidates x iterations = {int(cand)*int(iters)}; "
+                     "a budget that does not multiply is not a budget")
+        if iface == "direct" and int(cand) != 0:
+            rep.fail("ERS-12", "R-12.3", f"interface direct with {cand} candidates: direct means no search")
+        if iface in ("search", "guarded") and int(cand) < 1:
+            rep.fail("ERS-12", "R-12.4", f"interface {iface} with 0 candidates")
+    modes = pl.get("modes") or []
+    seen = [m.get("interface") for m in modes]
+    if not modes:
+        rep.incomplete("ERS-12", "R-12.5", "no modes[]: a mode-free success rate mixes interfaces")
+    elif len(set(seen)) != len(seen):
+        rep.fail("ERS-12", "R-12.6", f"duplicate interfaces in modes[]: {seen}")
+    head = pl.get("headline_mode")
+    if head and head not in seen:
+        rep.fail("ERS-12", "R-12.7", f"headline_mode {head!r} has no row in modes[]")
+    if pl.get("latency_ms") is not None and not pl.get("hardware"):
+        rep.fail("ERS-12", "R-12.8",
+                 "latency printed without hardware; a millisecond without a machine is not a measurement")
+    actual = srch.get("queries_actual")
+    adaptive = bool(srch.get("adaptive"))
+    if adaptive and actual is None:
+        rep.fail("ERS-12", "R-12.5b",
+                 "adaptive planner without queries_actual: an early-stopping planner's budget is a "
+                 "ceiling, and the usage is the measurement")
+    if actual is not None and qpd is not None:
+        if int(actual) > int(qpd):
+            rep.fail("ERS-12", "R-12.5c",
+                     f"queries_actual {actual} > the declared budget {qpd}: one of the two is not the run")
+        elif not adaptive and int(actual) != int(qpd):
+            rep.fail("ERS-12", "R-12.5d",
+                     f"queries_actual {actual} != queries_per_decision {qpd} while adaptive is false: "
+                     "a fixed planner spends what it declares")
+    br = pl.get("budget_ratio")
+    if br:
+        base, ratio = br.get("baseline_queries"), br.get("ratio")
+        basis = br.get("basis")
+        used = actual if basis == "actual" else qpd
+        if not basis:
+            rep.incomplete("ERS-12", "R-12.9b",
+                           "budget ratio without a basis: a ratio that does not say whether it divides "
+                           "the budget or the usage is not a ratio")
+        elif basis == "actual" and actual is None:
+            rep.incomplete("ERS-12", "R-12.9c",
+                           "ratio claims the measured usage as its basis, but no queries_actual is printed")
+        if used and base:
+            want = base / int(used)
+            if not near(want, ratio, rel=0.01, absolute=0.01):
+                rep.fail("ERS-12", "R-12.9",
+                         f"budget ratio {ratio} != {base}/{used} = {want:.2f} on basis {basis!r}; "
+                         "print both numbers, and say which one divides")
+        if not base or not used:
+            rep.incomplete("ERS-12", "R-12.10", "budget ratio without both budgets")
+    rep.ok("ERS-12", "R-12.0",
+           f"planner {iface}: {cand} x {iters} = {qpd} queries per decision, modes {seen}")
+
+
+# ------------------------------------------------- ERS-13: seeds and saturation
+
+def wilson_lower(k, n, z=1.6448536):
+    """One-sided 95 % Wilson lower bound on a binomial rate."""
+    if n == 0:
+        return 0.0
+    p = k / n
+    centre = p + z * z / (2 * n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return (centre - half) / (1 + z * z / n)
+
+
+SATURATION_FLOOR = 0.95
+# 0.05^(1/n) >= 0.95  <=>  n >= ln 0.05 / ln 0.95 = 58.4, so 59 is the smallest arm that can
+# reach the floor at all — and the same n lets a zero-count cell claim a 5 % upper bound.
+FLOOR_MIN_N = 59
+
+
+def exact_upper_zero(n, alpha=0.05):
+    """Exact one-sided upper bound for 0 of n: 1 - alpha^(1/n)."""
+    return 1.0 - alpha ** (1.0 / n)
+
+
+def exact_lower_full(n, alpha=0.05):
+    """Exact one-sided lower bound for n of n: alpha^(1/n)."""
+    return alpha ** (1.0 / n)
+
+
+def check_ers13(doc, rep, rung):
+    st = doc.get("stability")
+    if not st:
+        return
+    seeds = st.get("seeds")
+    per = st.get("per_seed") or []
+    if not isinstance(seeds, int) or seeds < 3:
+        rep.fail("ERS-13", "R-13.1",
+                 f"seeds = {seeds!r}: fewer than three runs cannot show dispersion, only a point")
+    elif len(per) != seeds:
+        rep.fail("ERS-13", "R-13.2", f"per_seed has {len(per)} values for {seeds} seeds")
+    agg = st.get("aggregation")
+    head = st.get("headline")
+    if per and agg in ("mean", "median") and head is not None:
+        vals = sorted(float(x) for x in per)
+        want = sum(vals) / len(vals) if agg == "mean" else (
+            vals[len(vals) // 2] if len(vals) % 2 else 0.5 * (vals[len(vals) // 2 - 1] + vals[len(vals) // 2]))
+        if not near(want, float(head), absolute=0.005):
+            rep.fail("ERS-13", "R-13.3",
+                     f"headline {head} != {agg} of per_seed = {want:.4f}; one of the two is not the run")
+
+    # the ledger: which runs the printed seeds were chosen from. Without it "the best seed" and
+    # "the run that finished" are the same document.
+    tr = st.get("training") or {}
+    if not tr:
+        rep.incomplete("ERS-13", "R-13.13",
+                       "no stability.training ledger: the run the seeds were chosen from is unstated")
+    else:
+        started, reported = tr.get("runs_started"), tr.get("runs_reported")
+        rule = tr.get("selection_rule")
+        excl = tr.get("exclusions") or []
+        if started is None or reported is None or rule is None:
+            rep.incomplete("ERS-13", "R-13.13",
+                           "training needs runs_started, runs_reported and selection_rule")
+        else:
+            dropped = sum(int(e.get("count") or 0) for e in excl)
+            if int(started) != int(reported) + dropped:
+                rep.fail("ERS-13", "R-13.14",
+                         f"runs_started {started} != runs_reported {reported} + exclusions "
+                         f"{dropped}; a ledger that does not add up is a run dropped after the fact")
+            if per and int(reported) != len(per):
+                rep.fail("ERS-13", "R-13.15",
+                         f"runs_reported {reported} != per_seed length {len(per)}")
+            if rule == "best_of_k" and (tr.get("k") is None or tr.get("selected_rank") is None):
+                rep.incomplete("ERS-13", "R-13.16",
+                               "selection_rule best_of_k without k and selected_rank: the headline "
+                               "is the best of an unstated number of runs")
+
+    # comparisons: overlap of the two arms' own intervals answers a different question from the
+    # comparison, and the two can disagree (0/10 vs 5/10: overlap, p = 0.016)
+    for i, cmp in enumerate(st.get("comparisons") or []):
+        method = str(cmp.get("method") or "").lower()
+        if not method:
+            rep.incomplete("ERS-13", "R-13.17", f"comparison {i} names no method")
+        elif "overlap" in method:
+            rep.fail("ERS-13", "R-13.18",
+                     f"comparison {cmp.get('a') or i} vs {cmp.get('b') or '?'} rests on interval "
+                     "overlap: overlapping intervals and a significant test can both be true "
+                     "(0/10 [0, 0.308] overlaps 5/10 [0.187, 0.813] at p = 0.016); report a test "
+                     "or the difference's interval")
+        elif "fisher" in method:
+            if cmp.get("p") is None:
+                rep.incomplete("ERS-13", "R-13.17", f"comparison {i} names {method} without p")
+        elif "difference" in method or "newcombe" in method:
+            ci = cmp.get("difference_ci") or []
+            if len(ci) != 2:
+                rep.incomplete("ERS-13", "R-13.17",
+                               f"comparison {i} names {method} without a two-sided difference_ci")
+        else:
+            rep.incomplete("ERS-13", "R-13.17", f"comparison {i}: method {method!r} unknown")
+
+    diag = st.get("diagnostic")
+    if diag:
+        if diag.get("threshold") is None or not diag.get("name"):
+            rep.incomplete("ERS-13", "R-13.4", "diagnostic without a name and a threshold")
+        elif seeds and len(diag.get("per_seed") or []) != seeds:
+            rep.fail("ERS-13", "R-13.5",
+                     f"diagnostic categories {len(diag.get('per_seed') or [])} != {seeds} seeds")
+
+    # the floor: LB >= 0.95 means the interval excludes every rate below 95 %, i.e. the cell is
+    # *confident at* the floor. It is a level mark, not a claim that the cell cannot separate two
+    # models — that depends on the pair, and on n, which is why the flag must travel with n.
+    for c in doc.get("cells") or []:
+        n, k = c.get("n"), c.get("successes")
+        flagged = bool(c.get("at_floor"))
+        name = c.get("cell") or "?"
+        if flagged and not n:
+            rep.fail("ERS-13", "R-13.8",
+                     f"{name}: at_floor without n; the trigger point moves with n "
+                     "(240 needs 97.5 %, 2 000 needs about 96 %), so the mark is unreadable without it")
+            continue
+        if n is None or k is None:
+            continue
+        n, k = int(n), int(k)
+        ceiling = exact_lower_full(n)          # best one-sided lower bound this n allows
+
+        # below 59 the floor cannot be reached at all; a blank mark must not read as a low level
+        if n < FLOOR_MIN_N and not flagged:
+            am, unreachable = c.get("attainable_max"), bool(c.get("floor_unreachable"))
+            if am is None and not unreachable:
+                rep.fail("ERS-13", "R-13.19",
+                         f"{name}: n = {n} < {FLOOR_MIN_N}, so the 0.95 floor is out of reach at "
+                         f"this size (the ceiling is {ceiling:.3f}); print attainable_max or set "
+                         "floor_unreachable")
+            elif am is not None and abs(float(am) - ceiling) > 0.005:
+                rep.fail("ERS-13", "R-13.19",
+                         f"{name}: attainable_max {am} != {ceiling:.3f} at n = {n}")
+
+        if k == 0:
+            want = exact_upper_zero(n)
+            got = c.get("upper95")
+            if got is None:
+                rep.fail("ERS-13", "R-13.9",
+                         f"{name}: 0/{n} prints no upper bound; the cell permits a rate up to "
+                         f"{want:.3f}, which is not zero")
+            elif abs(float(got) - want) > 0.005:
+                rep.fail("ERS-13", "R-13.9",
+                         f"{name}: upper95 {got} != {want:.3f} (exact one-sided bound at 0/{n})")
+            if flagged:
+                rep.fail("ERS-13", "R-13.10",
+                         f"{name}: at_floor on a zero-count cell; its lower bound is 0")
+        elif k == n:
+            want = exact_lower_full(n)
+            got = c.get("lower95")
+            if got is None:
+                rep.fail("ERS-13", "R-13.11",
+                         f"{name}: {n}/{n} prints no lower bound; {want:.3f} is the whole content "
+                         "of a constant-success cell")
+            elif abs(float(got) - want) > 0.005:
+                rep.fail("ERS-13", "R-13.11",
+                         f"{name}: lower95 {got} != {want:.3f} (exact one-sided bound at {n}/{n})")
+            if want >= SATURATION_FLOOR and not flagged:
+                rep.fail("ERS-13", "R-13.6",
+                         f"{name}: {n}/{n} is at the floor by construction ({want:.3f}); set at_floor")
+        else:
+            lb = wilson_lower(k, n)
+            if lb >= SATURATION_FLOOR and not flagged:
+                rep.fail("ERS-13", "R-13.6",
+                         f"{name}: {k}/{n} has a one-sided 95 % lower bound {lb:.3f} >= "
+                         f"{SATURATION_FLOOR}: the cell is confident at the floor; set at_floor")
+            elif lb < SATURATION_FLOOR and flagged:
+                rep.warn("ERS-13", "R-13.7",
+                         f"{name}: at_floor set but lower bound is {lb:.3f}")
+    rep.ok("ERS-13", "R-13.0", f"{seeds} seeds, aggregation {agg}, saturation floor {SATURATION_FLOOR}")
+
+
 def check_ers10(doc, rep):
     if not doc.get("ers_version"):
         rep.incomplete("ERS-10", "R-10.1", "ers_version missing")
     cited = doc.get("standard_version_cited") or ""
-    if not any(v in cited for v in ("0.9", "1.0")):
+    if not any(v in cited for v in ("0.9", "0.10", "1.0")):
         rep.incomplete("ERS-10", "R-10.2", f"standard_version_cited {cited!r} not recognised")
     target = doc.get("conformance_target")
     if target != "benchmark_report":
@@ -813,11 +1251,14 @@ def validate(path: Path):
     check_ers2(doc, rep, rung, base)
     check_ers3(doc, rep, rung, rel)
     check_ers4(doc, rep, rung, base)
-    check_ers5(doc, rep)
+    check_ers5(doc, rep, base)
     check_ers6(doc, rep, rung)
     check_ers7(doc, rep, rung)
     check_ers8(doc, rep, rung)
     check_ers9(doc, rep, rung)
+    check_ers11(doc, rep, rung, base)
+    check_ers12(doc, rep, rung)
+    check_ers13(doc, rep, rung)
     check_ers10(doc, rep)
 
     by = rep.by_clause()
