@@ -1,17 +1,18 @@
 # Registry — adoptions and implementations
 
 A markdown table, on purpose. A registry that needs a database needs an operator, and this
-standard has one editor and a validator. The table records **adoptions and implementations**,
-and nothing else: a release appears here when it publishes EEO-ERS clauses, at a declared rung,
-with evidence a reader can open. Its `status` column has three values — `reference
-implementation` for our own fixture, `partial` for a release publishing fewer than ten clauses,
-and `complete` for one publishing all ten at its declared rung. `partial, by design` marks a
-release that publishes a subset deliberately and says so.
+standard has one editor and a validator. This registry records adoptions and implementations,
+not invitations. A release appears here when it publishes EEO-ERS clauses at a declared rung,
+with evidence a reader can open. The `status` column has three values: `reference
+implementation` for our own fixture, which is not a benchmark; `partial` when fewer than ten
+clauses are published at the declared rung; `complete` when a release carries all ten. `partial,
+by design` marks a release that publishes a subset deliberately and says so. A release that has
+been contacted but has adopted nothing is not listed.
 
-Absence is not a verdict. A release that has not adopted the standard is simply not in the
-table; the measurements this project made on a release's artifacts are findings about the
-artifacts, published in the technical report, not a status in this registry. Nothing here is
-recorded about correspondence, and no row is kept as a record of a decision not to adopt.
+Absence is not a verdict: the measurements this project makes on a release's artifacts are
+findings about the artifacts, published in the technical report, not a status in this registry.
+Nothing here is recorded about correspondence, and no row is kept as a record of a decision not
+to adopt.
 
 ## Releases
 

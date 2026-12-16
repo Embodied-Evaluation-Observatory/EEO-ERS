@@ -87,13 +87,9 @@ C-level one.
 
 ## Adoption
 
-`registry.md` lists adoptions and implementations, and nothing else: a release appears there
-when it publishes clauses at a declared rung with evidence a reader can open, and its `status`
-column is the only place a claim about adoption is made — `reference implementation`, `partial`,
-`complete`. The registry carries no record of correspondence. Absence from it is not a verdict:
-a release that has not adopted the standard is simply not listed, and the measurements this
-project makes on a release's artifacts are published in the technical report, not recorded as a
-registry status.
+`registry.md` lists adoptions and implementations. Its `status` column is the only place a claim
+about adoption is made: `reference implementation` for this repository's fixture, `partial`,
+`complete`. Invitations are not recorded publicly.
 
 ## Versioning
 

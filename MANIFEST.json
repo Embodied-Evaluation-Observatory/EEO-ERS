@@ -2,7 +2,7 @@
   "standard": "EEO-ERS",
   "version": "0.9.1-draft",
   "status": "draft",
-  "generated_at_utc": "2026-12-16T18:50:07+00:00",
+  "generated_at_utc": "2026-12-16T19:19:08+00:00",
   "license": {
     "text": "CC-BY-4.0 (LICENSE-CC-BY-4.0.txt)",
     "code": "Apache-2.0 (LICENSE-APACHE-2.0.txt)"
@@ -17,11 +17,11 @@
     "COUNTS.json": "86676a0888c6f10f42b582d5e2574cb96be992443140672af5c4090f255d05ac",
     "LICENSE-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "LICENSE-CC-BY-4.0.txt": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
-    "README.md": "ad88f96415d4e97c7e8970ea03c5c46f9347c615f3b8c9444c5a94184736d4ce",
+    "README.md": "dc19c9514414bc4f1431eaab8149584f2fdbfeb9f9cd0bd698dfd9d8ec02c484",
     "RELEASE.md": "9a9963ad16c1d06adfc7bfb6bd20d127bc18177dd8aa261db06d08d72e67ca98",
     "VERSION": "487367a95afb6762cccaaa92b857ab69d6abc9a14b1ae7013ba76f4978c5fcd9",
     "rationale.md": "a738a04fb8fec0ec7678a036cd80dcb6eee40d12d0a2c07fe5a4df7512969a7f",
-    "registry.md": "ac80ae875c52baac7357a75f3be84afbf103bdb1ffdcd9bb07d838aa72862ff5",
+    "registry.md": "e0045d85bfa2610e46176fdb3b77d375cad648a95ee58e4efc2d5c17a851c86c",
     "schema/clauses.json": "ee358511ec2c9b66183fb680f948b595fab45b0a5bd2f691b0c92584a442f361",
     "schema/ers-report.schema.json": "7bbc19321cf904147032c4c3c9fbfe7ef5c5fbf5418ce58d251d986316ea3373",
     "spec/ERS.md": "b44a7ed1554e044316c19978cd6de952791992a8af3344289fd5d932b60c664f",
