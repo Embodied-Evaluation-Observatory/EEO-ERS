@@ -5,6 +5,35 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
+## 0.9.1-draft, 2026-12-17 — registry scope: adoptions and implementations only (no normative change)
+
+No normative change: every clause, rule id, field name and fixture verdict is exactly as in
+`VERSION` `0.9.1-draft`. What changed is what `registry.md` is for.
+
+The registry now records **adoptions and implementations**, and nothing else. A row exists when
+a release publishes EEO-ERS clauses at a declared rung with evidence a reader can open; a release
+that has not adopted is simply absent, and absence is not a verdict. Rows and vocabulary that
+recorded correspondence — an invitation sent, an answer given or withheld — are removed, and the
+`status` column is reduced to `reference implementation`, `partial` and `complete`.
+
+The rule this replaces was reasonable while adoption was hypothetical and wrong once it was not:
+a status column that mixes "publishes the clauses" with "was asked and did not" answers two
+different questions in one cell, and the second one is about a correspondent, not about
+conformance. Retiring it is a scope change, so it is recorded here as a change to the registry's
+definition rather than as a row being edited.
+
+Tooling in the same commit, because the retired vocabulary is where these hid:
+
+- `status` no longer carries `pending` or `declined`; the legend defines the three values above
+  and states that absence is not a verdict.
+- the `Clauses reported` cell no longer reads `asking for` or `asked for`; it carries clause
+  numbers, or `—` when a release reports none.
+- fixture counts are generated, not typed: `tools/gen_counts.py` writes them from
+  `tests/golden/expected.json` and `tests/test_grid_arithmetic.py` into marked spans of
+  `registry.md` and `README.md`, plus `COUNTS.json`, and `tests/run_fixture.sh` fails when they
+  drift. The prose had said nine golden cases while the self-test exercises nine golden cases and
+  eleven grid cases; both numbers are now printed by the script.
+
 ## 0.9.1-draft, 2026-12-16 — invitation recorded (no normative change)
 
 No normative change. Every clause, rule id, field name and fixture verdict is exactly as in

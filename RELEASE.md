@@ -109,7 +109,7 @@ or a paper that engages with the clause text, not a mention). Until then:
 
 - `VERSION` stays `0.9.x-draft`;
 - the README header says `draft`;
-- the registry says `pending` for every invitation without an answer;
+- the registry lists adoptions and implementations only, and carries no record of correspondence;
 - the clause text may be amended in place, recorded against the clause ID in
   `CHANGELOG.md`.
 

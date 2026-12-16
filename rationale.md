@@ -9,7 +9,7 @@ technical report where that measurement is reported:
 
 > **EEO-1** Embodied Evaluation Observatory. *From Trial Counts to Evidence: Effective
 > Sample Sizes and a Reporting Standard for Real-Robot VLA Benchmarks*, technical report,
-> revision 7.2, 2026. Companion to PhAIL v1.0. arXiv identifier added on posting; the
+> revision 7.4, 2026. Measurements on PhAIL v1.0. arXiv identifier added on posting; the
 > repository is `EEO-PhAIL-paper`.
 
 The dependency runs one way. The report motivates the clauses; the clauses do not require

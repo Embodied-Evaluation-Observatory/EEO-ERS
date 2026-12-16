@@ -1,23 +1,24 @@
 # Registry — adoptions and implementations
 
 A markdown table, on purpose. A registry that needs a database needs an operator, and this
-standard has one editor and a validator. Every claim in the `status` column is
-distinguishable from every other: `not invited yet` means the release is in scope and has
-not been contacted, `pending` means invited and not yet answered, `partial` means fewer than
-ten clauses are published, `complete` means a release carries all ten clauses at its declared
-rung. Anything else belongs in the notes. Invitations are sent by mail, one recipient at a
-time; this registry records outcomes, not intentions, so the `Clauses reported` cell reads
-`asking for` until a release actually reports them.
+standard has one editor and a validator. The table records **adoptions and implementations**,
+and nothing else: a release appears here when it publishes EEO-ERS clauses, at a declared rung,
+with evidence a reader can open. Its `status` column has three values — `reference
+implementation` for our own fixture, `partial` for a release publishing fewer than ten clauses,
+and `complete` for one publishing all ten at its declared rung. `partial, by design` marks a
+release that publishes a subset deliberately and says so.
+
+Absence is not a verdict. A release that has not adopted the standard is simply not in the
+table; the measurements this project made on a release's artifacts are findings about the
+artifacts, published in the technical report, not a status in this registry. Nothing here is
+recorded about correspondence, and no row is kept as a record of a decision not to adopt.
 
 ## Releases
 
 | Benchmark / project | Version | Rung declared | Clauses reported | Status | Evidence |
 |---|---|---|---|---|---|
 | EEO-ERS fixture (synthetic) | 0.9.1-draft | A | 1–10 | reference implementation, not a benchmark | `tests/golden/accepted/report.json` |
-| PhAIL v1.0 | — | A (artifacts already sufficient) | asking for: 2, 6 | pending, invited 2026-12-09 | `github.com/Positronic-Robotics/phail-paper` |
 | EEO-Archive public-eval tables | 2026-12-07 | C | 1, 8, 9 | partial, by design | `archive/2026-12-07.json` in EEO-Archive |
-| RoboTwin 2.0 | arXiv 2506.18088v2 | A- (per-cluster counts) | asking for: 2, 4, 9 | not invited yet | `arxiv.org/abs/2506.18088` |
-| RoboDojo-RealEval | arXiv 2607.04434 | C (structural floor) | asking for: 6 | not invited yet | `arxiv.org/abs/2607.04434` |
 
 ## Deposits
 
@@ -29,7 +30,7 @@ time; this registry records outcomes, not intentions, so the `Clauses reported` 
 
 | Implementation | Language | Checks | Status |
 |---|---|---|---|
-| `tools/validate.py` (this repository) | Python 3.10+ | all ten clauses; nine golden cases (two accepted, seven rejected) | reference |
+| `tools/validate.py` (this repository) | Python 3.10+ | all ten clauses; <!--counts:golden-->9<!--/counts:golden--> golden cases (<!--counts:accepted-->2<!--/counts:accepted--> accepted, <!--counts:rejected-->7<!--/counts:rejected--> rejected) | reference |
 | — | — | — | no third-party implementation yet |
 
 ## How to be added

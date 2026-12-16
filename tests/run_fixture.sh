@@ -75,5 +75,6 @@ else
 fi
 rm -f "$tmp"
 
+python3 tools/gen_counts.py --check || fail=1
 python3 tools/gen_manifest.py --check || fail=1
 exit $fail

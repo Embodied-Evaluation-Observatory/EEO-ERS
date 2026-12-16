@@ -62,7 +62,7 @@ The validator needs Python 3.10+ and `jsonschema`; nothing else. It exits 0 on
    generated into `spec/matrix.md` (`tools/gen_matrix.py`), never typed into prose — the
    earlier draft of that file contradicted its own table by doing exactly that.
 3. **Run the validator before you publish.** A REJECTED verdict lists the clause and the
-   rule; the golden cases — two accepted, seven rejected — show what each verdict looks like.
+   rule; the golden cases — <!--counts:accepted-->2<!--/counts:accepted--> accepted, <!--counts:rejected-->7<!--/counts:rejected--> rejected — show what each verdict looks like.
 
 ## Three verification states, not one
 
@@ -87,11 +87,13 @@ C-level one.
 
 ## Adoption
 
-`registry.md` lists existing implementations and the releases the standard has been offered
-to, and its `status` column is the only place a claim about adoption is made: `not invited
-yet`, `pending`, `partial`, `complete`. An invitation is sent by mail, one recipient at a
-time; this repository does not announce an invitation that has not been sent, and it does
-not state a scope for one before the recipient has seen it.
+`registry.md` lists adoptions and implementations, and nothing else: a release appears there
+when it publishes clauses at a declared rung with evidence a reader can open, and its `status`
+column is the only place a claim about adoption is made — `reference implementation`, `partial`,
+`complete`. The registry carries no record of correspondence. Absence from it is not a verdict:
+a release that has not adopted the standard is simply not listed, and the measurements this
+project makes on a release's artifacts are published in the technical report, not recorded as a
+registry status.
 
 ## Versioning
 
