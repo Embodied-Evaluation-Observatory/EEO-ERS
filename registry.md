@@ -14,7 +14,7 @@ time; this registry records outcomes, not intentions, so the `Clauses reported` 
 | Benchmark / project | Version | Rung declared | Clauses reported | Status | Evidence |
 |---|---|---|---|---|---|
 | EEO-ERS fixture (synthetic) | 0.9.1-draft | A | 1–10 | reference implementation, not a benchmark | `tests/golden/accepted/report.json` |
-| PhAIL v1.0 | — | A (artifacts already sufficient) | asking for: 2, 6 | not invited yet | `github.com/Positronic-Robotics/phail-paper` |
+| PhAIL v1.0 | — | A (artifacts already sufficient) | asking for: 2, 6 | pending, invited 2026-12-09 | `github.com/Positronic-Robotics/phail-paper` |
 | EEO-Archive public-eval tables | 2026-12-07 | C | 1, 8, 9 | partial, by design | `archive/2026-12-07.json` in EEO-Archive |
 | RoboTwin 2.0 | arXiv 2506.18088v2 | A- (per-cluster counts) | asking for: 2, 4, 9 | not invited yet | `arxiv.org/abs/2506.18088` |
 | RoboDojo-RealEval | arXiv 2607.04434 | C (structural floor) | asking for: 6 | not invited yet | `arxiv.org/abs/2607.04434` |

@@ -5,6 +5,25 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
+## 0.9.1-draft, 2026-12-16 — invitation recorded (no normative change)
+
+No normative change. Every clause, rule id, field name and fixture verdict is exactly as in
+`v0.9.1-draft`. What changed is one cell of `registry.md`.
+
+The PhAIL v1.0 row moves from `not invited yet` to `pending, invited 2026-12-09`. The
+invitation went by mail to the maintainers of `github.com/Positronic-Robotics/phail-paper`,
+asking for ERS-2 and ERS-6, and no answer had arrived when this entry was written. `pending`
+is the state the registry vocabulary already defines for "invited and not yet answered", so
+the row now says what the mailbox says; before this commit it said the release had not been
+contacted, which had stopped being true on 9 December. The annotation after the comma follows
+the same form as `partial, by design` in the EEO-Archive row.
+
+The invitation itself is not published here. It is mail, as the README adoption paragraph
+says, and a thread that has produced no answer is not an artefact.
+
+No answer by 2027-01-05 leaves the row at `pending`. Silence is not an outcome the vocabulary
+has a state for, and inventing one would record a decision nobody made.
+
 ## 0.9.1-draft, 2026-12-09 — first DOI
 
 No normative change. The 0.9.1-draft tag was deposited manually at Zenodo as a Technical
