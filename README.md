@@ -1,6 +1,6 @@
 # EEO-ERS — Reporting Standard for Real-Robot VLA Benchmarks
 
-**Status: draft, 0.10.0-draft** · for public comment · last deposited version 0.9.1-draft, DOI 10.5281/zenodo.24982255 (concept 10.5281/zenodo.24982254); 0.10.0 is deposited before release
+**Status: draft, 0.10.0-draft** · for public comment · this version is deposited, DOI 10.5281/zenodo.25322878 (concept 10.5281/zenodo.24982254); the previous release, 0.9.1-draft, is DOI 10.5281/zenodo.24982255
 
 A benchmark reports a number of trials. A reader supplies a binomial standard error. Both
 are usually wrong: the trials nest, the nesting is not published, and the standard error
@@ -94,11 +94,11 @@ about adoption is made: `reference implementation` for this repository's fixture
 
 ## Versioning
 
-0.9 is a draft series. Clause numbering is permanent: `ERS-7` is `ERS-7` in every future
+0.9 and 0.10 are draft series. Clause numbering is permanent: `ERS-7` is `ERS-7` in every future
 version, retired clauses keep their number and move to `spec/retired/`. The standard
 becomes 1.0 when at least one external organisation has adopted a clause in a public
 release **or** the draft has drawn a substantive public review; until then this README and
-every release tag carry `draft`. Releases are tagged `v0.9.0-draft`, `v0.9.1-draft`, … and
+every release tag carry `draft`. Releases are tagged `v0.9.0-draft`, `v0.9.1-draft`, `v0.10.0-draft`, … and
 each tag gets its own Zenodo DOI; the concept DOI resolves to the latest.
 
 ## Licensing
@@ -110,7 +110,7 @@ Two licences, two files, because the two things being licensed are different:
 - **Code** (`tools/`, `tests/`): Apache-2.0 — see `LICENSE-APACHE-2.0.txt`.
 
 Attribution should name the standard and its version, e.g. "reported under EEO-ERS
-0.9.1-draft (CC BY 4.0)".
+0.10.0-draft (CC BY 4.0)".
 
 ## Citation
 
@@ -118,7 +118,7 @@ Attribution should name the standard and its version, e.g. "reported under EEO-E
 whole, and the version DOI for the bytes you followed:
 
 > Embodied Evaluation Observatory. *EEO-ERS: Reporting Standard for Real-Robot VLA
-> Benchmarks*, version 0.9.1-draft, 2026. https://doi.org/10.5281/zenodo.24982255
+> Benchmarks*, version 0.10.0-draft, 2026. https://doi.org/10.5281/zenodo.25322878
 > (concept: https://doi.org/10.5281/zenodo.24982254).
 > github.com/Embodied-Evaluation-Observatory/EEO-ERS
 
