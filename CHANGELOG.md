@@ -88,6 +88,8 @@ of them gained the fields their scope implied:
 - **ERS-5's script binding and the four new rejected fixtures.** Four cases were added for the
   rules above, and the fixture suite now covers both ends of every bound it asserts.
 
+- **0.10.0-draft** deposited on 2026-12-17: version DOI `10.5281/zenodo.25322878`, concept `10.5281/zenodo.24982254`, archive `EEO-ERS-0.10.0-draft.tar.gz` sha256 `e8862d729147c6adad235cf2072a26a33fe62c4652a1ce5e6d8b4bf4b34546b2`.
+
 ## 0.9.1-draft, 2026-12-17 — registry scope: adoptions and implementations only (no normative change)
 
 No normative change: every clause, rule id, field name and fixture verdict is exactly as in
