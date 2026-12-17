@@ -54,6 +54,24 @@ Once per tag:
    block in `README.md`, and the **version DOI** into `CHANGELOG.md`, `registry.md` and the
    GitHub release notes.
 
+5. Record it, rather than typing the DOI into four files:
+
+   ```bash
+   python3 tools/record_deposit.py EEO-ERS-0.10.0-draft.tar.gz --record \
+       --version 0.10.0-draft --doi 10.5281/zenodo.XXXXXXX --concept 10.5281/zenodo.24982254
+   ```
+
+   The archive is checked against `MANIFEST.json` first — an extra file, a missing file or a
+   differing hash fails before anything is written, because step 3's claim that the archive is
+   what makes the deposit checkable is false if nobody checks it. On success the script replaces
+   the registry row's `not deposited` placeholder with the version DOI and the archive sha256,
+   appends the same to the changelog section for that version, and regenerates `COUNTS.json`
+   and `MANIFEST.json`. It does not commit: the deposit metadata is a reviewable diff, and it is
+   the last ordinary commit before the tag stops moving.
+
+   `--check-archive` alone runs only the archive comparison; `--self-test` checks the checker
+   in both directions on a throwaway archive built from `HEAD`.
+
 Two consequences of how this failed are now rules. The repository carries the concept DOI
 because it is the only identifier that stays correct across versions. And a tag can never
 contain its own version DOI, because the DOI is minted after the tag exists.
