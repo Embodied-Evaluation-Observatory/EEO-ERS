@@ -871,6 +871,34 @@
         "modes",
         "headline_mode"
       ],
+      "allOf": [
+        {
+          "comment": "ERS-12: the plan horizon, the replan rule and the measured usage exist only where the planner searches. `direct` scores no candidates and replans nothing, so the clause is silent for it — and a requirement there would ask a report to invent a number it does not have (ERS-8's rule). The condition is read off `interface`, which is the existence condition of the quantities, not a proxy for them.",
+          "if": {
+            "not": {
+              "properties": {
+                "interface": {
+                  "const": "direct"
+                }
+              },
+              "required": [
+                "interface"
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "search": {
+                "required": [
+                  "queries_actual",
+                  "horizon_steps",
+                  "replan"
+                ]
+              }
+            }
+          }
+        }
+      ],
       "properties": {
         "interface": {
           "type": "string",
@@ -915,7 +943,7 @@
             "queries_actual": {
               "type": "integer",
               "minimum": 0,
-              "description": "x-ers-clause: ERS-12. Candidate sequences actually scored per decision. Required when adaptive; must equal queries_per_decision otherwise."
+              "description": "x-ers-clause: ERS-12. Candidate sequences actually scored per decision. Required whenever the interface is not `direct`; must equal queries_per_decision when adaptive is false."
             }
           }
         },

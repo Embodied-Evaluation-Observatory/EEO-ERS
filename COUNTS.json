@@ -1,7 +1,7 @@
 {
-  "golden": 21,
-  "accepted": 3,
-  "rejected": 18,
+  "golden": 27,
+  "accepted": 5,
+  "rejected": 22,
   "grid": 11,
   "grid_pass": true
 }

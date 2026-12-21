@@ -990,6 +990,20 @@ def check_ers12(doc, rep, rung):
             rep.fail("ERS-12", "R-12.3", f"interface direct with {cand} candidates: direct means no search")
         if iface in ("search", "guarded") and int(cand) < 1:
             rep.fail("ERS-12", "R-12.4", f"interface {iface} with 0 candidates")
+    # 0.10.1 erratum (public comment, issue #1): three items the clause text declares were
+    # unreachable through the schema — the plan horizon, the replan rule, and the fixed planner's
+    # `queries_actual`. Presence is enforced by the schema; these checks attach the verdict to
+    # ERS-12 rather than to a bare schema violation, which is what teaches the reader the clause.
+    # The condition is `interface`, and it is the existence condition of the three quantities:
+    # a `direct` planner rolls out nothing, so it has no horizon, no replan rule and no usage,
+    # and requiring them would ask a report to invent a number it does not have (ERS-8's rule).
+    if iface != "direct":
+        if srch.get("horizon_steps") is None:
+            rep.incomplete("ERS-12", "R-12.1b",
+                           "the plan horizon is not declared: ERS-12 requires it printed")
+        if not srch.get("replan"):
+            rep.incomplete("ERS-12", "R-12.1c",
+                           "the replan rule is not declared: ERS-12 requires it printed")
     modes = pl.get("modes") or []
     seen = [m.get("interface") for m in modes]
     if not modes:
@@ -1004,6 +1018,10 @@ def check_ers12(doc, rep, rung):
                  "latency printed without hardware; a millisecond without a machine is not a measurement")
     actual = srch.get("queries_actual")
     adaptive = bool(srch.get("adaptive"))
+    if actual is None and not adaptive and iface != "direct":
+        rep.incomplete("ERS-12", "R-12.5a",
+                       "fixed planner without queries_actual: a fixed planner MUST print it equal to "
+                       "the budget, because a fixed planner spends what it declares")
     if adaptive and actual is None:
         rep.fail("ERS-12", "R-12.5b",
                  "adaptive planner without queries_actual: an early-stopping planner's budget is a "

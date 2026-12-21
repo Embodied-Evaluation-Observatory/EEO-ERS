@@ -3147,7 +3147,7 @@
       "scripts": [
         {
           "path": "tests/fixture/generate.py",
-          "sha256": "a7c022059f65022de29799dac8fec75943d3d24ffc39374c852052a30b171ee0"
+          "sha256": "8c95f512903bb99bfa0100cc9acad51d3177984ac8156960c3c546d27e16ccdd"
         }
       ],
       "tolerance_abs": 0.002

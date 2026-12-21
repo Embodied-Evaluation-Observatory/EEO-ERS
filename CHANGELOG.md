@@ -5,6 +5,78 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
+## 0.10.1-draft, 2026-12-22 — ERS-12 erratum: the three declared items become reachable
+
+**ERS-12 only.** Reported as a public comment in the issue tracker, issue #1, against
+0.10.0-draft. No clause text, no rung, no matrix cell, no threshold, and no existing fixture's
+verdict changes. What changes is that the clause's own declaration is now enforced, and that six
+fixtures hold it enforced from both sides.
+
+- **The defect.** ERS-12's requirement names the planner interface, `K x I`, adaptivity, "the
+  plan horizon, the replan rule, and the hardware behind any latency"; its verification requires
+  a fixed planner to "print it equal to the budget" for `queries_actual`. The schema required
+  only `candidates`, `iterations` and `queries_per_decision`, the `check` sentence published the
+  same three, and the validator implemented that sentence. So all three items were declared and
+  none was reachable: deleting `horizon_steps`, deleting `replan`, or deleting `queries_actual`
+  from `accepted_wm` left the reference validator at ACCEPTED, and the 18 rejected fixtures never
+  tested them. A verified clause whose three items nothing checks is a declared rule wearing a
+  verified badge — ERS-9's own objection to free text, applied to ERS-12's own fields. That the
+  omission sits in the `check` sentence is why it survived a release: the validator is written
+  from that sentence, so the three layers agreed by agreeing with each other.
+- **The fix, conditional where the quantities are.** `planner.search.required` gains nothing
+  unconditionally. A plan horizon, a replan rule and a measured usage exist only where the
+  planner searches: `direct` scores no candidate and replans nothing. So the condition sits on
+  `planner` as `allOf[0]` — `if` `interface` is not `direct`, `then` `search.required` gains
+  `queries_actual`, `horizon_steps`, `replan`. It is on `planner` and not on `search` because a
+  JSON Schema subschema cannot see a sibling key. The condition is read off `interface` because
+  that is the existence condition of the three quantities, not a correlate of them.
+  `tools/validate.py` carries the same gate: `R-12.1b` (missing horizon), `R-12.1c` (missing
+  replan rule) and `R-12.5a` (fixed planner prints no usage) fire only when the interface is not
+  `direct`; `R-12.2`, `R-12.3`, `R-12.4`, `R-12.5b`-`d`, `R-12.8` and `R-12.9` are untouched.
+  `schema/clauses.json`: the `check` sentence now names the three under the same scope.
+- **Why not flat.** A flat `required` would make a `direct` report declare a horizon it does not
+  have. ERS-8 states the rule for its own case — the standard does not ask a report to invent a
+  number it does not carry — and the same rule applies here. An earlier draft of this erratum
+  wrote the requirement flat; it was replaced before release, not after.
+- **Cost, measured, not asserted.** No fixture was edited by hand. The 21 pre-existing fixtures
+  keep their verdicts and their blocking clauses; each `report.json` moves one line, the sha256
+  that pins `tests/fixture/generate.py`, because ERS-5 makes that script the recompute handle and
+  the script gained cases. The three deletions that passed at 0.10.0 now return REJECTED on
+  ERS-12.
+- **Sentinels, in both directions.** Six fixtures are added. Four rejected: `rejected_planner_horizon`,
+  `rejected_planner_replan`, `rejected_planner_fixed_noactual`, and `rejected_planner_masked`, in
+  which the replan rule is deleted while `candidates x iterations` no longer equals the budget, so
+  the two rules must both fire rather than one masking the other — the dispatch this erratum
+  touched. Two accepted, which is the half that was missing: `accepted_planner_adaptive`, an
+  adaptive planner whose `queries_actual` (300) is below its budget (384), which an equality check
+  applied to the wrong branch would turn red; and `accepted_planner_direct`, with no horizon, no
+  replan rule, no usage and no budget ratio, which a `required` list left flat would turn red.
+  Over-tightening is as much a regression as loosening, and only one side had a sentinel before.
+  Expectations name rule IDs, not clauses — `R-12.1b`, `R-12.1c`, `R-12.2`, `R-12.5a` — and
+  `tests/run_fixture.sh` now compares the rule set alongside the verdict and the blocking clause,
+  so attributing a missing horizon to a bare schema violation, or letting one rule hide behind
+  another, fails the suite. `tests/field_crosscheck.py` gains the four field mappings, so the new
+  cases stay tied to the clause that owns the fields. COUNTS: 21 to 27 golden, 5 accepted and 22
+  rejected.
+- **Also in this commit, and not ERS-12.** `tools/record_deposit.py` writes the registry row when
+  the row is absent instead of requiring a hand-written `not deposited` placeholder. A
+  placeholder is an intention dressed as a record — the object the registry stopped carrying when
+  it was narrowed to adoptions and implementations — and a row written by the tool at the moment
+  of the deposit carries its DOI in that same write, which is what makes "never publish a CFF
+  pointing at an unresolvable DOI" true by construction rather than by discipline. Verified end to
+  end on a copy of the tree: archive checked against `MANIFEST.json`, row inserted newest-first
+  under `## Deposits`, changelog line appended.
+- **Not changed here.** The comment's third finding — that the map from a model's latent to the
+  quantity the planner scores is fitted, and that under 0.10 there is no field in which to declare
+  it — is accurate, and is a requirement that does not yet exist rather than a rule that exists
+  and fails. It is answered in issue #1 as a capability prerequisite to be weighed together with
+  its experimental evidence, not folded into an erratum.
+- **On the record.** Issue #1; the artifact the comment's experiment was archived under,
+  `readout_sensitivity.json`, sha256
+  `547249d50e6465c1a6d79b7b4c81a7cc6c626a0b8b19a22822a52f3196741b77`. The fixture samples keep
+  citing `0.10.0-draft`: a sample report cites the version it followed, and ERS-10's check accepts
+  any 0.10 version string, so no fixture string moved for this erratum.
+
 ## 0.10.0-draft, 2026-12-17 — three conditional clauses: automated judges, planning budgets, seed dispersion
 
 No change to ERS-1 … ERS-10. Three requirements are added for report shapes the 0.9 series did

@@ -1,6 +1,6 @@
 {
   "standard": "EEO-ERS",
-  "version": "0.10.0-draft",
+  "version": "0.10.1-draft",
   "status": "draft",
   "rungs": [
     "A",
@@ -314,7 +314,7 @@
         "planner.budget_ratio.ratio",
         "planner.budget_ratio.basis"
       ],
-      "check": "queries_per_decision = candidates x iterations in integer arithmetic; direct requires 0 candidates; search and guarded require at least 1; every published mode has its own success rate and the headline names one of them; a latency needs its hardware; a ratio needs both budgets",
+      "check": "queries_per_decision = candidates x iterations in integer arithmetic; direct requires 0 candidates; search and guarded require at least 1; where the interface is not direct, the plan horizon and the replan rule are declared, and queries_actual is declared and equals the budget when adaptive is false; every published mode has its own success rate and the headline names one of them; a latency needs its hardware; a ratio needs both budgets",
       "conditional_note": "if the reported success rate depends on planning with a learned world model"
     },
     {

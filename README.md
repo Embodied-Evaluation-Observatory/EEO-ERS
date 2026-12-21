@@ -1,6 +1,6 @@
 # EEO-ERS — Reporting Standard for Real-Robot VLA Benchmarks
 
-**Status: draft, 0.10.0-draft** · for public comment · this version is deposited, DOI 10.5281/zenodo.25322878 (concept 10.5281/zenodo.24982254); the previous release, 0.9.1-draft, is DOI 10.5281/zenodo.24982255
+**Status: draft, 0.10.1-draft** · for public comment · not yet deposited; the deposited version is 0.10.0-draft, DOI 10.5281/zenodo.25322878 (concept 10.5281/zenodo.24982254); the previous release, 0.9.1-draft, is DOI 10.5281/zenodo.24982255
 
 A benchmark reports a number of trials. A reader supplies a binomial standard error. Both
 are usually wrong: the trials nest, the nesting is not published, and the standard error
@@ -63,7 +63,7 @@ The validator needs Python 3.10+ and `jsonschema`; nothing else. It exits 0 on
    generated into `spec/matrix.md` (`tools/gen_matrix.py`), never typed into prose — the
    earlier draft of that file contradicted its own table by doing exactly that.
 3. **Run the validator before you publish.** A REJECTED verdict lists the clause and the
-   rule; the golden cases — <!--counts:accepted-->3<!--/counts:accepted--> accepted, <!--counts:rejected-->18<!--/counts:rejected--> rejected — show what each verdict looks like.
+   rule; the golden cases — <!--counts:accepted-->5<!--/counts:accepted--> accepted, <!--counts:rejected-->22<!--/counts:rejected--> rejected — show what each verdict looks like.
 
 ## Three verification states, not one
 
@@ -98,7 +98,7 @@ about adoption is made: `reference implementation` for this repository's fixture
 version, retired clauses keep their number and move to `spec/retired/`. The standard
 becomes 1.0 when at least one external organisation has adopted a clause in a public
 release **or** the draft has drawn a substantive public review; until then this README and
-every release tag carry `draft`. Releases are tagged `v0.9.0-draft`, `v0.9.1-draft`, `v0.10.0-draft`, … and
+every release tag carry `draft`. Releases are tagged `v0.9.0-draft`, `v0.9.1-draft`, `v0.10.0-draft`, `v0.10.1-draft`, … and
 each tag gets its own Zenodo DOI; the concept DOI resolves to the latest.
 
 ## Licensing

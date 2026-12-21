@@ -32,7 +32,7 @@ to adopt.
 
 | Implementation | Language | Checks | Status |
 |---|---|---|---|
-| `tools/validate.py` (this repository) | Python 3.10+ | all thirteen clauses; <!--counts:golden-->21<!--/counts:golden--> golden cases (<!--counts:accepted-->3<!--/counts:accepted--> accepted, <!--counts:rejected-->18<!--/counts:rejected--> rejected) | reference |
+| `tools/validate.py` (this repository) | Python 3.10+ | all thirteen clauses; <!--counts:golden-->27<!--/counts:golden--> golden cases (<!--counts:accepted-->5<!--/counts:accepted--> accepted, <!--counts:rejected-->22<!--/counts:rejected--> rejected) | reference |
 | — | — | — | no third-party implementation yet |
 
 ## How to be added

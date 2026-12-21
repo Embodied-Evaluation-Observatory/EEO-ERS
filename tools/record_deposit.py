@@ -17,6 +17,13 @@ what makes the deposit checkable; until this existed, nothing checked it.
 version DOI into `registry.md`, appends the DOI to `CHANGELOG.md`, and regenerates the derived
 files. It edits, it does not commit: the deposit metadata is a reviewable diff like any other.
 
+It writes the registry row when the row is not there yet, rather than requiring a hand-written
+placeholder first. A `not deposited` row is an intention dressed as a record: it is the same
+object the registry stopped carrying in 0.10 when it was narrowed to adoptions and
+implementations. A row should be created by the event it reports, and inherit the DOI in the
+same write — which is also what makes the "never publish a CFF pointing at an unresolvable DOI"
+rule enforceable: there is no state in which the row exists without one.
+
 Neither job talks to Zenodo. Deposits are minted by hand (RELEASE.md §2), which is why the
 version DOI has to be handed in rather than fetched.
 """
@@ -92,7 +99,17 @@ def record(version: str, doi: str, concept: str, digest: str, archive_name: str)
             continue
         out.append(ln)
     if not replaced:
-        raise SystemExit(f"registry.md has no row for {version}: add the release row first")
+        # No row yet: create it, newest first, under the Deposits table header. The row is
+        # written by the deposit itself, so it never exists in a `not deposited` state.
+        head = next((i for i, ln in enumerate(lines) if ln.strip() == "## Deposits"), None)
+        if head is None:
+            raise SystemExit("registry.md has no '## Deposits' section")
+        sep = next((i for i in range(head, len(lines))
+                    if lines[i].startswith("|") and set(lines[i].replace("|", "").strip()) <= {"-", " "}),
+                   None)
+        if sep is None:
+            raise SystemExit("registry.md: the Deposits table has no header separator")
+        out.insert(sep + 1, row)
     REGISTRY.write_text("\n".join(out))
 
     log = CHANGELOG.read_text()
@@ -110,7 +127,10 @@ def record(version: str, doi: str, concept: str, digest: str, archive_name: str)
     else:
         lines[last + 1:last + 1] = ["", entry]
     CHANGELOG.write_text("\n".join(lines))
-    print(f"registry.md: replaced {'the not-deposited placeholder' if placeholder else 'an existing row'}")
+    if replaced:
+        print(f"registry.md: replaced {'the not-deposited placeholder' if placeholder else 'an existing row'}")
+    else:
+        print(f"registry.md: added the row for {version}")
     print("changelog:   appended the deposit line")
 
 

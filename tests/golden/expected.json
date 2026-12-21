@@ -2,70 +2,113 @@
   "accepted": {
     "verdict": "ACCEPTED",
     "blocking": [],
-    "warnings": []
+    "warnings": [],
+    "rules": []
   },
   "accepted_floor_k1": {
     "verdict": "ACCEPTED",
     "blocking": [],
-    "warnings": []
+    "warnings": [],
+    "rules": []
+  },
+  "accepted_wm": {
+    "verdict": "ACCEPTED",
+    "blocking": [],
+    "warnings": [],
+    "rules": []
+  },
+  "accepted_planner_adaptive": {
+    "verdict": "ACCEPTED",
+    "blocking": [],
+    "warnings": [],
+    "rules": []
+  },
+  "accepted_planner_direct": {
+    "verdict": "ACCEPTED",
+    "blocking": [],
+    "warnings": [],
+    "rules": []
   },
   "rejected_budget_on_floor": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-9"
+    ],
+    "rules": [
+      "R-9.3"
     ]
   },
   "rejected_unit_confusion": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-2"
+    ],
+    "rules": [
+      "R-2.10"
     ]
   },
   "rejected_missing_triple": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-1"
+    ],
+    "rules": [
+      "R-1.1",
+      "R-SCHEMA"
     ]
   },
   "rejected_degenerate_unflagged": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-8"
+    ],
+    "rules": [
+      "R-8.3"
     ]
   },
   "rejected_cell_is_cluster": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-1"
+    ],
+    "rules": [
+      "R-1.4"
     ]
   },
   "rejected_mixed_singleton_cell": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-1"
+    ],
+    "rules": [
+      "R-1.4"
     ]
   },
   "rejected_rate_tie": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-6"
+    ],
+    "rules": [
+      "R-6.4h"
     ]
-  },
-  "accepted_wm": {
-    "verdict": "ACCEPTED",
-    "blocking": [],
-    "warnings": []
   },
   "rejected_judge_no_reference": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-11"
+    ],
+    "rules": [
+      "R-11.2"
     ]
   },
   "rejected_planner_budget": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-12"
+    ],
+    "rules": [
+      "R-12.2"
     ]
   },
   "rejected_judge_empty_cell": {
@@ -75,54 +118,123 @@
     ],
     "warnings": [
       "ERS-11"
+    ],
+    "rules": [
+      "R-11.3c"
     ]
   },
   "rejected_judge_artifact_mismatch": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-11"
+    ],
+    "rules": [
+      "R-11.1c"
     ]
   },
   "rejected_planner_actual": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-12"
+    ],
+    "rules": [
+      "R-12.5c"
+    ]
+  },
+  "rejected_planner_horizon": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-12"
+    ],
+    "rules": [
+      "R-12.1b",
+      "R-SCHEMA"
+    ]
+  },
+  "rejected_planner_replan": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-12"
+    ],
+    "rules": [
+      "R-12.1c",
+      "R-SCHEMA"
+    ]
+  },
+  "rejected_planner_fixed_noactual": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-12"
+    ],
+    "rules": [
+      "R-12.5a",
+      "R-SCHEMA"
+    ]
+  },
+  "rejected_planner_masked": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-12"
+    ],
+    "rules": [
+      "R-12.1c",
+      "R-12.2",
+      "R-SCHEMA"
     ]
   },
   "rejected_seed_dispersion": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-13"
+    ],
+    "rules": [
+      "R-13.3"
     ]
   },
   "rejected_script_missing": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-5"
+    ],
+    "rules": [
+      "R-5.4"
     ]
   },
   "rejected_component_no_ablation": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-1"
+    ],
+    "rules": [
+      "R-1.4"
     ]
   },
   "rejected_training_ledger": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-13"
+    ],
+    "rules": [
+      "R-13.14"
     ]
   },
   "rejected_comparison_overlap": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-13"
+    ],
+    "rules": [
+      "R-13.18",
+      "R-SCHEMA"
     ]
   },
   "rejected_zero_bound_missing": {
     "verdict": "REJECTED",
     "blocking": [
       "ERS-13"
+    ],
+    "rules": [
+      "R-13.9"
     ]
   }
 }

@@ -457,6 +457,26 @@ def main():
     wm = wm_blocks(copy.deepcopy(report))
     write_case("accepted_wm", wm)
 
+    # Two ACCEPTED planner shapes, because over-tightening is a regression too and until 0.10.1
+    # the suite had no passing adaptive planner and no passing direct one — only the fixed
+    # guarded planner in `accepted_wm`.
+    wm_adaptive = copy.deepcopy(wm)
+    wm_adaptive["planner"]["search"].update({"adaptive": True, "queries_actual": 300})
+    write_case("accepted_planner_adaptive", wm_adaptive)
+
+    # `direct` scores no candidates: no horizon, no replan rule, no measured usage, and no ratio
+    # to print. If the conditional in the schema or in check_ers12 is removed, this case rejects.
+    wm_direct = copy.deepcopy(wm)
+    direct_search = wm_direct["planner"]["search"]
+    direct_search.update({"candidates": 0, "iterations": 1, "queries_per_decision": 0})
+    for k in ("queries_actual", "horizon_steps", "replan", "adaptive"):
+        direct_search.pop(k, None)
+    wm_direct["planner"]["interface"] = "direct"
+    wm_direct["planner"]["modes"] = [{"interface": "direct", "success_rate": 0.9561}]
+    wm_direct["planner"]["headline_mode"] = "direct"
+    wm_direct["planner"].pop("budget_ratio", None)
+    write_case("accepted_planner_direct", wm_direct)
+
     def judge_no_reference(d):
         d["judges"][0]["reference"] = "none"
         d["judges"][0]["human_human_kappa"] = 0.91
@@ -497,6 +517,25 @@ def main():
     def planner_actual(d):
         d["planner"]["search"].update({"adaptive": True, "queries_actual": 5000})
 
+    # 0.10.1 erratum (issue #1): the three items ERS-12 declares but nothing checked. Each case
+    # is a single deletion from `accepted_wm`, so a pass here means the requirement is unreachable
+    # again. They are separate cases rather than one because a validator that rejects on the wrong
+    # rule teaches the reader the wrong clause — see run_fixture.sh's note on this.
+    def planner_horizon(d):
+        del d["planner"]["search"]["horizon_steps"]
+
+    def planner_replan(d):
+        del d["planner"]["search"]["replan"]
+
+    def planner_fixed_noactual(d):
+        d["planner"]["search"].pop("queries_actual", None)
+
+    def planner_masked(d):
+        # replan missing and the budget failing to multiply at once: the point is that the two
+        # rules are dispatched independently, which is what 0.10.1 touched in check_ers12.
+        del d["planner"]["search"]["replan"]
+        d["planner"]["search"].update({"candidates": 300, "iterations": 30})
+
     def script_missing(d):
         d["artifacts"]["headline_recompute"]["scripts"] = ["tools/not-a-script.py"]
 
@@ -519,6 +558,10 @@ def main():
                          ("rejected_judge_artifact_mismatch", judge_artifact_mismatch),
                          ("rejected_planner_budget", planner_budget),
                          ("rejected_planner_actual", planner_actual),
+                         ("rejected_planner_horizon", planner_horizon),
+                         ("rejected_planner_replan", planner_replan),
+                         ("rejected_planner_fixed_noactual", planner_fixed_noactual),
+                         ("rejected_planner_masked", planner_masked),
                          ("rejected_seed_dispersion", seed_dispersion),
                          ("rejected_script_missing", script_missing),
                          ("rejected_component_no_ablation", component_no_ablation),
@@ -531,31 +574,68 @@ def main():
 
     # ACCEPTED cases also assert their warning set: "no blocking clause" must not be the only
     # thing a pass means, or a compliant-but-warned release reads the same as a clean one.
+    # Every case asserts its verdict, the clauses that blocked it, AND the rule IDs that fired:
+    # 0.10.1's whole point was that a missing horizon must be attributed to ERS-12 rather than to a
+    # bare schema violation, so a case that rejects for the right clause on the wrong rule is a
+    # regression the clause-level assertion cannot see. `rules` is computed in run_fixture.sh from
+    # the validator's findings, so R-SCHEMA appears wherever a required field was deleted.
     expected = {
-        "accepted": {"verdict": "ACCEPTED", "blocking": [], "warnings": []},
-        "accepted_floor_k1": {"verdict": "ACCEPTED", "blocking": [], "warnings": []},
-        "rejected_budget_on_floor": {"verdict": "REJECTED", "blocking": ["ERS-9"]},
-        "rejected_unit_confusion": {"verdict": "REJECTED", "blocking": ["ERS-2"]},
-        "rejected_missing_triple": {"verdict": "REJECTED", "blocking": ["ERS-1"]},
-        "rejected_degenerate_unflagged": {"verdict": "REJECTED", "blocking": ["ERS-8"]},
-        "rejected_cell_is_cluster": {"verdict": "REJECTED", "blocking": ["ERS-1"]},
-        "rejected_mixed_singleton_cell": {"verdict": "REJECTED", "blocking": ["ERS-1"]},
-        "rejected_rate_tie": {"verdict": "REJECTED", "blocking": ["ERS-6"]},
-        "accepted_wm": {"verdict": "ACCEPTED", "blocking": [], "warnings": []},
-        "rejected_judge_no_reference": {"verdict": "REJECTED", "blocking": ["ERS-11"]},
-        "rejected_planner_budget": {"verdict": "REJECTED", "blocking": ["ERS-12"]},
+        "accepted": {"verdict": "ACCEPTED", "blocking": [], "warnings": [], "rules": []},
+        "accepted_floor_k1": {"verdict": "ACCEPTED", "blocking": [], "warnings": [], "rules": []},
+        "accepted_wm": {"verdict": "ACCEPTED", "blocking": [], "warnings": [], "rules": []},
+        # over-tightening is a regression too: an adaptive planner under its budget, and a direct
+        # planner that has no horizon, no replan rule and no measured usage, both pass
+        "accepted_planner_adaptive": {"verdict": "ACCEPTED", "blocking": [], "warnings": [],
+                                      "rules": []},
+        "accepted_planner_direct": {"verdict": "ACCEPTED", "blocking": [], "warnings": [],
+                                    "rules": []},
+        "rejected_budget_on_floor": {"verdict": "REJECTED", "blocking": ["ERS-9"],
+                                     "rules": ["R-9.3"]},
+        "rejected_unit_confusion": {"verdict": "REJECTED", "blocking": ["ERS-2"],
+                                    "rules": ["R-2.10"]},
+        "rejected_missing_triple": {"verdict": "REJECTED", "blocking": ["ERS-1"],
+                                    "rules": ["R-1.1", "R-SCHEMA"]},
+        "rejected_degenerate_unflagged": {"verdict": "REJECTED", "blocking": ["ERS-8"],
+                                          "rules": ["R-8.3"]},
+        "rejected_cell_is_cluster": {"verdict": "REJECTED", "blocking": ["ERS-1"],
+                                     "rules": ["R-1.4"]},
+        "rejected_mixed_singleton_cell": {"verdict": "REJECTED", "blocking": ["ERS-1"],
+                                          "rules": ["R-1.4"]},
+        "rejected_rate_tie": {"verdict": "REJECTED", "blocking": ["ERS-6"], "rules": ["R-6.4h"]},
+        "rejected_judge_no_reference": {"verdict": "REJECTED", "blocking": ["ERS-11"],
+                                        "rules": ["R-11.2"]},
+        "rejected_planner_budget": {"verdict": "REJECTED", "blocking": ["ERS-12"],
+                                    "rules": ["R-12.2"]},
         # the empty margin lifts kappa above the human ceiling as a side effect, so this case
         # carries one warning as well as one blocking clause — both are asserted
         "rejected_judge_empty_cell": {"verdict": "REJECTED", "blocking": ["ERS-11"],
-                                      "warnings": ["ERS-11"]},
-        "rejected_judge_artifact_mismatch": {"verdict": "REJECTED", "blocking": ["ERS-11"]},
-        "rejected_planner_actual": {"verdict": "REJECTED", "blocking": ["ERS-12"]},
-        "rejected_seed_dispersion": {"verdict": "REJECTED", "blocking": ["ERS-13"]},
-        "rejected_script_missing": {"verdict": "REJECTED", "blocking": ["ERS-5"]},
-        "rejected_component_no_ablation": {"verdict": "REJECTED", "blocking": ["ERS-1"]},
-        "rejected_training_ledger": {"verdict": "REJECTED", "blocking": ["ERS-13"]},
-        "rejected_comparison_overlap": {"verdict": "REJECTED", "blocking": ["ERS-13"]},
-        "rejected_zero_bound_missing": {"verdict": "REJECTED", "blocking": ["ERS-13"]},
+                                      "warnings": ["ERS-11"], "rules": ["R-11.3c"]},
+        "rejected_judge_artifact_mismatch": {"verdict": "REJECTED", "blocking": ["ERS-11"],
+                                             "rules": ["R-11.1c"]},
+        "rejected_planner_actual": {"verdict": "REJECTED", "blocking": ["ERS-12"],
+                                    "rules": ["R-12.5c"]},
+        "rejected_planner_horizon": {"verdict": "REJECTED", "blocking": ["ERS-12"],
+                                     "rules": ["R-12.1b", "R-SCHEMA"]},
+        "rejected_planner_replan": {"verdict": "REJECTED", "blocking": ["ERS-12"],
+                                    "rules": ["R-12.1c", "R-SCHEMA"]},
+        "rejected_planner_fixed_noactual": {"verdict": "REJECTED", "blocking": ["ERS-12"],
+                                            "rules": ["R-12.5a", "R-SCHEMA"]},
+        # both faults in one report: the two rules must fire independently, because 0.10.1 changed
+        # how check_ers12 dispatches them and a masked failure would hide the second one
+        "rejected_planner_masked": {"verdict": "REJECTED", "blocking": ["ERS-12"],
+                                    "rules": ["R-12.1c", "R-12.2", "R-SCHEMA"]},
+        "rejected_seed_dispersion": {"verdict": "REJECTED", "blocking": ["ERS-13"],
+                                     "rules": ["R-13.3"]},
+        "rejected_script_missing": {"verdict": "REJECTED", "blocking": ["ERS-5"],
+                                    "rules": ["R-5.4"]},
+        "rejected_component_no_ablation": {"verdict": "REJECTED", "blocking": ["ERS-1"],
+                                           "rules": ["R-1.4"]},
+        "rejected_training_ledger": {"verdict": "REJECTED", "blocking": ["ERS-13"],
+                                     "rules": ["R-13.14"]},
+        "rejected_comparison_overlap": {"verdict": "REJECTED", "blocking": ["ERS-13"],
+                                        "rules": ["R-13.18", "R-SCHEMA"]},
+        "rejected_zero_bound_missing": {"verdict": "REJECTED", "blocking": ["ERS-13"],
+                                        "rules": ["R-13.9"]},
     }
     (GOLD / "expected.json").write_text(json.dumps(expected, indent=2) + "\n")
     print(f"wrote golden fixtures: N={N} clusters={report['units']['k']} "

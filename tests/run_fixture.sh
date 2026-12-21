@@ -37,9 +37,18 @@ for name, spec in expected.items():
     # meaning of a pass, or a compliant-but-warned release looks identical to a clean one.
     got_warn = sorted({f["clause"] for f in out["findings"] if f["status"] == "warning"})
     want_warn = sorted(spec.get("warnings", []))
-    ok = (got == want) and (got_clauses == want_clauses) and (got_warn == want_warn)
+    # The rule that fired, not only the clause: 0.10.1 exists because three requirements were
+    # declared and unenforced, so a case that rejects for the right clause on the wrong rule (a
+    # bare R-SCHEMA where a named R-12.x should have been printed) is the regression to catch.
+    got_rules = sorted({f["rule"] for f in out["findings"]
+                        if f["status"] in ("fail", "missing", "incomplete")})
+    want_rules = sorted(spec.get("rules", []))
+    ok = (got == want) and (got_clauses == want_clauses) and (got_warn == want_warn) \
+        and (got_rules == want_rules)
     if want_warn or got_warn:
         print(f"       warnings {','.join(got_warn) or '-'} (expected {','.join(want_warn) or '-'})")
+    if got_rules != want_rules:
+        print(f"       rules {','.join(got_rules) or '-'} (expected {','.join(want_rules) or '-'})")
     if not ok:
         bad += 1
     mark = "ok  " if ok else "FAIL"
@@ -48,8 +57,8 @@ for name, spec in expected.items():
     for f in out["findings"]:
         if f["status"] in ("fail", "missing", "incomplete"):
             print(f"        {f['clause']} {f['rule']}: {f['message'][:110]}")
-print("PASS: verdicts and blocking clauses all reproduce" if not bad
-      else f"FAIL: {bad} case(s) drifted in verdict or in which clause fired")
+print("PASS: verdicts, blocking clauses and rule IDs all reproduce" if not bad
+      else f"FAIL: {bad} case(s) drifted in verdict, clause or rule ID")
 sys.exit(1 if bad else 0)
 PY
 fail=$?

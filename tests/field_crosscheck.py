@@ -36,6 +36,13 @@ CASES = {
     "rejected_training_ledger": ("stability.training.exclusions", "six runs started, four reported, one exclusion"),
     "rejected_comparison_overlap": ("stability.comparisons", "two arms compared by their own intervals' overlap"),
     "rejected_zero_bound_missing": ("cells[].upper95", "a 0/240 cell printed with no upper bound"),
+    # 0.10.1 erratum (issue #1): the three items ERS-12 declared and nothing enforced
+    "rejected_planner_horizon": ("planner.search.horizon_steps", "the plan horizon deleted"),
+    "rejected_planner_replan": ("planner.search.replan", "the replan rule deleted"),
+    "rejected_planner_fixed_noactual": ("planner.search.queries_actual",
+                                        "a fixed planner printing no usage"),
+    "rejected_planner_masked": ("planner.search.replan",
+                                "replan deleted while the budget also fails to multiply"),
 }
 
 
