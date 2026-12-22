@@ -1,6 +1,6 @@
 {
-  "ers_version": "0.10.0-draft",
-  "standard_version_cited": "EEO-ERS 0.10.0-draft",
+  "ers_version": "0.10.2-draft",
+  "standard_version_cited": "EEO-ERS 0.10.2-draft",
   "conformance_target": "benchmark_report",
   "report": {
     "benchmark": "ERS-fixture (synthetic)",
@@ -82,7 +82,8 @@
       "deff": null,
       "n_eff": null,
       "flag": null,
-      "upper95": 0.0124,
+      "upper95": 0.095,
+      "attainable_max": 0.905,
       "J": 8
     },
     {
@@ -116,8 +117,8 @@
       "deff": null,
       "n_eff": null,
       "flag": "constant-success",
-      "lower95": 0.9876,
-      "at_floor": true,
+      "lower95": 0.905,
+      "attainable_max": 0.905,
       "J": 8
     },
     {
@@ -3148,7 +3149,7 @@
       "scripts": [
         {
           "path": "tests/fixture/generate.py",
-          "sha256": "8c95f512903bb99bfa0100cc9acad51d3177984ac8156960c3c546d27e16ccdd"
+          "sha256": "5a6735b3074962c3479fec110bf669f698444ec70c93d6600839941743375591"
         }
       ],
       "tolerance_abs": 0.002

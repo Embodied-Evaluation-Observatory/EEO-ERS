@@ -236,5 +236,34 @@
     "rules": [
       "R-13.9"
     ]
+  },
+  "rejected_floor_unreachable_silent": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-13"
+    ],
+    "rules": [
+      "R-13.19"
+    ]
+  },
+  "rejected_bound_at_operations": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-13"
+    ],
+    "rules": [
+      "R-13.20"
+    ]
+  },
+  "rejected_neff_rewritten": {
+    "verdict": "REJECTED",
+    "blocking": [
+      "ERS-13",
+      "ERS-2"
+    ],
+    "rules": [
+      "R-2.10",
+      "R-13.22"
+    ]
   }
 }

@@ -22,6 +22,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "tools"))
+import validate as V  # noqa: E402  the bounds are one implementation, not two
 GOLD = HERE.parent / "golden"
 SEED = 20261207
 MODELS = ["smolvla", "act", "openpi", "gr00t"]
@@ -92,19 +94,28 @@ def main():
         if st["rho"] is not None:
             num += st["msb"] - st["msw"]
             den += st["msb"] + (st["n0"] - 1) * st["msw"]
+        m = None if st["rho"] is None else round(n_tot / (1 + (J - 1) * st["rho"]), 1)
         row = {"cell": cell, "n": n_tot, "successes": s_tot, "rate": round(rate, 4),
                "rho": None if st["rho"] is None else round(st["rho"], 4),
                "deff": None if st["rho"] is None else round(1 + (J - 1) * st["rho"], 3),
                "n_eff": None if st["rho"] is None else round(n_tot / (1 + (J - 1) * st["rho"]), 1),
                "flag": flag}
+        # Clopper-Pearson assumes independent trials, so every bound here is computed at the
+        # cell's effective size, not at its operation count: 240 operations inside 30 episodes
+        # are not 240 independent trials.
+        m = m if m is not None else float(len(eps))
         # a count of zero is a bound, not a zero: both ends print their exact one-sided limit
         if s_tot == 0:
-            row["upper95"] = round(1 - 0.05 ** (1.0 / n_tot), 4)
+            row["upper95"] = round(V.exact_upper_zero(m), 4)
         elif s_tot == n_tot:
-            row["lower95"] = round(0.05 ** (1.0 / n_tot), 4)
+            row["lower95"] = round(V.exact_lower_full(m), 4)
+        # the scaled count is rounded down (see ERS-13): a lower bound may not be raised by the
+        # conversion from operations to effective trials
+        x = math.floor(s_tot * m / n_tot + 1e-9)
+        if V.exact_lower(float(x), m) >= 0.95:
             row["at_floor"] = True
-        if n_tot < 59 and not row.get("at_floor"):
-            row["attainable_max"] = round(0.05 ** (1.0 / n_tot), 4)
+        if m < 59 and not row.get("at_floor"):
+            row["attainable_max"] = round(V.exact_lower_full(m), 4)
         cell_rows.append(row)
         cell_rows[-1]["J"] = J
 
@@ -157,8 +168,8 @@ def main():
         return hashlib.sha256((acc / name).read_bytes()).hexdigest()
 
     report = {
-        "ers_version": "0.10.0-draft",
-        "standard_version_cited": "EEO-ERS 0.10.0-draft",
+        "ers_version": "0.10.2-draft",
+        "standard_version_cited": "EEO-ERS 0.10.2-draft",
         "conformance_target": "benchmark_report",
         "report": {
             "benchmark": "ERS-fixture (synthetic)",
@@ -549,6 +560,32 @@ def main():
         d["stability"]["comparisons"] = [{"a": d["cells"][0]["cell"], "b": d["cells"][1]["cell"],
                                           "method": "interval_overlap"}]
 
+    def floor_unreachable_silent(d):
+        """A 30-cluster constant cell cannot reach the floor; drop the label that says so."""
+        for c in d["cells"]:
+            if c.get("attainable_max") is not None:
+                c.pop("attainable_max")
+                c.pop("floor_unreachable", None)
+
+    def bound_at_operations(d):
+        """Print the zero-count bound at the 240 operations instead of the 100 effective trials."""
+        for c in d["cells"]:
+            if c["successes"] == 0:
+                c["upper95"] = round(1 - 0.05 ** (1.0 / c["n"]), 4)
+
+    def neff_rewritten(d):
+        """Rewrite the effective size without touching the design effect that produced it.
+
+        The point is that two clauses read the same column: ERS-2 checks the report's n_eff against
+        N/deff (R-2.10), ERS-13 checks the cell's (R-13.22). A report that rewrites one of them
+        must fail both, or one check is masking the other.
+        """
+        d["correlation"]["n_eff"] = round(d["correlation"]["n_eff"] * 2, 1)
+        for c in d["cells"]:
+            if c.get("n_eff") is not None:
+                c["n_eff"] = round(c["n_eff"] * 2, 1)
+                break
+
     def zero_bound_missing(d):
         for c in d["cells"]:
             c.pop("upper95", None)
@@ -567,7 +604,10 @@ def main():
                          ("rejected_component_no_ablation", component_no_ablation),
                          ("rejected_training_ledger", training_ledger),
                          ("rejected_comparison_overlap", comparison_overlap),
-                         ("rejected_zero_bound_missing", zero_bound_missing)):
+                         ("rejected_zero_bound_missing", zero_bound_missing),
+                         ("rejected_floor_unreachable_silent", floor_unreachable_silent),
+                         ("rejected_bound_at_operations", bound_at_operations),
+                         ("rejected_neff_rewritten", neff_rewritten)):
         d = copy.deepcopy(wm)
         mutate(d)
         write_case(name, d)
@@ -636,6 +676,18 @@ def main():
                                         "rules": ["R-13.18", "R-SCHEMA"]},
         "rejected_zero_bound_missing": {"verdict": "REJECTED", "blocking": ["ERS-13"],
                                         "rules": ["R-13.9"]},
+        # the two sentinels 0.10.2 needed, both of them cases the old rule accepted:
+        # a 240/240 cell is 30 independent episodes, so 0.9050 is its ceiling and not 0.9876,
+        # and a zero-count bound printed at 240 operations claims 0.0124 where 30 episodes
+        # license 0.0950.
+        "rejected_floor_unreachable_silent": {"verdict": "REJECTED", "blocking": ["ERS-13"],
+                                              "rules": ["R-13.19"]},
+        "rejected_bound_at_operations": {"verdict": "REJECTED", "blocking": ["ERS-13"],
+                                         "rules": ["R-13.20"]},
+        # two clauses read the same column, and a rewrite of it has to trip both: if one check
+        # cover for the other, a report can move its own effective size and be told once
+        "rejected_neff_rewritten": {"verdict": "REJECTED", "blocking": ["ERS-13", "ERS-2"],
+                                    "rules": ["R-2.10", "R-13.22"]},
     }
     (GOLD / "expected.json").write_text(json.dumps(expected, indent=2) + "\n")
     print(f"wrote golden fixtures: N={N} clusters={report['units']['k']} "

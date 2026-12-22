@@ -1,6 +1,6 @@
 {
   "standard": "EEO-ERS",
-  "version": "0.10.1-draft",
+  "version": "0.10.2-draft",
   "status": "draft",
   "rungs": [
     "A",
@@ -345,9 +345,10 @@
         "cells[].upper95",
         "cells[].lower95",
         "cells[].attainable_max",
-        "cells[].floor_unreachable"
+        "cells[].floor_unreachable",
+        "cells[].n_eff"
       ],
-      "check": "seeds >= 3 and per_seed has one value per seed; headline equals the declared aggregate to 0.005; the ledger satisfies runs_started = runs_reported + exclusions and runs_reported = len(per_seed); a 0-of-n cell prints the exact one-sided upper bound 1 - 0.05^(1/n) and an n-of-n cell prints 0.05^(1/n); a cell at or above 0.95 on the one-sided 95 % Wilson bound sets at_floor, and an n-of-n cell at or above it does too; a cell below n = 59 prints attainable_max or floor_unreachable; a comparison whose method is interval overlap fails; a diagnostic prints its threshold and one category per seed",
+      "check": "seeds >= 3 and per_seed has one value per seed; headline equals the declared aggregate to 0.005; the ledger satisfies runs_started = runs_reported + exclusions and runs_reported = len(per_seed); every bound is computed at the cell's effective size n_bound — the cell's n_eff, else N/deff, else the floor form's own k (constant outcome, k < 2, or Rung C), and never the operation count or a pooled report-level deff — with the count scaled to it, x_bound = floor(k*n_bound/N), rounded down so that no bound is raised by the conversion: a cell with no successes prints the exact one-sided upper bound 1 - 0.05^(1/n_bound), a cell whose effective trials all succeeded prints 0.05^(1/n_bound), and a cell at or above 0.95 on the exact one-sided Clopper-Pearson lower bound at (x_bound, n_bound) sets at_floor; a cell below 59 effective trials prints attainable_max or floor_unreachable; a bound computed at a size the report's own n_eff or deff does not support fails, as does a cell n_eff that is not N/deff on the report's own numbers; a cell with no n_eff, no deff and no cluster count is incomplete, since k is required at every rung; a comparison whose method is interval overlap fails; a diagnostic prints its threshold and one category per seed",
       "conditional_note": "if the headline comes from stochastic training runs that report seeds, or any latent diagnostic classifies runs"
     }
   ],

@@ -1,6 +1,6 @@
 # EEO-ERS — Reporting Standard for Real-Robot VLA Benchmarks
 
-**Version** 0.10.1-draft · **Status** draft for public comment · **Normative**
+**Version** 0.10.2-draft · **Status** draft for public comment · **Normative**
 
 **Editor** Embodied Evaluation Observatory · **Supersedes** the draft clauses in
 Appendix A of the EEO technical report, revision 7.2 (that appendix is now the informative
@@ -570,7 +570,8 @@ threshold and one category per seed.
 `.training` (`runs_started`, `runs_reported`, `exclusions[]`, `selection_rule`, and for
 `best_of_k` the `k` and `selected_rank`), `.comparisons[]` (`a`, `b`, `method`, and `p` or
 `difference_ci`), `.diagnostic` (`name`, `threshold`, `per_seed[]`), and per cell `at_floor`,
-`upper95`, `lower95`, `attainable_max`, `floor_unreachable` beside the cell's `n`.
+`upper95`, `lower95`, `attainable_max`, `floor_unreachable` beside the cell's `n`, which is
+read through the `n_eff` ERS-2 requires.
 
 **Verification (verified).** Three seeds minimum: two runs describe a range, not a distribution.
 `per_seed` MUST carry one value per seed, and the headline MUST equal the declared aggregate to
@@ -579,26 +580,87 @@ an identity, not a courtesy: `runs_started = runs_reported + Σ exclusions`, and
 must equal the length of `per_seed`. A ledger that does not add up is a run dropped after the
 fact with the arithmetic left to the reader.
 
-The floor mark is computed, not declared: the one-sided 95 % Wilson lower bound is a closed form
-on `(k, n)`, and a non-degenerate cell at or above the floor without the mark fails. A mark below
-the floor is a warning. The mark MUST travel with the cell's `n`, because the trigger point moves
-with it — 240 cases need 97.5 %, 2,000 need about 96 %.
+The floor mark is computed, not declared: the one-sided 95 % lower bound is a closed form on the
+cell's size, and a cell at or above the floor without the mark fails. A mark below the floor is a
+warning. The mark MUST travel with the **effective** size, because the trigger point moves with it:
 
-**Degenerate cells are where the bound matters most, not where it can be skipped.** A 0 of 240
-cell is not a rate of zero; it is the statement that the rate is below 1.2 %, and the exact
-one-sided bound `1 − 0.05^(1/n)` is the only thing such a cell supports. The same holds at the
-other end, where `0.05^(1/n)` is the whole content of an n of n cell. Both are required, and both
-are checked against the closed form, because a printed 0 % or 100 % is the one number that always
-reads as more than it is. A cell at n of n is also *at* the floor by construction, so the mark is
-required there; the earlier version skipped both ends and thereby excused the cell the floor most
-plainly describes.
+| effective trials | successes needed | exact lower bound there |
+|---|---|---|
+| 59 | 59 (100 %) | 0.9505 |
+| 100 | 99 (99.0 %) | 0.9534 |
+| 240 | 234 (97.5 %) | 0.9513 |
+| 600 | 580 (96.7 %) | 0.9519 |
+| 2 000 | 1 917 (95.85 %) | 0.9504 |
 
-**The floor is unreachable below n = 59, and the report must say so.** Solving `0.05^(1/n) ≥ 0.95`
-gives `n ≥ ln 0.05 / ln 0.95 = 58.4`, so no cell smaller than 59 can reach the floor even at n of
-n. A release that reports smaller cells MUST print `attainable_max = 0.05^(1/n)` — the ceiling its
-size allows — or set `floor_unreachable`. Without it, an absent mark reads as a low level when it
-is only a small sample. This is the same move as ERS-6's `attainable_max`: print the ceiling, so
-the reader is not asked to guess which of the two a blank means.
+**The size is the effective size, not the operation count.** ERS-2 exists because a cell's trials
+are not independent: they are grouped into episodes, and the between-episode variance is what
+`deff` measures. So every bound in this clause — `upper95`, `lower95`, `attainable_max` and the
+floor mark — is computed at the cell's effective size `n_bound`, with the count scaled alongside it,
+`x_bound = k · n_bound / N`. Scaling the size alone would compare a count in operations to a size
+in effective trials; scaling both keeps the rate and widens the interval to what the evidence
+licenses.
+
+`n_bound` is ERS-2's column, never a new statistic, and it is resolved in this order:
+
+1. the cell's `n_eff`;
+2. `N / deff`, the cell's own design effect;
+3. **the floor form — the cell's own cluster count `k`.** ERS-2 falls to `[k, N]` in three cases
+   and they are one branch, not three: a constant outcome (`rho` is not estimable from identical
+   trials), `k < 2` (`MSB` and `MSW` divide by `k - 1`), and Rung C, which prints `[k, N]` and no
+   point value. In all three, `k` is the only size the standard has, and it is the size this clause
+   computes at — 30 episodes read at 30, not at a pooled 84;
+4. nothing. There is no endpoint at `N`, and none at a pooled report-level `deff`. `k` is required
+   at every rung (ERS-4), so a cell that reaches this line is missing the cluster count itself: an
+   ERS-4 violation and an incomplete report (R-13.23), not a licence to assume independence. The
+   least evidence is the last place to print the tightest bound, and a pooled `deff` is not this
+   cell's design effect.
+
+Because the floor form supplies `k` at Rung C, `at_floor` stays decidable there: the mark is
+required or refused on a size the rung already prints, not on one it does not collect. The clause
+therefore asks for `at_floor` on exactly those cells whose effective size is available, which at C
+is every cell.
+
+**The scaled count is rounded down.** `x_bound` is an integer count and `k · n_bound / N` need not
+be one: 234 of 240 operations at `deff = 2.4` are 97.5 effective successes out of 100. A lower
+bound increases with the count, so the count is floored and never rounded up — the conversion from
+operations to effective trials may lower a bound and may not raise one. 234/240 at `deff = 2.4` is
+therefore read as 97 of 100, lower bound 0.924, and the cell is **not** at the floor; 238/240 in the
+same cell is read as 99 of 100, lower bound 0.953, and it is. Rounding to nearest would let half a
+success buy the mark.
+
+**Exact, and where that word stops.** The bound is the Clopper–Pearson limit inverted at
+`(x_bound, n_bound)`, which is exact for independent Bernoulli trials. Under clustering it is not:
+`n_bound = N/deff` is a variance-matched approximation, and the coverage of a bound computed there
+is not controlled at 95 % in finite samples — the same kind of statement ERS-2 makes when it calls
+`deff` exact for a mean and not for a distributional distance. What this clause needs is that the
+bound be computed at the size the report itself claims, in one family, so that the printed number
+and the mark cannot disagree. It does not need, and does not claim, exact coverage under dependence.
+
+The difference is not cosmetic. 240 operations inside 30 episodes that all succeeded are 30
+independent units, so their lower bound is `0.05^(1/30) = 0.905`, not `0.05^(1/240) = 0.988`: the
+first says the rate is above 90 %, the second claims above 98.7 % from thirty episodes, and the gap
+between them is 8.3 points of unjustified confidence. The same cell read at `deff = 2.4`
+(100 effective trials) gives 0.971 — 6.6 points above the cluster reading, 1.7 below the operation
+count, which is the range ERS-2's column buys and the reason it prints it.
+
+**A bound printed at the wrong size fails, and the size that counts is the one the evidence
+supports.** Not "any bound equal to the operation-count value": a report whose trials are
+independent (`deff = 1`, `n_eff = N`) prints exactly the operation-count bound, and that is correct
+for it. What fails is a bound computed at a size the report's own `n_eff`, `deff` or cluster table
+does not support — a 0/240 cell printed as `0.0124` when its 30 episodes license `0.0950`, or a
+`234/240` mark computed at 240 trials. The failure names both numbers, so the reader can see which
+size the report used. A cell whose `n_eff` is not `N/deff` on the report's own numbers also fails:
+the size a bound is computed at is ERS-2's column, not a value chosen for the bound.
+
+**The floor is unreachable below 59 effective trials, and the report must say so.** Solving
+`0.05^(1/m) >= 0.95` gives `m >= ln 0.05 / ln 0.95 = 58.4`, and that end is exact at every size, so
+the number itself does not move — what moves is the size it is read at. 240 operations at
+`deff = 2.4` are 100 effective trials: the floor is reachable, and the cell needs 99 % to claim it.
+The same 240 operations at `deff = 8` are 30: the floor is out of reach at any outcome, and the
+report MUST print `attainable_max = 0.905` or set `floor_unreachable`, because 0.905 is its
+ceiling. Without that, an absent mark reads as a low level when it is only a small sample. This is
+the same move as ERS-6's `attainable_max`: print the ceiling, so the reader is not asked to guess
+which of the two a blank means.
 
 **Overlap is not absence of difference.** Two arms' intervals can overlap while a test on the same
 two arms is significant, and the case is not exotic: 0 of 10 against 5 of 10 gives exact intervals

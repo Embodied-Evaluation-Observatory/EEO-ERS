@@ -290,23 +290,23 @@
           },
           "at_floor": {
             "type": "boolean",
-            "description": "x-ers-clause: ERS-13. True when the one-sided 95 % Wilson lower bound on this cell's rate reaches 0.95: the cell is confident at the floor. A level mark, not a claim that the cell cannot separate models — that depends on the pair being compared."
+            "description": "x-ers-clause: ERS-13. True when the one-sided 95 % Clopper-Pearson lower bound on this cell's rate, computed at the cell's effective size n_bound and at the count scaled to it, x_bound = floor(k*n_bound/N), reaches 0.95. n_bound is ERS-2's size, never the operation count (240 operations over 30 episodes are 30), and the count is rounded down so the conversion cannot raise a bound. Exact for independent trials; under clustering the size is a variance-matched approximation, and coverage there is not claimed."
           },
           "upper95": {
             "type": "number",
-            "description": "x-ers-clause: ERS-13. Exact one-sided 95 % upper bound, required when the cell has no successes: 1 - 0.05^(1/n). A count of zero is a bound, not a zero."
+            "description": "x-ers-clause: ERS-13. Exact one-sided 95 % upper bound, required when the cell has no successes: 1 - 0.05^(1/n_bound) at the cell's effective size, not at the operation count. A 0/240 cell over 30 episodes prints 0.0950, not 0.0124."
           },
           "lower95": {
             "type": "number",
-            "description": "x-ers-clause: ERS-13. Exact one-sided 95 % lower bound, required when every trial succeeded: 0.05^(1/n)."
+            "description": "x-ers-clause: ERS-13. Exact one-sided 95 % lower bound, required when every effective trial succeeded: 0.05^(1/n_bound) at the cell's effective size. 30 episodes that all succeed print 0.905, not 0.988."
           },
           "attainable_max": {
             "type": "number",
-            "description": "x-ers-clause: ERS-13. The best one-sided lower bound a cell of this n can reach, 0.05^(1/n); required below n = 59, where the 0.95 floor is out of reach at any outcome."
+            "description": "x-ers-clause: ERS-13. The best one-sided lower bound this effective size can reach, 0.05^(1/n_bound); required below n_bound = 59, where the 0.95 floor is unreachable at any outcome. 240 operations over 30 episodes print 0.905."
           },
           "floor_unreachable": {
             "type": "boolean",
-            "description": "x-ers-clause: ERS-13. Set when the cell is too small to reach the 0.95 floor; says the absent mark means a small sample, not a low level."
+            "description": "x-ers-clause: ERS-13. Set when the cell is too small — fewer than 59 effective trials — to reach the 0.95 floor; says the absent mark means a small sample, not a low level."
           }
         },
         "additionalProperties": false

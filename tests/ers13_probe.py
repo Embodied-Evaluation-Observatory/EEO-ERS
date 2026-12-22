@@ -17,10 +17,27 @@ ROOT = Path(__file__).resolve().parent.parent
 BASE = json.loads((ROOT / "tests/golden/accepted_wm/report.json").read_text())
 
 
-def blocking_with(at_floor: bool | None) -> set[str]:
+def blocking_with(at_floor: bool | None, n_eff: float | None = 240.0,
+                  successes: int = 235, own_deff: bool = True) -> set[str]:
+    """One cell of 240 trials at a chosen effective size, marked, unmarked, or marked false.
+
+    `own_deff=False` leaves the cell without a design effect, so it inherits the report's — which
+    is how a report that rewrites one cell's `n_eff` without touching its `deff` looks.
+    """
     doc = json.loads(json.dumps(BASE))
     cell = dict(doc["cells"][0])
-    cell["n"], cell["successes"], cell["rate"] = 240, 235, 0.9792
+    for key in ("rho", "J"):
+        cell.pop(key, None)
+    cell["n"], cell["successes"] = 240, successes
+    cell["rate"] = round(successes / 240, 4)
+    if n_eff is None:
+        cell.pop("n_eff", None)
+    else:
+        cell["n_eff"] = n_eff
+        if own_deff:
+            cell["deff"] = round(240.0 / n_eff, 4)
+        else:
+            cell.pop("deff", None)
     if at_floor is None:
         cell.pop("at_floor", None)
     else:
@@ -34,13 +51,13 @@ def blocking_with(at_floor: bool | None) -> set[str]:
     return set(json.loads(r.stdout)["blocking_clauses"])
 
 
-def clause_fires(doc) -> set[str]:
+def clause_fires(doc, rung: str = "A") -> set[str]:
     """Run check_ers13 alone on a hand-built block, so one rule can be tested without a whole
     report: the schema would otherwise answer for the clause."""
     sys.path.insert(0, str(ROOT / "tools"))
     import validate as V
     rep = V.Report()
-    V.check_ers13(doc, rep, "A")
+    V.check_ers13(doc, rep, rung)
     return {f["rule"] for f in rep.findings if f["status"] in ("fail", "incomplete", "missing")}
 
 
@@ -50,7 +67,8 @@ def small_arm(n: int, k: int, **cell):
           "training": {"runs_started": 4, "runs_reported": 4, "exclusions": [],
                        "selection_rule": "all"}}
     doc = {"stability": st,
-           "cells": [{"cell": f"probe/{n}", "n": n, "successes": k, **cell}]}
+           "cells": [{"cell": f"probe/{n}", "n": n, "successes": k,
+                      "n_eff": float(n), "deff": 1.0, **cell}]}
     return doc
 
 
@@ -78,7 +96,8 @@ def main() -> int:
                                             "selection_rule": "best_of_k"}
             rules = clause_fires(doc)
         elif "0/240" in label:
-            dropped = {"cell": "probe/zero", "n": 240, "successes": 0}
+            dropped = {"cell": "probe/zero", "n": 240, "successes": 0,
+                       "n_eff": 240.0, "deff": 1.0}
             if cell:
                 dropped.update(cell)
             doc = small_arm(240, 30)
@@ -90,18 +109,46 @@ def main() -> int:
         cond = fired == want_fire
         print(f"  {'ok  ' if cond else 'FAIL'} {label}")
         bad += 0 if cond else 1
+    # one cell of 240 independent trials: the floor still bites at the raw count
     unmarked = blocking_with(None)
     marked = blocking_with(True)
     below = blocking_with(False)
+    # the same 240 operations inside 30 episodes: 84.1 independent trials, and the two
+    # boundaries move with that size, not with the operation count
+    at_eff = blocking_with(None, n_eff=100.0, successes=238)
+    no_size = small_arm(240, 235)
+    del no_size["cells"][0]["n_eff"], no_size["cells"][0]["deff"]
+    no_size_rules = clause_fires(no_size)
+    # k is required at every rung, so a cell without n_eff or deff still has a size: the floor form
+    with_k = small_arm(240, 235)
+    del with_k["cells"][0]["n_eff"], with_k["cells"][0]["deff"]
+    with_k["units"] = {"k": 30, "N": 240, "J": 8}
+    with_k_rules = clause_fires(with_k)
+    # and Rung C prints [k, N] by definition: a non-constant cell there must not read as incomplete
+    at_c = small_arm(240, 100)
+    del at_c["cells"][0]["n_eff"], at_c["cells"][0]["deff"]
+    at_c["units"] = {"k": 30, "N": 240, "J": 8}
+    at_c_rules = clause_fires(at_c, rung="C")
+    n_eff_rewritten = small_arm(240, 239)
+    n_eff_rewritten["cells"][0]["n_eff"] = 200.0
+    n_eff_rewritten["correlation"] = {"deff": 2.855}
+    rewritten_rules = clause_fires(n_eff_rewritten)
+    under_eff = blocking_with(None, n_eff=100.0, successes=234)
     for label, cond in (
-        ("235/240 unmarked -> ERS-13 fires", "ERS-13" in unmarked),
-        ("235/240 marked   -> ERS-13 silent", "ERS-13" not in marked),
-        ("235/240 explicitly false -> ERS-13 fires", "ERS-13" in below),
+        ("235/240 at 240 trials, unmarked -> ERS-13 fires", "ERS-13" in unmarked),
+        ("235/240 at 240 trials, marked   -> ERS-13 silent", "ERS-13" not in marked),
+        ("235/240 at 240 trials, false    -> ERS-13 fires", "ERS-13" in below),
+        ("238/240 at n_eff 100 (99 eff) -> ERS-13 fires", "ERS-13" in at_eff),
+        ("234/240 at n_eff 100 (97.5 -> 97) -> ERS-13 silent", "ERS-13" not in under_eff),
+        ("no n_eff, no deff, no k -> R-13.23 fires", "R-13.23" in no_size_rules),
+        ("no n_eff, no deff, k = 30 -> floor form, silent", "ERS-13" not in with_k_rules),
+        ("Rung C, non-constant, no deff -> silent (floor form)", "ERS-13" not in at_c_rules),
+        ("n_eff rewritten above N/deff   -> R-13.22 fires", "R-13.22" in rewritten_rules),
     ):
         print(f"  {'ok  ' if cond else 'FAIL'} {label}")
         bad += 0 if cond else 1
     print("PASS: the bounds reject a broken cell and accept a correct one"
-          if not bad else f"FAIL: {bad} of 3 floor behaviours are wrong")
+          if not bad else f"FAIL: {bad} floor behaviours are wrong")
     return 1 if bad else 0
 
 

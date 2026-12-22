@@ -1077,30 +1077,149 @@ def check_ers12(doc, rep, rung):
 
 # ------------------------------------------------- ERS-13: seeds and saturation
 
-def wilson_lower(k, n, z=1.6448536):
-    """One-sided 95 % Wilson lower bound on a binomial rate."""
-    if n == 0:
-        return 0.0
-    p = k / n
-    centre = p + z * z / (2 * n)
-    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
-    return (centre - half) / (1 + z * z / n)
-
-
 SATURATION_FLOOR = 0.95
-# 0.05^(1/n) >= 0.95  <=>  n >= ln 0.05 / ln 0.95 = 58.4, so 59 is the smallest arm that can
-# reach the floor at all — and the same n lets a zero-count cell claim a 5 % upper bound.
+# 0.05^(m) >= 0.95  <=>  m >= ln 0.05 / ln 0.95 = 58.4, so 59 is the smallest arm that can
+# reach the floor at all — and the same m lets a zero-count cell claim a 5 % upper bound.
 FLOOR_MIN_N = 59
 
 
-def exact_upper_zero(n, alpha=0.05):
-    """Exact one-sided upper bound for 0 of n: 1 - alpha^(1/n)."""
-    return 1.0 - alpha ** (1.0 / n)
+def _betacf(a, b, x, itmax=200, eps=3e-16):
+    """Continued fraction for the incomplete beta function (Lentz's method)."""
+    tiny = 1e-300
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c, d = 1.0, 1.0 - qab * x / qap
+    if abs(d) < tiny:
+        d = tiny
+    d = 1.0 / d
+    h = d
+    for m in range(1, itmax + 1):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        d = 1.0 + aa * d
+        if abs(d) < tiny:
+            d = tiny
+        c = 1.0 + aa / c
+        if abs(c) < tiny:
+            c = tiny
+        d = 1.0 / d
+        h *= d * c
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = 1.0 + aa * d
+        if abs(d) < tiny:
+            d = tiny
+        c = 1.0 + aa / c
+        if abs(c) < tiny:
+            c = tiny
+        d = 1.0 / d
+        delta = d * c
+        h *= delta
+        if abs(delta - 1.0) < eps:
+            break
+    return h
 
 
-def exact_lower_full(n, alpha=0.05):
-    """Exact one-sided lower bound for n of n: alpha^(1/n)."""
-    return alpha ** (1.0 / n)
+def _betainc(a, b, x):
+    """Regularised incomplete beta I_x(a, b), for real a, b > 0."""
+    if x <= 0.0:
+        return 0.0
+    if x >= 1.0:
+        return 1.0
+    front = math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b)
+                     + a * math.log(x) + b * math.log1p(-x))
+    if x < (a + 1.0) / (a + b + 2.0):
+        return front * _betacf(a, b, x) / a
+    return 1.0 - front * _betacf(b, a, 1.0 - x) / b
+
+
+def exact_lower(k, m, alpha=0.05):
+    """Clopper–Pearson one-sided lower bound on the rate, at effective size `m`.
+
+    Exact, not Wilson: ERS-13's claim is coverage, and a score interval's coverage is nominal.
+    The bound is the `p` at which the chance of seeing at least `k` successes is `alpha`, so the
+    interval covers the rate with probability at least 1 - alpha, whatever `m` is. `k` and `m`
+    are both in effective-trial units and neither need be an integer: 240 operations at deff 2.4
+    holding 99 successes are 100 effective trials holding 41.25.
+    """
+    k = float(k)
+    m = float(m)
+    if k <= 0:
+        return 0.0
+    if m <= k + 1e-12:
+        return alpha ** (1.0 / m)
+    lo, hi = 0.0, 1.0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        if _betainc(k, m - k + 1.0, mid) >= alpha:   # I_x grows with x: the crossing is below
+            hi = mid
+        else:
+            lo = mid
+    return 0.5 * (lo + hi)
+
+
+def exact_upper_zero(m, alpha=0.05):
+    """Exact one-sided upper bound for 0 of m: 1 - alpha^(1/m)."""
+    return 1.0 - alpha ** (1.0 / m)
+
+
+def exact_lower_full(m, alpha=0.05):
+    """Exact one-sided lower bound for all-successes-at-m: alpha^(1/m)."""
+    return alpha ** (1.0 / m)
+
+
+def _clusters(cell, doc):
+    j = cell.get("J") or (doc.get("units") or {}).get("J")
+    return f"{j}" if j else "few"
+
+
+def cell_clusters(cell, doc):
+    """The cell's cluster count k, from ERS-4's rowset, a stated `k`, or the report total.
+
+    ERS-4 requires the cluster count at every rung, and ERS-2's floor form is [k, N], so k is the
+    one size the standard always has when a cell's design effect is unidentified.
+    """
+    rows = [r for r in (doc.get("clusters") or [])
+            if (r.get("cell") or "_") == (cell.get("cell") or "_")]
+    if rows:
+        return float(len(rows))
+    if cell.get("k") is not None:
+        return float(cell["k"])
+    k = (doc.get("units") or {}).get("k")
+    return float(k) if k else None
+
+
+def effective_size(cell, doc, rung=None):
+    """The size ERS-13 computes at: ERS-2's effective size, never the operation count.
+
+    Clopper-Pearson assumes independent Bernoulli trials; ERS-2 exists because a cell's trials are
+    clustered, so `n_eff = N/deff` is the number of independent units the cell actually has. A
+    bound printed at 240 operations that were 30 episodes is up to 8 points tighter than the
+    evidence supports, which is the overconfidence ERS-2's column exists to prevent.
+
+    Order, each a claim the report has already made:
+
+      1. the cell's own `n_eff`;
+      2. `N / deff`, the cell's own design effect;
+      3. the floor form — the cell's own cluster count k. ERS-2 falls to [k, N] in three cases and
+         they are one branch, not three: a constant outcome (rho is not estimable from identical
+         trials), k < 2 (MSB and MSW divide by k-1), and Rung C, which prints [k, N] and no point
+         value. In all three the cell's k is the only size the standard has;
+      4. nothing. There is no endpoint at `N` and none at a pooled report-level deff: k is required
+         at every rung, so a cell that reaches this line is missing the cluster count itself — an
+         ERS-4 violation, and an incomplete report rather than a licence to assume independence.
+    """
+    n = float(cell.get("n") or 0)
+    if cell.get("n_eff") is not None:
+        return float(cell["n_eff"]), "n_eff"
+    deff = cell.get("deff")
+    if deff:
+        return n / float(deff), "n/deff"
+    k = cell.get("successes")
+    constant = k is not None and n and (int(k) == 0 or int(k) == int(n))
+    k_cell = cell_clusters(cell, doc)
+    if constant or rung == "C" or (k_cell is not None and k_cell < 2):
+        if k_cell:
+            return k_cell, "k(floor form)"
+    return None, "missing"
 
 
 def check_ers13(doc, rep, rung):
@@ -1184,68 +1303,120 @@ def check_ers13(doc, rep, rung):
 
     # the floor: LB >= 0.95 means the interval excludes every rate below 95 %, i.e. the cell is
     # *confident at* the floor. It is a level mark, not a claim that the cell cannot separate two
-    # models — that depends on the pair, and on n, which is why the flag must travel with n.
+    # models — that depends on the pair, and on m, which is why the flag must travel with m.
     for c in doc.get("cells") or []:
         n, k = c.get("n"), c.get("successes")
         flagged = bool(c.get("at_floor"))
         name = c.get("cell") or "?"
         if flagged and not n:
             rep.fail("ERS-13", "R-13.8",
-                     f"{name}: at_floor without n; the trigger point moves with n "
-                     "(240 needs 97.5 %, 2 000 needs about 96 %), so the mark is unreadable without it")
+                     f"{name}: at_floor without n; the trigger point moves with the effective size "
+                     "(240 operations at deff 2.4 need 98.5 %, the same cell at 30 clusters needs "
+                     "100 %), so the mark is unreadable without it")
             continue
         if n is None or k is None:
             continue
         n, k = int(n), int(k)
-        ceiling = exact_lower_full(n)          # best one-sided lower bound this n allows
 
-        # below 59 the floor cannot be reached at all; a blank mark must not read as a low level
-        if n < FLOOR_MIN_N and not flagged:
+        # Clopper-Pearson assumes independent trials. The cell's trials are clustered, so the
+        # size is ERS-2's effective size and the count is scaled with it: 240 operations holding
+        # 239 successes inside 30 episodes are 86.3 independent trials holding 85.9, the same
+        # rate with the interval the clustering allows. Scaling the size alone would compare a
+        # count to a size measured in different units.
+        m, basis = effective_size(c, doc, rung)
+        if m is None:
+            rep.incomplete("ERS-13", "R-13.23",
+                           f"{name}: no n_eff, no deff and no cluster count, so the size this bound "
+                           "belongs at is unstated. k is required at every rung (ERS-4), which "
+                           "makes this the cluster count's absence rather than a bound's: ERS-13 "
+                           "has no fallback to the operation count, and none to a pooled deff")
+            continue
+        if m > n + 1e-6:
+            rep.fail("ERS-13", "R-13.21",
+                     f"{name}: effective size {m:.1f} exceeds the {n} operations; n_eff <= N is "
+                     "ERS-2's identity, and a bound at a larger size is tighter than the raw count")
+            m = float(n)
+        # the count scales with the size, and the scaled count is rounded DOWN: the lower bound is
+        # increasing in x, so rounding up would raise a bound the evidence does not carry. At
+        # m = 100 a cell of 234/240 holds 97.5 effective successes and is read at 97.
+        x_bound = math.floor(k * m / n + 1e-9) if n else 0
+
+        # the cell's own n_eff has to be the report's own arithmetic, or it is a size the report
+        # chose rather than one it measured
+        deff_cell = c.get("deff") or (doc.get("correlation") or {}).get("deff")
+        if c.get("n_eff") is not None and deff_cell:
+            want_eff = n / float(deff_cell)
+            if abs(float(c["n_eff"]) - want_eff) > 0.5 + 0.005 * want_eff:
+                rep.fail("ERS-13", "R-13.22",
+                         f"{name}: n_eff {c['n_eff']} != N/deff = {n}/{deff_cell} = {want_eff:.1f} "
+                         "on the report's own numbers; the size a bound is computed at is ERS-2's "
+                         "column, not a value chosen for the bound")
+
+        ceiling = exact_lower_full(m)          # best one-sided lower bound this size allows
+
+        # below 59 effective trials the floor cannot be reached at all; a blank mark must not read
+        # as a low level
+        if m < FLOOR_MIN_N and not flagged:
             am, unreachable = c.get("attainable_max"), bool(c.get("floor_unreachable"))
             if am is None and not unreachable:
                 rep.fail("ERS-13", "R-13.19",
-                         f"{name}: n = {n} < {FLOOR_MIN_N}, so the 0.95 floor is out of reach at "
-                         f"this size (the ceiling is {ceiling:.3f}); print attainable_max or set "
-                         "floor_unreachable")
+                         f"{name}: n_eff = {m:.1f} < {FLOOR_MIN_N}, so the 0.95 floor is out of "
+                         f"reach at this size (the ceiling is {ceiling:.3f}); print attainable_max "
+                         "or set floor_unreachable")
             elif am is not None and abs(float(am) - ceiling) > 0.005:
                 rep.fail("ERS-13", "R-13.19",
-                         f"{name}: attainable_max {am} != {ceiling:.3f} at n = {n}")
+                         f"{name}: attainable_max {am} != {ceiling:.3f} at n_eff = {m:.1f}")
 
         if k == 0:
-            want = exact_upper_zero(n)
+            want = exact_upper_zero(m)
+            raw = exact_upper_zero(n)
             got = c.get("upper95")
             if got is None:
                 rep.fail("ERS-13", "R-13.9",
-                         f"{name}: 0/{n} prints no upper bound; the cell permits a rate up to "
-                         f"{want:.3f}, which is not zero")
+                         f"{name}: 0/{n} prints no upper bound; at n_eff = {m:.1f} the cell "
+                         f"permits a rate up to {want:.3f}, which is not zero")
+            elif abs(float(got) - want) > 0.005 and abs(float(got) - raw) <= 0.005 and abs(raw - want) > 0.005:
+                rep.fail("ERS-13", "R-13.20",
+                         f"{name}: upper95 {got} is the bound at N = {n} operations, and the "
+                         f"size the evidence supports is {m:.1f}, where the bound is {want:.3f}; "
+                         "Clopper-Pearson assumes independent trials, and 0 of 240 operations "
+                         "inside 30 episodes is 0 of 30 independent units")
             elif abs(float(got) - want) > 0.005:
                 rep.fail("ERS-13", "R-13.9",
-                         f"{name}: upper95 {got} != {want:.3f} (exact one-sided bound at 0/{n})")
+                         f"{name}: upper95 {got} != {want:.3f} (exact one-sided bound at 0 of "
+                         f"n_eff = {m:.1f})")
             if flagged:
                 rep.fail("ERS-13", "R-13.10",
                          f"{name}: at_floor on a zero-count cell; its lower bound is 0")
-        elif k == n:
-            want = exact_lower_full(n)
-            got = c.get("lower95")
-            if got is None:
-                rep.fail("ERS-13", "R-13.11",
-                         f"{name}: {n}/{n} prints no lower bound; {want:.3f} is the whole content "
-                         "of a constant-success cell")
-            elif abs(float(got) - want) > 0.005:
-                rep.fail("ERS-13", "R-13.11",
-                         f"{name}: lower95 {got} != {want:.3f} (exact one-sided bound at {n}/{n})")
-            if want >= SATURATION_FLOOR and not flagged:
-                rep.fail("ERS-13", "R-13.6",
-                         f"{name}: {n}/{n} is at the floor by construction ({want:.3f}); set at_floor")
         else:
-            lb = wilson_lower(k, n)
+            lb = exact_lower(float(x_bound), m)
+            want = exact_lower_full(m) if k == n else None
+            if k == n:
+                raw = exact_lower_full(n)
+                got = c.get("lower95")
+                if got is None:
+                    rep.fail("ERS-13", "R-13.11",
+                             f"{name}: {n}/{n} prints no lower bound; {want:.3f} is the whole "
+                             f"content of a constant-success cell at n_eff = {m:.1f}")
+                elif abs(float(got) - want) > 0.005 and abs(float(got) - raw) <= 0.005 and abs(raw - want) > 0.005:
+                    rep.fail("ERS-13", "R-13.20",
+                             f"{name}: lower95 {got} is the bound at N = {n} operations, and the "
+                             f"size the evidence supports is {m:.1f}, where the bound is "
+                             f"{want:.3f}; {n} operations inside {_clusters(c, doc)} clusters are "
+                             "not that many independent trials")
+                elif abs(float(got) - want) > 0.005:
+                    rep.fail("ERS-13", "R-13.11",
+                             f"{name}: lower95 {got} != {want:.3f} (exact one-sided bound at all "
+                             f"{m:.1f} effective trials)")
             if lb >= SATURATION_FLOOR and not flagged:
                 rep.fail("ERS-13", "R-13.6",
-                         f"{name}: {k}/{n} has a one-sided 95 % lower bound {lb:.3f} >= "
-                         f"{SATURATION_FLOOR}: the cell is confident at the floor; set at_floor")
+                         f"{name}: {k}/{n} has a one-sided 95 % exact lower bound {lb:.3f} at "
+                         f"n_eff = {m:.1f} >= {SATURATION_FLOOR}: the cell is confident at the "
+                         "floor; set at_floor")
             elif lb < SATURATION_FLOOR and flagged:
                 rep.warn("ERS-13", "R-13.7",
-                         f"{name}: at_floor set but lower bound is {lb:.3f}")
+                         f"{name}: at_floor set but the exact lower bound at n_eff = {m:.1f} is "
+                         f"{lb:.3f}")
     rep.ok("ERS-13", "R-13.0", f"{seeds} seeds, aggregation {agg}, saturation floor {SATURATION_FLOOR}")
 
 

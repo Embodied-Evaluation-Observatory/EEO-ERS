@@ -36,6 +36,16 @@ CASES = {
     "rejected_training_ledger": ("stability.training.exclusions", "six runs started, four reported, one exclusion"),
     "rejected_comparison_overlap": ("stability.comparisons", "two arms compared by their own intervals' overlap"),
     "rejected_zero_bound_missing": ("cells[].upper95", "a 0/240 cell printed with no upper bound"),
+    # 0.10.2 erratum: the bounds are computed at the effective size, and the mark is exact
+    "rejected_floor_unreachable_silent": ("cells[].attainable_max",
+                                          "a 240/240 cell inside 30 episodes, ceiling label removed"),
+    "rejected_bound_at_operations": ("cells[].upper95",
+                                     "a 0/240 cell's bound printed at the operation count"),
+    # two clauses read the same column, so this one asserts both: a rewrite of the effective size
+    # in the cell and in the report cannot be caught by one clause covering for the other
+    "rejected_neff_rewritten": ("cells[].n_eff",
+                                "the cell's effective size doubled, and the report's with it",
+                                ("ERS-2", "ERS-13")),
     # 0.10.1 erratum (issue #1): the three items ERS-12 declared and nothing enforced
     "rejected_planner_horizon": ("planner.search.horizon_steps", "the plan horizon deleted"),
     "rejected_planner_replan": ("planner.search.replan", "the replan rule deleted"),
@@ -93,13 +103,18 @@ def main() -> int:
     if uncovered:
         print(f"  FAIL uncovered rejected fixtures: {', '.join(uncovered)}")
         bad += len(uncovered)
-    for case, (field, what) in CASES.items():
+    for case, spec in CASES.items():
+        field, what = spec[0], spec[1]
+        also = tuple(spec[2]) if len(spec) > 2 else ()
         p = ROOT / "tests/golden" / case / "report.json"
         r = subprocess.run([sys.executable, str(ROOT / "tools/validate.py"), str(p), "--json"],
                            capture_output=True, text=True)
         blocking = json.loads(r.stdout)["blocking_clauses"]
         owners = owner(field)
-        ok = set(blocking) <= set(owners) and len(blocking) == 1
+        if also:
+            owners = sorted(set(owners) | set(also))
+        want = len(also) if also else 1
+        ok = set(blocking) <= set(owners) and len(blocking) == want
         print(f"  {'ok  ' if ok else 'FAIL'} {case:<32} mutated {field:<22} "
               f"owned by {'/'.join(owners):<8} fired {','.join(blocking)}")
         if not ok:

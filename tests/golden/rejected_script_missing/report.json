@@ -1,6 +1,6 @@
 {
-  "ers_version": "0.10.0-draft",
-  "standard_version_cited": "EEO-ERS 0.10.0-draft",
+  "ers_version": "0.10.2-draft",
+  "standard_version_cited": "EEO-ERS 0.10.2-draft",
   "conformance_target": "benchmark_report",
   "report": {
     "benchmark": "ERS-fixture (synthetic)",
@@ -82,7 +82,8 @@
       "deff": null,
       "n_eff": null,
       "flag": "constant-failure",
-      "upper95": 0.0124,
+      "upper95": 0.095,
+      "attainable_max": 0.905,
       "J": 8
     },
     {
@@ -116,8 +117,8 @@
       "deff": null,
       "n_eff": null,
       "flag": "constant-success",
-      "lower95": 0.9876,
-      "at_floor": true,
+      "lower95": 0.905,
+      "attainable_max": 0.905,
       "J": 8
     },
     {

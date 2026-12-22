@@ -5,6 +5,96 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
+## 0.10.2-draft, 2026-12-22 — ERS-13 erratum: the bounds are computed at the effective size
+
+**ERS-13 only.** Found while answering issue #2, not raised by it. The reporter asked whether the
+`0.05^(1/n)` zero-count boundary and the `0.95` floor are *error-control* rules or *reporting-format*
+rules, and if the former, which error rate they control. The answer is neither: they are terms of a
+one-sided 95 % confidence bound on a binomial rate, so `0.05` is the tail of an interval and `0.95`
+the level it must reach, there is no null hypothesis, and no multiplicity correction is claimed.
+Answering the question exposed two defects in this standard's own clause:
+
+1. **`n` was the operation count.** Clopper–Pearson assumes independent Bernoulli trials, and
+   ERS-2 exists because a cell's trials are clustered. Reading `n` as the operation count therefore
+   computed every bound at a size the evidence does not license: 240 operations inside 30 episodes
+   that all succeeded printed 0.05^(1/240) = 0.9876, where 30 independent units license
+   0.05^(1/30) = 0.9050 — 8.3 points of confidence the report had not earned, which is the
+   overconfidence ERS-2's whole column exists to prevent. This was a rule-level defect, not a
+   documentation gap: a 240/240 cell could claim the floor from thirty episodes.
+2. **The fill mark was a different interval family from every printed bound.** `at_floor` used a
+   Wilson score bound (nominal coverage) while `upper95`, `lower95` and `attainable_max` used exact
+   Clopper–Pearson. The two disagree in a thin crescent along the boundary — at 87 effective trials,
+   86 successes gives a Wilson lower bound of 0.9501 and an exact bound of 0.9466 — so a report
+   printing the exact bound and omitting the mark was failed by a rule that demanded it. 247 integer
+   cells in `59 ≤ n ≤ 1200` disagree in that direction, none in the other.
+
+Both are fixed. Every bound in ERS-13 — `upper95`, `lower95`, `attainable_max`, and the floor mark
+— is now computed at the cell's effective size `n_bound`, with the count scaled alongside it,
+`x_bound = k · n_bound / N`. The names are ERS-0's: `k` is a cluster count and `N` a trial count in
+this standard, so a trial-sized quantity is called `n_bound` and its count `x_bound`, not `k_eff` —
+the working name during this erratum collided with the one symbol the series reserves, which is the
+kind of collision a version is supposed to remove, not introduce.
+
+`n_bound` is resolved from ERS-2's column and has **no endpoint at `N`**: the cell's `n_eff`, else
+`N/deff`, else the **floor form's** own cluster count, else nothing. The floor form is one branch
+with three triggers, because ERS-2 falls to `[k, N]` in three cases — a constant outcome (`ρ` has no
+between-cluster variance to estimate), `k < 2` (`MSB` and `MSW` divide by `k - 1`), and Rung C,
+which prints `[k, N]` and no point value. There is no branch at a pooled report-level `deff`:
+`k` is required at every rung (ERS-4), so a cell that gets past the floor form is missing the
+cluster count itself, which is an ERS-4 violation and an incomplete report (`R-13.23`) — not a
+licence to assume independence. The least evidence is the last place to print the tightest bound,
+and a pooled `deff` is not this cell's design effect: reading 84 units off it where 30 episodes
+exist is the optimistic direction this erratum removes.
+
+`x_bound` is an integer and `k · n_bound / N` need not be. It is **floored, never rounded up**, and
+the direction is the point: a lower bound rises with the count, so rounding up would raise a bound
+the evidence does not carry. 234/240 at `deff = 2.4` is 97.5 effective successes out of 100, read as
+97 of 100 — lower bound 0.924, no floor mark — where rounding to nearest would let half a success
+buy the mark.
+
+**What "exact" covers.** The bound is the Clopper–Pearson limit inverted at `(x_bound, n_bound)`,
+which is exact for independent Bernoulli trials. Under clustering, `n_bound = N/deff` is a
+variance-matched approximation and coverage is not controlled at 95 % in finite samples. The clause
+now says both: exact at the size, approximate in the size — the same distinction ERS-2 draws when it
+calls `deff` exact for a mean and not for a distributional distance.
+
+**Rules.** `R-13.19` reads the 59-trial limit at `n_bound`, so 240 operations at `deff = 2.4` are 100
+effective trials and the floor is reachable, while the same operations at `deff = 8` are 30 and it is
+not; `R-13.20` is new and fails a bound computed at a size the report's own `n_eff`, `deff` or
+cluster table does not support — a report with independent trials (`deff = 1`) prints the
+operation-count bound and is correct, so the rule is about the size the evidence supports, not about
+the number `N`; `R-13.21` is new and fails an effective size above the operation count; `R-13.22` is
+new and fails a cell `n_eff` that is not `N/deff` on the report's own numbers; `R-13.23` is new and
+marks a cell with no `n_eff`, no `deff` and no `k` as incomplete — the cluster count's absence, which
+is the one case where a cell genuinely has no size. `R-13.6`/`R-13.7`/`R-13.9`/`R-13.11` keep their
+numbers and now compute at `n_bound`.
+
+**Fixtures.** Three new rejected cases, all of which the previous rule accepted:
+`rejected_floor_unreachable_silent` (a 240/240 cell inside 30 episodes, ceiling label removed),
+`rejected_bound_at_operations` (a 0/240 cell's bound printed at 240 rather than 30 — 0.0124 where
+the evidence licenses 0.0950), and `rejected_neff_rewritten` (the effective size doubled in the cell
+and in the report, which must trip `R-13.22` **and** ERS-2's `R-2.10`; a fixture that asserted only
+one would let either clause cover for the other). `tests/ers13_probe.py` pins the mark to the
+effective size and to the rounding — 238/240 at `n_eff = 100` is 99 of 100 and must be flagged,
+234/240 at the same size is 97.5 floored to 97 and must not — and asserts that a cell with no
+`n_eff`, no `deff` and no cluster table is incomplete rather than read at `N`. Golden counts move
+from 27 to 30 (5 accepted, 25 rejected).
+
+**This is a normative change, not a correction of transcription.** 0.10.1 enforced what its text
+already said, and no compliant report had a number to change. 0.10.2 changes a number a compliant
+report must print: the same 0/240 cell over 30 episodes was correct at 0.0124 under 0.10.1 and is
+correct at 0.0950 under 0.10.2, and a 234/240 cell that carried the mark at 240 trials does not
+carry it at 100 effective ones. The draft series amends clause text in place, which is what a draft
+is for, but the change is recorded here under ERS-13's name and the release takes a new version DOI:
+a deposited DOI names the artifact it describes, and this artifact's arithmetic is different.
+
+No clause number, no rung and no matrix cell changes, and no threshold value changes: 0.95 stays
+0.95, 0.05 stays 0.05, and 59 stays 59 — read over effective trials, which is what it always meant.
+
+`spec/` and `schema/clauses.json` read 0.10.2-draft. `CITATION.cff` and `.zenodo.json` are updated
+with the new version DOI at deposit, since they describe the deposited artifact rather than the
+working tree.
+
 ## Unreleased — a check that cannot run is not a check that passed
 
 **Tooling, ERS-10's schema step. No clause, no rung, no threshold, no fixture's verdict.**

@@ -1,6 +1,6 @@
 # EEO-ERS — Reporting Standard for Real-Robot VLA Benchmarks
 
-**Status: draft, 0.10.1-draft** · for public comment · deposited 2026-12-22, DOI 10.5281/zenodo.25508145 (concept 10.5281/zenodo.24982254); the previous release, 0.10.0-draft, is DOI 10.5281/zenodo.25322878
+**Status: draft, 0.10.2-draft** · for public comment · not deposited; the deposited release is 0.10.1-draft, DOI 10.5281/zenodo.25508145 (concept 10.5281/zenodo.24982254), and the one before it, 0.10.0-draft, is DOI 10.5281/zenodo.25322878
 
 A benchmark reports a number of trials. A reader supplies a binomial standard error. Both
 are usually wrong: the trials nest, the nesting is not published, and the standard error
@@ -63,7 +63,7 @@ The validator needs Python 3.10+ and `jsonschema`; nothing else. It exits 0 on
    generated into `spec/matrix.md` (`tools/gen_matrix.py`), never typed into prose — the
    earlier draft of that file contradicted its own table by doing exactly that.
 3. **Run the validator before you publish.** A REJECTED verdict lists the clause and the
-   rule; the golden cases — <!--counts:accepted-->5<!--/counts:accepted--> accepted, <!--counts:rejected-->22<!--/counts:rejected--> rejected — show what each verdict looks like.
+   rule; the golden cases — <!--counts:accepted-->5<!--/counts:accepted--> accepted, <!--counts:rejected-->25<!--/counts:rejected--> rejected — show what each verdict looks like.
 
 ## Three verification states, not one
 
