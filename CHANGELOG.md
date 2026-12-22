@@ -190,6 +190,8 @@ is a check that runs too late.
 recomputes a different number than it did at `0.10.2`: the corpus replays 30/30 unchanged. What
 changed is which keys a report may carry, and which values one field admits.
 
+- **0.11.0-draft** deposited on 2026-12-23: version DOI `10.5281/zenodo.25541158`, concept `10.5281/zenodo.24982254`, archive `EEO-ERS-0.11.0-draft.tar.gz` sha256 `ff038a9715368cd57c78343c677914b4d9da59ce9b129d1bcaa3d844884778f4`.
+
 ## 0.10.2-draft, 2026-12-22 — ERS-13 normative change: the bounds are computed at the effective size
 
 **ERS-13 only.** Found while answering issue #2, not raised by it. The reporter asked whether the
