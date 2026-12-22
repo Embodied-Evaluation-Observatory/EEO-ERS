@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 tests/golden/**/*.tmp
 dist/
+
+# deposit archives are build outputs; the hash is recorded in registry.md
+*-draft.tar.gz
