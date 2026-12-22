@@ -61,13 +61,25 @@ def sha256(rel: str) -> str:
     `--check` depend on how the repository happened to be checked out. Git's own object is the
     thing a reader downloads, so that is what gets hashed.
     """
+    path = ROOT / rel
+    if path.is_symlink() or not path.is_file():
+        top = rel.split("/")[0]
+        raise SystemExit(
+            f"the index carries a non-file entry: {rel}\n"
+            f"  the manifest hashes bytes of blobs; a symlink's blob is the path it points at, and a\n"
+            f"  directory or a submodule has no bytes at all, so none of them can be described here.\n"
+            f"  This is almost always a local artefact that got staged (a virtualenv, a build\n"
+            f"  directory). Remove it from the index, keeping it on disk:\n"
+            f"      git rm -r --cached {top}\n"
+            f"  and ignore it, so the next `git add -A` cannot stage it again."
+        )
     h = hashlib.sha256()
     try:
         blob = subprocess.run(
             ["git", "cat-file", "blob", f":{rel}"], cwd=ROOT, capture_output=True, check=True
         ).stdout
     except (subprocess.CalledProcessError, FileNotFoundError):
-        blob = (ROOT / rel).read_bytes()
+        blob = path.read_bytes()
     for chunk in [blob]:
         h.update(chunk)
     return h.hexdigest()

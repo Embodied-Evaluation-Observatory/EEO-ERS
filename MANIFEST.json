@@ -2,7 +2,7 @@
   "standard": "EEO-ERS",
   "version": "0.10.1-draft",
   "status": "draft",
-  "generated_at_utc": "2026-12-22T07:12:54+00:00",
+  "generated_at_utc": "2026-12-22T08:03:01+00:00",
   "license": {
     "text": "CC-BY-4.0 (LICENSE-CC-BY-4.0.txt)",
     "code": "Apache-2.0 (LICENSE-APACHE-2.0.txt)"
@@ -133,7 +133,7 @@
     "tests/run_fixture.sh": "e1458d249adc40207a78e5bd09583cb2c8f64ad47317f8bb62d6f31b67b10966",
     "tests/test_grid_arithmetic.py": "7848c8cf47e54f9ab6bd8df2282460eb29e2b40b78d0d53268a0ff81eb81a208",
     "tools/gen_counts.py": "9d392b321722d5d2d907c71b305eaf07095c3a00a991d3b6127065aa5a4a2ba2",
-    "tools/gen_manifest.py": "f33b2842f4b3b94fbe80c4540ef13b00eb04e3d25d9b884b9dcd453366ed5b69",
+    "tools/gen_manifest.py": "c63cc8cc621aef6e6906c6fed0911801a3c1ce72bf538473917aa35ae81c7d3f",
     "tools/gen_matrix.py": "0539403032a21659d3acf8331f72a731e4000a2107304501e27b8b995d628344",
     "tools/record_deposit.py": "0d0ed2063591dff384473d9b163d428c7b3f940b96df7ab784fab58cfbc8a2f4",
     "tools/validate.py": "8f3678ef110b017e75ba9c261e1e913f901f749e1a931b7b4554742c4d07f2af"
