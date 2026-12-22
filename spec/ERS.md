@@ -1,6 +1,6 @@
 # EEO-ERS — Reporting Standard for Real-Robot VLA Benchmarks
 
-**Version** 0.10.2-draft · **Status** draft for public comment · **Normative**
+**Version** 0.11.0-draft · **Status** draft for public comment · **Normative**
 
 **Editor** Embodied Evaluation Observatory · **Supersedes** the draft clauses in
 Appendix A of the EEO technical report, revision 7.2 (that appendix is now the informative
@@ -81,7 +81,10 @@ is reported as the composite's.
 **Fields.** `triple.trial_unit`, `triple.cluster_unit`, `triple.cell`, `triple.estimand`,
 `triple.estimand_form`, `triple.clock.tau_s`, `triple.clock.event`,
 `triple.booking.failure`, `triple.booking.censoring`, `triple.single_cluster_per_cell`,
-`triple.attribution` (`composite`, or `component:<id>`).
+`triple.attribution` (`composite`, or `component:<id>`). All eleven are declared in
+`schema/ers-report.schema.json`; `triple.attribution` was named here and missing there until
+0.11, and the open object accepted it by accident — see ERS-0 §0.7 on why an object may no
+longer be open.
 
 **Verification (declared).** The validator checks that all nine triple fields are present,
 and that the estimand names one of the two forms whenever cluster size can be informative
@@ -92,6 +95,17 @@ way: `component:<id>` obliges an ablation that names the same component, and a c
 without one fails. Absent the field, the claim is read as the composite's, which is the
 conservative reading — a gain recorded for a system that gained it is right whichever part
 earned it.
+
+**Which values the field admits, and which rule says so.** `attribution` is `composite` or
+`component:<id>`, and until 0.11 the validator enforced something narrower than the schema
+stated: it inspected the string only when it began with `component`, so `whole-system` and
+`Component:arm` were accepted, and the schema — open at the time — admitted any string at all.
+Declaring the field (defect D4) makes the schema say what this clause says, and the acceptance
+consequence is recorded as row 16 of `spec/closure-impact.md` rather than assumed away: a report
+writing `whole-system` is accepted at `0.10.2-draft` and rejected here. The rule that fires now
+is `R-SCHEMA`, not `R-1.4` — the value fails the declared shape before the attribution check
+reads it. Same verdict, different rule ID, and a reader diffing rule IDs between the two
+versions is owed that sentence.
 
 **The mechanical gate.** The gate is on the structure, not on the spelling of two strings.
 `cell == cluster_unit` is only a proxy: a `(policy, task)` cell whose cluster unit is `task`
@@ -171,6 +185,24 @@ built around.
 
 A report whose `n_eff` equals `J/deff` fails on unit grounds even if every other number is
 right — that is the error this clause exists to catch.
+
+**What `deff` is exact for.** `deff` is the variance ratio for a **mean or a proportion** —
+for the rate this clause is about — and for nothing else. It is not the design effect of a
+distributional distance: a KS statistic, an MMD, an effective-rank difference have no `deff`
+of this form, and `n_eff` is not their sample size. Nor is `n_eff` the size of one cluster:
+it is the number of independent trials the reported rate is worth, which is why it may exceed
+`k` and may not exceed `N`. ERS-13 computes its bounds at `n_eff` on the strength of this
+paragraph, so the paragraph has to exist here rather than be assumed there.
+
+**What passing this clause means.** That the reported chain is the chain of the counts the
+report published, and that the reported `ρ` is within `0.01` of the one those counts imply. It
+is not a statistical guarantee about `ρ̂`. A cluster-size distribution with one cluster holding
+most of the trials, a cluster table that is honest and unrepresentative, a design effect that
+is right for the wrong reason — all pass, because this clause checks the arithmetic a reader
+can redo, not the design the arithmetic came from. Nothing here requires `N/k` to be roughly
+constant; a report may say so and be more informative, and a report that says nothing about it
+is still conforming. A verified check read as a proof is worse than an attested claim, and the
+sentence exists to stop that reading.
 
 **Averaging across strata.** When a figure pools strata, the report MUST state the pooling
 rule. A variance ratio of summed mean squares
@@ -440,6 +472,21 @@ renumbered. A new requirement takes the next free number; a retired one keeps it
 and moves to `spec/retired/` with a pointer. Cross-references in papers, issues and pull
 requests therefore remain valid forever, which is the point of numbering anything.
 
+**Version numbers.** Each release states its class — patch, minor, or later major — on the
+line of `CHANGELOG.md` that names the clauses it touches, and the class is the one ERS-0 §0.8
+defines by what a release does to the acceptance set: a patch leaves it unchanged and proves
+that by replay, a minor changes it and prints the impacted objects with a witness for each. The
+distinction is measured, not editorial — `tools/acceptance_delta.py` computes it against a
+named base revision — and a release whose measured delta contradicts its stated class does not
+ship.
+
+**Statements about other clauses.** A sentence saying what another clause requires MUST be
+written in that clause. Where a cross-reference cannot be avoided it names the clause ID and
+stops; it does not paraphrase the content, because a paraphrase cannot be resolved, and a
+reader has no way to tell a faithful one from an invented one. `tools/ref_lint.py` resolves
+every clause, rule and section ID in this tree and fails on a dangling one — it cannot see a
+paraphrase, which is precisely why the previous sentence forbids writing one.
+
 **Rungs.** All four.
 
 ---
@@ -450,8 +497,8 @@ requests therefore remain valid forever, which is the point of numbering anythin
 judge — a model, a classifier, or a script that maps artifacts to a verdict — the report MUST
 publish a calibration table for each such judge: the reference it was measured against, the
 labelled cases as a bound artifact, the 2×2 confusion counts, chance-corrected agreement `κ`
-with a 95 % interval **and that interval's width**, raw agreement, and the two one-sided error
-rates. The reference MUST be human: either a person labelled each case, or a person adjudicated
+— **Cohen's `κ`**, the one variant four counts determine — with a 95 % interval **and that
+interval's width**, raw agreement, and the two one-sided error rates. The reference MUST be human: either a person labelled each case, or a person adjudicated
 model-produced labels, in which case the adjudication protocol MUST be printed. A judge whose
 reference is missing, or is another model's output with nobody over it, MUST NOT carry a
 headline. Where the calibration set was labelled by more than one person, human–human `κ` MUST
@@ -470,16 +517,47 @@ own labels fails, because a summary of labels is not a claim beside them. Everyt
 function of the four counts and is recomputed: `n = tp+fp+tn+fn`; raw agreement `(tp+tn)/n`;
 `κ` from the two margins; the interval must bracket `κ`, and the printed width must equal
 `upper − lower`. A table with any empty cell fails: with a zero margin the interval is not
-estimable and `κ` is undefined at one end. A judge that clears all of this but names a non-human
+estimable and `κ` is undefined at one end. The recomputations are compared within `0.001` — the
+tolerance is printed here because it decides acceptance, and because a report should not have to
+discover a threshold by failing it. A judge that clears all of this but names a non-human
 reference fails on `R-11.2`. Human–human `κ` is required; a judge scoring above the human
 ceiling is a **warning**, not a failure — when a judge beats its own label set, the labels are
 what needs re-reading.
 
+**What the width check absorbs, and what it does not.** `R-11.7c` lets the printed width
+differ from `upper − lower` by `0.002`, which is the room that reparsing two printed numbers
+needs and nothing more. Rounding is a larger error than that: two-decimal rounding moves each
+endpoint by at most `0.005`, so a width rounded from unrounded endpoints can differ by up to
+`0.005`, and this section's own example at `n = 350` does — `0.097942` prints as `0.10`, a
+difference of `0.002058`. The interval and its width are therefore printed at the same
+precision: with both at two decimals the difference is a number those two decimals can express,
+and only parsing noise remains; four-decimal endpoints beside a two-decimal width fail
+`R-11.7c`, correctly, because the two would then describe different intervals. The 0.10.2 text
+said the opposite — †"within 0.002, so a width printed to two decimals passes" — and its own
+fixture refutes it; that is defect D5, and the repair is this paragraph, not the tolerance.
+Widening the tolerance would change which reports pass, which is a minor version and not an
+edit.
+
 **Why the width is printed, and why no `κ ≥ 0.6` threshold.** `κ` without its interval is a
-number whose precision the reader cannot see: at `n = 350` the interval is about 0.07 wide and
-decides something; at `n = 30` it is about 0.34 wide and decides nothing. Printing the width is
-the same move as printing `attainable_max` in ERS-6 — the report shows the resolution it
-actually has, instead of being held to a threshold that a large enough `n` would buy. A fixed
+number whose precision the reader cannot see. The interval this paragraph has in mind is the
+large-sample normal interval at fixed margins: with `p_o` the raw agreement and `p_e` the chance
+agreement the two margins imply,
+
+> `SE(κ) ≈ √[ p_o (1 − p_o) / (n (1 − p_e)²) ]`, 95 % interval `κ ± 1.96·SE`,
+
+printed to two decimals, half-up, the rule ERS-6 states for `rate`. At `n = 350` with this
+section's fixture (`p_o = 0.943`, `p_e = 0.504`) that is `0.10` wide and decides something; at
+`n = 30` it is `0.33` wide and decides nothing. The two numbers come from that one expression so
+that a reader holding `(p_o, p_e, n)` can reproduce them; a figure whose method is not printed
+is a figure nobody can check, which is the failure this paragraph had until 0.11, when it
+printed `0.07` for the first of them and contradicted its own example. The clause does not
+*require* this interval: `R-11.7` asks that the printed interval bracket `κ` and `R-11.7c` that
+its printed width equal `upper − lower`, whatever method the report used, so a bootstrap
+interval conforms. What is required is that a width is printed and belongs to the interval it
+is printed beside; the normal approximation is the illustration, and it is labelled as one.
+Printing the width is the same move as printing `attainable_max` in ERS-6 — the report shows
+the resolution it actually has, instead of being held to a threshold that a large enough `n`
+would buy. A fixed
 acceptance line (`κ ≥ 0.6`, `≥ 0.8`) would be a target to optimise rather than a description of
 the calibration, and it would move the argument from "is this judge's agreement measurable" to
 "is this judge's `κ` above the line", which the line cannot answer.
@@ -631,8 +709,10 @@ success buy the mark.
 **Exact, and where that word stops.** The bound is the Clopper–Pearson limit inverted at
 `(x_bound, n_bound)`, which is exact for independent Bernoulli trials. Under clustering it is not:
 `n_bound = N/deff` is a variance-matched approximation, and the coverage of a bound computed there
-is not controlled at 95 % in finite samples — the same kind of statement ERS-2 makes when it calls
-`deff` exact for a mean and not for a distributional distance. What this clause needs is that the
+is not controlled at 95 % in finite samples. ERS-2 says what `deff` is exact for, in one sentence —
+"`deff` is the variance ratio for a **mean or a proportion** — for the rate this clause is about —
+and for nothing else" — and this clause inherits that restriction rather than restating it. What
+this clause needs is that the
 bound be computed at the size the report itself claims, in one family, so that the printed number
 and the mark cannot disagree. It does not need, and does not claim, exact coverage under dependence.
 
@@ -715,5 +795,12 @@ numbers checkable, which is a weaker and more useful promise.
 The 0.9 series is a draft published for comment. It becomes 1.0 when at least one external
 organisation has adopted a clause in a public release, or when the draft has drawn a
 substantive public review; before then, the README and the release tag both say `draft`.
-Changes inside 0.9 are listed in `CHANGELOG.md`; clause text is amended in place only
+Changes inside the series are listed in `CHANGELOG.md`; clause text is amended in place only
 while the series is draft, and only with the amendment recorded against the clause ID.
+
+Each release states whether it is a patch or a minor version, by the test in ERS-0 §0.8: a
+patch leaves the acceptance set unchanged and proves it by replaying the corpus and the closure
+probes under both validators; a minor changes the acceptance set and prints the list of objects
+it changed, with a witness for each. The measured delta is produced by
+`tools/acceptance_delta.py` and published as `spec/closure-impact.md`; a release whose stated
+class contradicts its measured delta does not ship.

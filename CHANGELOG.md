@@ -5,6 +5,191 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
+## 0.11.0-draft, 2026-12-22 — minor version: closure as a rule, and the rule that decides what a version is
+
+**Class: minor.** The acceptance set changes. Sixteen rows: fifteen objects that a report could
+carry unnamed keys in are closed, and one field's admitted values are tightened. A report that
+passes at `0.10.2-draft` and writes an extra key in any of the fifteen fails here; a report that
+writes `attribution: "whole-system"` fails here too, and that second row is not a closure and no
+closure map could see it. The list is generated from the schema pair — `spec/closure-impact.md`,
+one row per pointer — and each row carries a witness: a probe accepted by the `0.10.2` validator
+and rejected by this one at the path the row names, or, for the field row, a value the old
+validator accepted and this one rejects.
+
+**The proof is structural; the replays are evidence.** The verification surface — the schema with
+its annotations stripped, plus the validator's hash — differs from `0.10.2-draft` in exactly
+sixteen hunks, and each of the sixteen maps to a row. That is a statement about a finite object,
+and it is decidable. The corpus replay (30 of 30, same verdicts, same clauses, same rule IDs) and
+the probes are measurements on a sample; they are what makes the structural statement believable
+and they are not what establishes it. The distinction is not decoration: closure alone turns out
+to cost nothing today — no fixture changes verdict — while the field row does cost something,
+and a "no fixture moved" argument would have missed it for the same reason it missed D4.
+
+This version also edits `tools/validate.py`, and that edit is not exempt from the paragraph above.
+Its whole content is that every tolerance moved out of the code and into `schema/params.json`,
+which the validator now reads; the numbers themselves are identical, and the parameter check
+compares the numeric constants of the base validator with this one so that "the numbers are
+identical" is a result rather than a claim. A tolerance whose value moved would fail there — the
+schema diff cannot see the code, and a replay on thirty fixtures cannot see a tolerance either,
+which is exactly the reading of a corpus that D4 already cost this project once.
+
+One number in this paragraph needs care so a reader does not misread it: while this work was in
+progress the corpus failed 29 of 30, because closing `triple` exposed the field the schema never
+declared (D4). That was an unpublished intermediate tree. The version published here fails
+nothing that `0.10.2-draft` accepted, except reports carrying a key in one of the sixteen rows.
+
+Six defects and one erratum are recorded, which is more than the two the replies first
+counted. The count is not a formality: `ERS-10`'s second gate is substantive public review, and
+a defect ledger that understates itself is a gate that opens early. Attribution is per item.
+
+1. **No extension policy, and closure with no criterion (defect D1, reported — issue #3).** The
+   schema closed seventeen objects and left eighteen open with nothing but the attention paid at
+   the time: `cells[]` closed, `correlation` open; `judges[]` closed, `type1[]` open; the root
+   closed, its own `report` child open. The prose never said the schema was closed at all, so a
+   reporter could not tell a declarable key from an undeclarable one, and the two-edit problem
+   behind issue #1 had a second door. **ERS-0 §0.7** now states the rule — an object that
+   enumerates its fields is closed, an object whose contents are named by the artifact it points
+   at is a namespace and stays open (three: `annotation`, `attestations[]`, `clusters[]`) — and
+   `tools/gen_closure.py` refuses to emit a map in which an enumerated object is open.
+   `schema/closure.json` is that map, keyed by JSON Pointer, so `scripts[]`'s object branch is
+   `/properties/artifacts/properties/headline_recompute/properties/scripts/items/oneOf/1` and not
+   the ambiguous `scripts[1]`. The map's census is a rule too, because a census that is not a rule
+   cannot be audited: a data object declares `properties`, has an instance path, and is not inside a
+   conditional branch; everything else that declares `properties` is a non-data node counted apart.
+   It reads thirty-five data objects — thirty-two closed, three open with their reasons written
+   down — and two non-data nodes, `planner`'s `if.not` and `then`. §0.7 also records the trap those
+   two expose: a parent's `additionalProperties: false` cannot see a property declared in its own
+   `then` branch, so a field can be declared where the closed parent forbids it and nothing fails.
+
+2. **The schema never declared a field ERS-1 requires (defect D4, found by the check built in
+   this item).** `triple.attribution` is in ERS-1's field list, in `schema/clauses.json`, and in
+   the validator (`R-1.4`), and it was **not in the schema**. While `triple` was open the key was
+   accepted by accident, so nothing failed and nobody noticed; closing `triple` would have made
+   a field the clause demands impossible to declare — issue #1's failure mode, rebuilt by the
+   repair for issue #3. It is declared here, with the `composite` / `component:<id>` pattern.
+   The mechanism that found it is now permanent: check 1 of `tools/acceptance_delta.py` resolves
+   every field in `schema/clauses.json` against the schema, and on the `0.10.2` tree it reports
+   exactly this one. Two things about this defect are worth more than the fix. It is **old**: ERS-1
+   has required `attribution` since 0.9, so the field was undeclared for two releases, and what
+   kept it invisible was openness itself — the key passed as an anonymous member of an object that
+   admitted anything, so no validator had an opinion and no fixture could dissent. And the fix is
+   itself an acceptance change that the closure map cannot see: declaring the field with the
+   `composite` / `component:<id>` pattern rejects values the old validator passed, which is row 16
+   of the impact list, witnessed by `"whole-system"`. A malformed value now fails `R-SCHEMA`
+   before `R-1.4` — same verdict, different rule ID — and ERS-1 states that precedence, because a
+   reader diffing rule IDs between versions would otherwise see a change that is not one.
+
+3. **ERS-2 did not say the thing ERS-13 said it said (defect D2, found while answering — issue
+   #5, not raised by it).** ERS-13 called its own bounds †"the same kind of statement ERS-2 makes
+   when it calls `deff` exact for a mean and not for a distributional distance". ERS-2 contained
+   no such statement, and the sentence was two days old: added by `0.10.2` itself, in
+   `spec/ERS.md` and in the entry above, never checked against the clause it cites. ERS-2 now
+   says it — `deff` is the variance ratio for a mean or a proportion, not the design effect of a
+   KS statistic or any other distributional distance, and `n_eff` is not the size of one cluster
+   — and it also says what passing the clause does not mean: the arithmetic is checked, the
+   design is not, and a cluster distribution with one cluster holding most of the trials passes.
+   ERS-10 gains the drafting rule that would have prevented the reference: a statement about
+   what another clause requires is written **in that clause**, not paraphrased from a distance.
+
+4. **ERS-11 printed a number that contradicted its own example (defect D3, reported — issue #6;
+   and one erratum).** The width paragraph gave `0.07` at `n = 350` and `0.34` at `n = 30` with
+   no method named, and the two figures are not two points of any one expression: under
+   `SE(κ) ≈ √[p_o(1 − p_o)/(n(1 − p_e)²)]` the section's own fixture (`p_o = 0.943`,
+   `p_e = 0.504`) gives `0.098` and `0.334`. `0.07` is 28.5 % short — a different answer, not a
+   looser one — and `0.34` is a last-digit rounding of `0.334` at two places. Both change:
+   `0.07 → 0.10`, an editorial defect with a falsified figure in normative prose; `0.34 → 0.33`,
+   an erratum of transcription. They are recorded separately because they are different
+   failures. The paragraph now prints the expression, `z = 1.96`, the two-decimal half-up rule
+   ERS-6 states for `rate`, and the name of the approximation — fixed-margin large-sample normal
+   — so the two widths are reproducible from `(p_o, p_e, n)` instead of being asserted. The
+   variant is also named: **Cohen's `κ`**, the one variant four counts determine, which the
+   validator has always recomputed while the clause said only "`κ` from the two margins".
+
+5. **A tolerance that decided acceptance and was printed nowhere (defect D5, found in review of
+   this version; code→clause, same family as D4).** `R-11.7c` compared the printed interval width
+   against `upper − lower` within `0.002`, and no clause said so: the number existed only in
+   `tools/validate.py`. A report could not know when a two-decimal width was legal, and the only
+   prose that described the tolerance described it wrongly — that sentence is corrected where it
+   lives (see the note below), not in this file, because it was never clause text. The repair:
+   ERS-11 prints the tolerance and the condition under which it is the right comparison — the
+   interval and its width at the same precision, since two-decimal rounding moves an endpoint by
+   up to `0.005` — and the parameter moves into `schema/params.json`, where the classifier of a
+   change can see it. The value is untouched; widening it would move the acceptance set, which is
+   a minor version and not a correction. The defect is not editorial: what was missing was an
+   acceptance parameter, not a digit.
+
+6. **A real DOI labelled as the wrong version's (defect D6, found by the check added above, before
+   the tag).** `CITATION.cff` describes each version DOI under the version it belongs to; the bump
+   to 0.11.0 rewrote `0.10.2-draft` to `0.11.0-draft` in that description and left the value alone,
+   so the tag would have shipped a file claiming that `10.5281/zenodo.25524946` — the 0.10.2
+   deposit — is the version DOI of 0.11.0. It resolves, which is worse than an unresolvable one: a
+   reader following it lands on a different tree believing it is this one. `.zenodo.json` carried
+   the same class of staleness one level down, describing 0.10.2's content and pointing
+   `isIdenticalTo` at 0.10.2's tag — a file naming this version and describing the previous one.
+   Both are corrected here; `meta_check.py` is the check that would have caught them, and it fails
+   on the base tree's own claim only if that claim is wrong, which it was not. The defect is
+   bibliographic, not acceptance: no verdict moved, and no number did.
+6. **A version number now means the acceptance set (ERS-0 §0.8, ERS-10).** †"No printed number
+   moves" was the promise the last two releases made, and it is not the one that matters: a
+   closure moves no number and can still fail a report, so a patch that promises numbers is
+   promising the wrong object and can keep its word while breaking it. §0.8 defines the
+   acceptance set, makes a patch the class that leaves it unchanged (proved by corpus and probe
+   replay), makes a minor version the class that changes it (proved by printing the impact list
+   and a witness per row), and requires every release to state its class in this file. Measured
+   by `tools/acceptance_delta.py`, not asserted.
+
+7. **`0.10.2-draft` reclassified, one line, tag untouched.** By §0.8 the `0.10.2` release was a
+   minor version: ERS-13's bounds moved from the operation count to the effective size and a
+   report printing `0.0124` for a 0/240 cell went from accepted to rejected. It was described as
+   a normative change and an "erratum" in turns; the tag is immutable, its number stands, and the
+   classification is recorded here rather than in the reflog. Precedent is not a rule: 0.10.2 got
+   the classification right by argument, which is why the argument is now written down.
+
+**Orphan debt, printed rather than promised.** The reverse coverage check — every declared field
+belongs to a clause — was adopted on a tree that already had gaps, and the gaps are real: the
+clause field tables enumerate objects and not all their leaves. Nineteen fields at this version,
+each an exact path with a reason in `schema/orphans-accepted.json`, each named in the generated
+`spec/closure-impact.md`. Nineteen, not the eighty-two a first count reported: that count compared
+`judges[].confusion.tp` with `judges.confusion.tp` and called the notation a defect, which is the
+same error as a census that counts conditional fragments as objects. Canonicalising both sides
+left nineteen, and two of those were fixed on the spot because the clause prose named them and the
+table did not (`triple.clock.event`, `degenerate.flagged[]`). The ratchet has teeth in both
+directions: a new orphan fails, a stale entry fails, and the list cannot grow without a flag no
+workflow passes. The tag condition is a green ratchet and a printed number, not zero.
+
+**Tooling this version adds, all of it in `tools/` and all of it runnable as one command.**
+`gen_closure.py` emits the map, applies the policy, and counts by the census rule — data objects
+and non-data nodes apart, every open node with its reason. `acceptance_delta.py` checks field
+coverage in both directions, the clause prose against the field table (a field a clause names in
+words and the table omits is invisible to coverage from the other side), the acceptance parameter
+table against both the clause text and the validator's numeric constants, the orphan ratchet, the
+closure policy, the closure delta including objects added and removed, the structural delta of the
+verification surface with a declared witness required for every field hunk, the probes, the field
+witnesses, the corpus replay, and `--history A B`. `schema/params.json` is the one home for every
+number that decides acceptance; the validator reads it and contains no tolerance literal, which is
+what makes D5's class mechanically impossible rather than a matter of care. `ref_lint.py` resolves every clause, rule and section ID against
+this tree and checks every quotation attributed to a clause against clause text other than the
+section quoting it, with an explicit `†` mark for a change log quoting text that has been
+withdrawn and a ledger for the four spans that are not quotations at all. The quotation check is
+the one the earlier draft deleted: it produced fourteen false positives, all from a line wrap
+inside the quotation, and the repair was one whitespace normalisation. Deleting it would have
+left D2's class with no mechanical check on the day ERS-10 made quoting verbatim a rule.
+
+`meta_check.py` compares the claims the deposit metadata makes about a version number with the
+only record of what happened, `registry.md`: the four places the version string appears, the tag
+`.zenodo.json` calls `isIdenticalTo`, and every description reading "version DOI of <version>" —
+a real DOI cited under the wrong version resolves to a different release and reads as if it were
+this one, which is D6 below.
+
+CI runs every one of these on every commit, not only at release — D4 sat in the tree from 0.9 to
+0.11 because nobody ran the check that finds it, not because it could not be found — and
+`RELEASE.md` runs them again before a tag: a tag cannot be moved, so a check that runs afterwards
+is a check that runs too late.
+
+**ERS-11, ERS-2, ERS-10, ERS-1, ERS-0 (§0.7, §0.8), schema, params, tools, CI, RELEASE.md.** No clause
+recomputes a different number than it did at `0.10.2`: the corpus replays 30/30 unchanged. What
+changed is which keys a report may carry, and which values one field admits.
+
 ## 0.10.2-draft, 2026-12-22 — ERS-13 normative change: the bounds are computed at the effective size
 
 **ERS-13 only.** Found while answering issue #2, not raised by it. The reporter asked whether the
@@ -60,6 +245,12 @@ which is exact for independent Bernoulli trials. Under clustering, `n_bound = N/
 variance-matched approximation and coverage is not controlled at 95 % in finite samples. The clause
 now says both: exact at the size, approximate in the size — the same distinction ERS-2 draws when it
 calls `deff` exact for a mean and not for a distributional distance.
+
+> **Correction, 0.11.0 (defect D2).** The clause in the sentence above is false: ERS-2 drew no such
+> distinction in 0.10.2, and this entry and ERS-13 are where the claim first appeared. ERS-2 now
+> says what `deff` is exact for, and ERS-13 quotes it verbatim instead of asserting it from a
+> distance. The sentence is left standing because this entry is the record of what 0.10.2 said; the
+> correction is placed where the error is, not only where the fix is.
 
 **Rules.** `R-13.19` reads the 59-trial limit at `n_bound`, so 240 operations at `deff = 2.4` are 100
 effective trials and the floor is reachable, while the same operations at `deff = 8` are 30 and it is
@@ -396,7 +587,7 @@ C. Without it the check falls back to the branch that, at `R·10⁻ᵈ ≥ 1`, a
 rate — so the exact comparison has to be mandatory at the rungs that have the data, or a
 benchmark can opt out of it by not printing a count.
 
-**ERS-1 (per cell, not all cells).** "Every cell holds one cluster" missed mixed suites: ten
+**ERS-1 (per cell, not all cells).** †"Every cell holds one cluster" missed mixed suites: ten
 cells with one cluster and forty with a hundred do not trigger it, yet those ten per-cell `ρ`s
 are equally unidentifiable. The gate is now per cell and coupled to the estimand: a per-cell
 rate with **any** singleton cell fails; a population average with every cell a singleton is

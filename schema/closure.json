@@ -1,0 +1,474 @@
+{
+ "standard": "EEO-ERS",
+ "version": "0.11.0-draft",
+ "policy": "ERS-0 §0.7: an object that enumerates its fields is closed; an object whose contents are named by the artifact it points at is a namespace and stays open. Identity is the JSON Pointer; the name is an annotation.",
+ "census": "data object = declares properties + has an instance path + not inside if/then/else. Anything else that declares properties is a non-data node and is counted separately — counting the two together is what makes a 35-object census and a 37-object census both look right.",
+ "counts": {
+  "data_objects": 35,
+  "closed": 32,
+  "open": 3,
+  "namespaces": 3,
+  "non_data_nodes": 2
+ },
+ "objects": [
+  {
+   "pointer": "/",
+   "name": "(root)",
+   "clause": "ERS-10",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/annotation",
+   "name": "annotation",
+   "clause": "ERS-7",
+   "kind": "namespace",
+   "closed": false,
+   "instance_path": [
+    "annotation"
+   ],
+   "reason": "namespace: keys are named by the annotation protocol the report prints (ERS-7), not by this schema",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/artifacts",
+   "name": "artifacts",
+   "clause": "ERS-4",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "artifacts"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/artifacts/properties/counts",
+   "name": "artifacts.counts",
+   "clause": "ERS-4",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "artifacts",
+    "counts"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/artifacts/properties/headline_recompute",
+   "name": "artifacts.headline_recompute",
+   "clause": "ERS-5",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "artifacts",
+    "headline_recompute"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/artifacts/properties/headline_recompute/properties/scripts/items/oneOf/1",
+   "name": "artifacts.headline_recompute.scripts[] → oneOf/1 branch",
+   "clause": "ERS-5",
+   "kind": "union-branch",
+   "closed": true,
+   "instance_path": null,
+   "reason": "closed: enumerates its fields",
+   "probe": null
+  },
+  {
+   "pointer": "/properties/artifacts/properties/per_trial",
+   "name": "artifacts.per_trial",
+   "clause": "ERS-4",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "artifacts",
+    "per_trial"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/attestations/items",
+   "name": "attestations[]",
+   "clause": "ERS-3",
+   "kind": "namespace",
+   "closed": false,
+   "instance_path": [
+    "attestations",
+    0
+   ],
+   "reason": "namespace: an attestation is a signed statement in the signer's own format (ERS-3)",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/budget",
+   "name": "budget",
+   "clause": "ERS-9",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "budget"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/budget/properties/rho_source_triple",
+   "name": "budget.rho_source_triple",
+   "clause": "ERS-9",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "budget",
+    "rho_source_triple"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/cells/items",
+   "name": "cells[]",
+   "clause": "ERS-8",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "cells",
+    0
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/clusters/items",
+   "name": "clusters[]",
+   "clause": "ERS-4",
+   "kind": "namespace",
+   "closed": false,
+   "instance_path": [
+    "clusters",
+    0
+   ],
+   "reason": "namespace: one row of the released per-cluster table, whose extra keys are columns of that table (ERS-4)",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/correlation",
+   "name": "correlation",
+   "clause": "ERS-2",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "correlation"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/degenerate",
+   "name": "degenerate",
+   "clause": "ERS-8",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "degenerate"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/judges/items",
+   "name": "judges[]",
+   "clause": "ERS-11",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "judges",
+    0
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/judges/items/properties/confusion",
+   "name": "judges[].confusion",
+   "clause": "ERS-11",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "judges",
+    0,
+    "confusion"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/judges/items/properties/reference_artifact",
+   "name": "judges[].reference_artifact",
+   "clause": "ERS-11",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "judges",
+    0,
+    "reference_artifact"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/planner",
+   "name": "planner",
+   "clause": "ERS-12",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "planner"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/planner/properties/budget_ratio",
+   "name": "planner.budget_ratio",
+   "clause": "ERS-12",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "planner",
+    "budget_ratio"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/planner/properties/modes/items",
+   "name": "planner.modes[]",
+   "clause": "ERS-12",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "planner",
+    "modes",
+    0
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/planner/properties/search",
+   "name": "planner.search",
+   "clause": "ERS-12",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "planner",
+    "search"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/preregistration",
+   "name": "preregistration",
+   "clause": "ERS-3",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "preregistration"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/report",
+   "name": "report",
+   "clause": "ERS-1",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "report"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/report/properties/release",
+   "name": "report.release",
+   "clause": "ERS-1",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "report",
+    "release"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/rung",
+   "name": "rung",
+   "clause": "ERS-9",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "rung"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/stability",
+   "name": "stability",
+   "clause": "ERS-13",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "stability"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/stability/properties/comparisons/items",
+   "name": "stability.comparisons[]",
+   "clause": "ERS-13",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "stability",
+    "comparisons",
+    0
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/stability/properties/diagnostic",
+   "name": "stability.diagnostic",
+   "clause": "ERS-13",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "stability",
+    "diagnostic"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/stability/properties/training",
+   "name": "stability.training",
+   "clause": "ERS-13",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "stability",
+    "training"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/stability/properties/training/properties/exclusions/items",
+   "name": "stability.training.exclusions[]",
+   "clause": "ERS-13",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "stability",
+    "training",
+    "exclusions",
+    0
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/triple",
+   "name": "triple",
+   "clause": "ERS-1",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "triple"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/triple/properties/booking",
+   "name": "triple.booking",
+   "clause": "ERS-1",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "triple",
+    "booking"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/triple/properties/clock",
+   "name": "triple.clock",
+   "clause": "ERS-1",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "triple",
+    "clock"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/type1/items",
+   "name": "type1[]",
+   "clause": "ERS-6",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "type1",
+    0
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  },
+  {
+   "pointer": "/properties/units",
+   "name": "units",
+   "clause": "ERS-2",
+   "kind": "object",
+   "closed": true,
+   "instance_path": [
+    "units"
+   ],
+   "reason": "closed: enumerates its fields",
+   "probe": "instance path"
+  }
+ ],
+ "non_data": [
+  {
+   "pointer": "/properties/planner/allOf/0/if/not",
+   "name": "planner → allOf/0 branch",
+   "clause": "ERS-12",
+   "role": "conditional",
+   "reason": "constrains an object declared elsewhere; not instance data, so not an object and not counted"
+  },
+  {
+   "pointer": "/properties/planner/allOf/0/then",
+   "name": "planner → allOf/0 branch",
+   "clause": "ERS-12",
+   "role": "conditional",
+   "reason": "constrains an object declared elsewhere; not instance data, so not an object and not counted"
+  }
+ ]
+}

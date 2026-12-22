@@ -1,6 +1,6 @@
 # ERS-0 — Terms
 
-**Version** EEO-ERS 0.10.2-draft · **Status** draft for public comment · **Normative**
+**Version** EEO-ERS 0.11.0-draft · **Status** draft for public comment · **Normative**
 
 This section is normative. Every other clause in the standard uses these words with
 exactly the meanings given here, and a report that uses them differently is not
@@ -176,3 +176,168 @@ be checked; a design built on an envelope can.
 - **"trials per cell"** for an operation count — say operations, and say clusters.
 - **"n_eff ≤ k"** — the inequality is the other way; see §0.5 and `spec/rungs.md`.
 - **"significant"** without the null calibration of ERS-6.
+
+## 0.7 Schema closure and extension
+
+**Closed object** — an object that enumerates its fields. Its schema sets
+`additionalProperties: false`, and a report MUST NOT carry a key there that the schema does
+not name. The failure is `R-SCHEMA`, and it names the path (`triple`, `judges/0/confusion`,
+`cells/3`): an unknown key is not a warning and not a note.
+
+**Namespace** — an object whose contents are named by the artifact it points at rather than
+by this standard, and which therefore stays open. There are three: `annotation`, whose keys
+are named by the annotation protocol the report prints (ERS-7); `attestations[]`, where each
+entry is a signed statement in the signer's own format (ERS-3); and `clusters[]`, one row of
+the released per-cluster table, whose extra keys are columns of that table (ERS-4). Being a
+namespace is a property of those three objects and of nothing else; an object is not opened
+because its fields seemed likely to grow.
+
+**The rule, and why it is a rule.** Closure follows from what an object *is*, not from the
+attention it received when the schema was written. Before 0.11 the schema closed seventeen
+objects and left eighteen open with no criterion between them: `cells[]` was closed while
+`correlation` was open, `judges[]` closed while `type1[]` was open, the root closed while its
+own `report` child was open. A reporter reading it could not tell which keys were declarable,
+and the answer was "whichever I happened to think of". The map is now generated —
+`schema/closure.json` from `tools/gen_closure.py` — and the generator refuses to produce a map
+in which an object that enumerates fields is open. A new object therefore arrives closed, or
+it arrives with its name on the namespace list and a reason there.
+
+**What counts as an object.** The map is only as good as its census, so the census is a rule
+too: a **data object** is a schema node that declares `properties`, is reachable in instance
+space, and is not inside an `if`/`then`/`else` branch. Anything else that declares `properties`
+is a **non-data node** and is listed and counted apart — today two, `planner`'s `allOf[0].if.not`
+and `planner`'s `allOf[0].then`, each of which constrains an object declared elsewhere. The
+distinction is not bookkeeping. Counting the two together is how a census of thirty-five objects
+and a census of thirty-seven both look right, and the difference of two is exactly the sort of
+number a reader has no way to audit. As of this version the map reads thirty-five data objects,
+thirty-two closed and three open, and two non-data nodes. Every open node carries its reason, so
+five is not a number someone counted but a consequence of the policy read off the tree.
+
+**The trap the non-data list exposes.** `additionalProperties: false` on a parent does not see a
+property declared in that parent's `then` branch. A schema can therefore declare a field in a
+place where the closed parent forbids it, and nothing fails: not the validator, which reads the
+instance, and not a reviewer, who reads the parent. Two rules follow. A conditional branch may
+restate constraints on fields the parent declares and MUST NOT introduce one; a field is declared
+on the object, and the condition narrows it. And the non-data list is what makes the shape
+visible, which is why it is part of the generated map rather than a footnote about the generator.
+
+**Extension.** There is no provisional namespace, no `x-` field by which a report may carry
+what this version does not name, and no `extensions` object. A field the standard does not
+declare is a field a third party cannot check, and a key that any report may add is a key no
+report is accountable for. A field is added by a **minor** release (§0.8), declared in the
+schema with its `x-ers-clause`, and named in that clause's field list in the same change —
+the clause and the schema move together or the change does not land. Until then a proposed
+field waits in the issue tracker; proposing one is not a way of having it.
+
+**Coverage is checked, both ways round.** Every field a clause lists in `schema/clauses.json`
+must be declared by the schema, and every field the schema declares must belong to a clause
+(`tools/acceptance_delta.py`, checks 1 and 2). The first direction exists because closure found
+the case it is for: ERS-1 has required `triple.attribution` since 0.9, the validator reads it,
+and the schema never declared it — while `triple` was open that key was accepted by accident,
+and closing it would have made a field the clause requires impossible to declare, which is the
+failure this standard spent 0.10.1 repairing. The second direction is its mirror: a declared
+field no clause owns is a field no clause checks, and it is what a namespace is for saying out
+loud. It is scoped to objects whose clause enumerates fields — an object whose clause names the
+object and not its fields is owned at object level — and it is adopted on a tree that already
+had orphans, which `schema/orphans-accepted.json` records as debt; the gate fails on a **new**
+orphan, so the list can only shrink.
+
+**Acceptance parameters have one home.** Every number that decides whether a report passes —
+each tolerance, each epsilon, each threshold — is in `schema/params.json`, and the validator reads
+them from there and contains none of them. The rule is not tidiness. A tolerance that lives only
+in code is a rule a conforming report cannot read, and a paragraph explaining it will explain it
+from memory: defect D5 is exactly that, `R-11.7c`'s `0.002` appearing in no clause while the
+release rationale described its effect wrongly. So the table carries each parameter with its
+clause and rule, and `printed: true` obliges the clause text to contain the value — checked by
+`acceptance_delta.py`, not left to review. A parameter that is deliberately not printed carries
+its reason in the table instead. A check that adds a tolerance without a table row cannot pass,
+because the source is scanned for numeric literals where a tolerance would go.
+
+**Debt is capped, not waved away.** The reverse coverage check was adopted on a tree that already
+had fields no clause enumerates. They are recorded one exact path at a time in
+`schema/orphans-accepted.json`, with a reason each, and the gate has three teeth: a path that is
+not in the list fails, a listed path that is no longer an orphan fails, and the list cannot grow
+without an explicit flag that no workflow passes. Nineteen at this version, printed in
+`spec/closure-impact.md` and in the change log. The point of the ratchet is that the debt's
+trajectory is public. Zero was never the condition — a version that demanded a perfect world
+would never ship, and one that demanded nothing would never notice.
+
+**Identity is the pointer.** An object is named by its JSON Pointer into the schema document,
+and its human name is an annotation. `scripts[]` is heterogeneous — an item is a string or a
+`{path, sha256}` object — so "the object branch of `scripts[]`" has two readings as a sentence
+and one as a pointer: `/properties/artifacts/properties/headline_recompute/properties/scripts/
+items/oneOf/1`. A sentence can be argued with; a pointer either resolves or it does not.
+
+## 0.8 The acceptance set, and what a version number promises
+
+**Acceptance set** — the set of conformance reports that the validator accepts at a given
+version of this standard: every report whose verdict is `ACCEPTED` under that version's
+schema and checks.
+
+The set is the object a version number is about. Numbers are not: a version can move every
+figure a report prints and leave the acceptance set alone (a rule that changes what a number
+must *equal* changes the report, and the report either recomputes or it does not) — and a
+version can leave every number untouched while forbidding a key that was legal the day
+before. Both happen, and they are not the same kind of event, so the version number
+distinguishes them by this test and no other:
+
+- **Patch** — the acceptance set does not change. The obligation is a **structural** one,
+  because that is the only one that can be discharged: the verification surface — the schema
+  with its annotations stripped (`description`, `title`, `examples`, `$comment`, `default`, and
+  `x-` keys) and the rule code of the validator — MUST be identical to the version it patches.
+  Identical surface, identical acceptance set, by construction. A replay is carried as well, but
+  as **evidence**, not as the proof: a corpus is finite, and a finite corpus can only show that
+  the difference is empty on the corpus. This version's own defect D4 is the demonstration — one
+  class of acceptance change sat inside the corpus for two releases and the thirtieth fixture
+  could not have caught it, because it already failed for another reason.
+  A change that touches the verification surface and wants to be called a patch is a minor
+  version. Equivalence arguments are not accepted in their place: in general they are
+  undecidable, and a promise that cannot be decided is not a promise.
+- **Minor** — the acceptance set changes. The obligation is a **row per hunk**: every difference
+  in the verification surface maps to one line of the impact list, naming the object or field by
+  JSON Pointer, with a witness — a report the old version accepts and the new one rejects, at the
+  path the row names. The closure delta is the special case of this, not the whole of it: closing
+  fifteen objects produces fifteen hunks of one kind, and tightening a field's value shape
+  produces a sixteenth of another, which no closure map can see. The list is generated from the
+  schema pair (`tools/acceptance_delta.py --write-doc`), so a minor version whose list is shorter
+  than its delta cannot be written by hand into looking complete. The impact list MUST also
+  report objects **added** and **removed**, and objects reopened: "no object was reopened" does
+  not cover "an object appeared".
+- **Major** — reserved for 1.0 and for retirement of a clause; not used in the draft series.
+
+**Every release states its class** in `CHANGELOG.md`, on the line that names its clauses. A
+version that changes the acceptance set and calls itself a patch is a mis-declaration, and
+the mis-declaration is the defect, not the change.
+
+**Classified after the fact.** 0.10.2 changed the acceptance set — ERS-13's bounds moved from
+the operation count to the effective size, and a report that printed `0.0124` for a 0/240 cell
+went from accepted to rejected — so by this section it is a minor version, not a patch. Its
+tag is immutable and its number stands; the classification is recorded in this version's change
+log, in one line, and the tag keeps the name it was given. Writing the rule down is what makes
+that line possible: a series that classifies by precedent has to keep the precedent in its
+head, which is how `0.10.2` came to be called an erratum for a day.
+
+**The checks.** `tools/acceptance_delta.py --all` measures the delta against a named base
+revision: field coverage in both directions, prose against the field table, the acceptance
+parameter table against the clause text and against the validator's source, the orphan ratchet in
+both directions, the closure policy and its census, the closure delta with additions and
+removals, the structural delta of the verification surface with a declared witness for every
+field hunk, the probes, the field witnesses — values the base accepts and this version rejects —
+and the corpus replay.
+
+**Where a validator change is explained rather than replayed.** A release may touch
+`tools/validate.py` and still be neutral, but not by assertion. The parameter check compares the
+numeric constants of the base validator with this one: every number that left the code must be a
+row of the table, and every number that appeared must have come from somewhere. A tolerance whose
+value moved is not an explanation and fails there, which is where a silent acceptance change would
+otherwise hide — the structural delta of the schema cannot see the code. `--history A B` compares the closure maps at
+two revisions, so "closure did not move between 0.10.0 and 0.10.2" is a product rather than a
+sentence. `spec/closure-impact.md` is that tool's output, so the published list and the measured
+delta are the same object.
+
+**What the replay is worth, stated once.** A replay of *n* cases shows the difference is empty on
+*n* cases. It is the right check for collateral damage and the wrong one for equality, and the
+distinction is not pedantic here: the sentence this section replaced — "the corpus and the probes
+together must show an empty difference" — described a measurement as a proof, which is the same
+misreading of a check that ERS-2 spends a paragraph forbidding. The proof is the structural one;
+the replay is what makes the proof believable.

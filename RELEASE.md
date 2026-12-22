@@ -1,7 +1,53 @@
 # Release process — tags, DOIs, and the 1.0 gate
 
-**Status: draft series 0.9.** While the series is draft, the README header, `VERSION`,
+**Status: draft series 0.x.** While the series is draft, the README header, `VERSION`,
 `CITATION.cff` and every tag carry `draft`. Nothing in this file changes that.
+
+## 0. Before the tag: the acceptance gate
+
+A tag cannot be moved, so every check that would have caught a defect afterwards runs
+before it. All of these must pass on the commit being tagged, and the output of the third
+is what the release notes quote:
+
+```bash
+bash tests/run_fixture.sh              # corpus: verdicts, clauses, rule IDs
+python3 tools/ref_lint.py              # IDs resolve; quotations attributed to a clause are verbatim
+python3 tools/gen_closure.py --check   # the closure map matches the schema, the policy and its census
+python3 tools/acceptance_delta.py --all --write-doc spec/closure-impact.md
+                                       # coverage both ways, prose against the field table,
+                                       # acceptance parameters against clause text and against the
+                                       # validator's constants, the orphan ratchet, closure policy
+                                       # and delta with added/removed, structural delta of the
+                                       # verification surface, probes, field witnesses, replay
+python3 tools/meta_check.py          # VERSION, .zenodo.json, CITATION.cff and the README status line
+                                     # describe this version, its tag, and no DOI it cannot have yet
+python3 tools/gen_matrix.py && python3 tools/gen_counts.py
+python3 tools/gen_manifest.py --check  # MANIFEST hashes the index: git add first
+git diff --exit-code                   # a generated file that changed is a file to commit
+```
+
+The last command is not a formality. `spec/closure-impact.md`, `spec/matrix.md`, the counts
+and `MANIFEST.json` are all generated, so a clean tree after regeneration is the evidence
+that the published list and the measured delta are the same object — ERS-0 §0.8 asks for
+exactly that, and a hand-written impact list is what the generator replaces.
+
+The gate is also the check the release class leans on. A **patch** needs a verification surface
+identical to the version it patches — the schema with annotations stripped, byte for byte, and
+an unchanged `tools/validate.py`; the corpus replay is carried as evidence and is not what makes
+the claim. A **minor** version needs every hunk of that surface mapped to a row of
+`spec/closure-impact.md` with a witness, and `acceptance_delta.py` fails on an unwitnessed hunk,
+which is how the sixteenth row of this release (a field's value shape, invisible to any closure
+map) got written down instead of argued.
+
+Two of those checks are ratchets rather than gates, and they fail in the direction a gate usually
+does not: a tolerance that appears in `tools/validate.py` without a row in `schema/params.json`
+fails, and so does an orphan ledger entry that has been fixed but not removed. Both are printed
+with the version — the debt count is in `spec/closure-impact.md` — because a number that only goes
+down is worth watching, and a number nobody prints is not.
+
+`acceptance_delta.py` measures against `--base-rev` (default `v0.10.2-draft`). Bump that
+default, and the `.zenodo.json` / `CITATION.cff` DOI fields, only after the tag exists and
+the deposit is recorded.
 
 ## 1. Tag
 
@@ -125,7 +171,7 @@ otherwise silently follow it.
 clause in a public release, **or** the draft has drawn a substantive public review (an issue
 or a paper that engages with the clause text, not a mention). Until then:
 
-- `VERSION` stays `0.9.x-draft`;
+- `VERSION` stays inside the 0.x draft series;
 - the README header says `draft`;
 - the registry lists adoptions and implementations only, and carries no record of correspondence;
 - the clause text may be amended in place, recorded against the clause ID in

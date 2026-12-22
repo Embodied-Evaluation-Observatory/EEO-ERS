@@ -5,7 +5,7 @@ abstract: "Thirteen clauses, four compliance rungs and a validator for the repor
 type: "standard"
 authors:
   - name: "Embodied Evaluation Observatory"
-version: "0.10.2-draft"
+version: "0.11.0-draft"
 date-released: "2026-12-22"
 license: "CC-BY-4.0"
 keywords:
@@ -21,7 +21,7 @@ identifiers:
     description: "concept DOI; resolves to the latest version"
   - type: "doi"
     value: "10.5281/zenodo.25524946"
-    description: "version DOI of 0.10.2-draft (the last deposited version)"
+    description: "version DOI of 0.10.2-draft, the last deposited version; a version DOI is minted after its tag, so 0.11.0-draft carries none here"
   - type: "doi"
     value: "10.5281/zenodo.25508145"
     description: "version DOI of 0.10.1-draft; cite this one for a report that printed the ERS-13 bounds at the operation count"

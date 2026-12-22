@@ -1,5 +1,7 @@
 name: validate
 on: [push, pull_request]
+# Every check runs on every commit, not only at release. D4 sat in the tree from 0.9 to 0.11
+# because the check that finds it never ran, not because it could not.
 jobs:
   fixture:
     runs-on: ubuntu-latest
@@ -11,4 +13,13 @@ jobs:
       - run: pip install jsonschema
       - run: bash tests/run_fixture.sh
       - run: python3 tools/gen_matrix.py && git diff --exit-code spec/matrix.md
+      # IDs resolve; a quotation attributed to a clause is verbatim, whitespace normalised.
+      - run: python3 tools/ref_lint.py
+      # The closure map matches the schema, the policy, and a census that adds up.
+      - run: python3 tools/gen_closure.py --check
+      # Coverage in both directions, closure delta with added/removed, the structural delta of
+      # the verification surface, the probes, the field witnesses, the corpus replay.
+      - run: python3 tools/acceptance_delta.py --all
+      # The deposit metadata names this version, its tag, and no DOI it cannot have yet.
+      - run: python3 tools/meta_check.py
       - run: python3 tools/gen_manifest.py --check

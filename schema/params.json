@@ -1,0 +1,109 @@
+{
+ "standard": "EEO-ERS",
+ "version": "0.11.0-draft",
+ "note": "Acceptance parameters: every number that decides whether a report passes, in one table. The validator reads them from here and hardcodes none, so a tolerance cannot exist in code and be missing from the standard — defect D5 was exactly that. printed=true obliges the clause text to contain the value and is checked; printed=false obliges a written reason in why_unprinted, which is reviewed rather than judged mechanically. A parameter with neither cannot enter: tools/acceptance_delta.py fails.",
+ "parameters": [
+  {
+   "id": "ers2.rho_tolerance",
+   "value": 0.01,
+   "unit": "absolute",
+   "clause": "ERS-2",
+   "rule": "R-2.7",
+   "printed": true
+  },
+  {
+   "id": "ers2.k_min",
+   "value": 2,
+   "unit": "count",
+   "clause": "ERS-2",
+   "rule": "R-2.5",
+   "printed": false,
+   "why_unprinted": "ERS-2 states the condition in words — a single cluster per cell cannot support a per-cell design effect — and this is its arithmetic form: rho needs at least two clusters to exist at all"
+  },
+  {
+   "id": "rounding.tolerance",
+   "value": 0.005,
+   "unit": "absolute",
+   "clause": "ERS-6",
+   "rule": "R-6.4",
+   "printed": false,
+   "why_unprinted": "ERS-6 states the rule as half a unit in the last published digit, which is the rule at any precision; 0.005 is that rule evaluated at two places"
+  },
+  {
+   "id": "rounding.tie_fraction",
+   "value": 0.0005,
+   "unit": "fraction of magnitude",
+   "clause": "ERS-6",
+   "rule": "R-6.4",
+   "printed": false,
+   "why_unprinted": "the same rule expressed relative to the magnitude, for numbers whose last digit varies; arithmetic of the printed rule, not a second tolerance"
+  },
+  {
+   "id": "kappa.recompute",
+   "value": 0.001,
+   "unit": "absolute",
+   "clause": "ERS-11",
+   "rule": "R-11.5, R-11.6, R-11.8, R-11.10",
+   "printed": true
+  },
+  {
+   "id": "kappa.width",
+   "value": 0.002,
+   "unit": "absolute",
+   "clause": "ERS-11",
+   "rule": "R-11.7c",
+   "printed": true
+  },
+  {
+   "id": "claims.ratio_tolerance",
+   "value": 0.01,
+   "unit": "relative and absolute",
+   "clause": "ERS-6",
+   "rule": "R-6.x",
+   "printed": false,
+   "why_unprinted": "the rule is an identity — the printed ratio is base/used — and this is float slack on a quotient, not a judgement a report can fail on its own"
+  },
+  {
+   "id": "headline.recompute",
+   "value": 0.005,
+   "unit": "absolute",
+   "clause": "ERS-13",
+   "rule": "R-5.x",
+   "printed": true
+  },
+  {
+   "id": "epsilon.exact",
+   "value": 1e-09,
+   "unit": "absolute",
+   "clause": "ERS-6",
+   "rule": "R-6.2",
+   "printed": false,
+   "why_unprinted": "comparisons that are exact in principle and computed in floating point; testing the arithmetic, not the report"
+  },
+  {
+   "id": "epsilon.attainable",
+   "value": 1e-06,
+   "unit": "absolute",
+   "clause": "ERS-6",
+   "rule": "R-6.4b",
+   "printed": false,
+   "why_unprinted": "attainable_max against its closed form, whose own rounding is coarser"
+  },
+  {
+   "id": "ers13.floor",
+   "value": 0.95,
+   "unit": "one-sided level",
+   "clause": "ERS-13",
+   "rule": "R-13.x",
+   "printed": true
+  },
+  {
+   "id": "ers13.floor_min_n",
+   "value": 59,
+   "unit": "count",
+   "clause": "ERS-13",
+   "rule": "R-13.x",
+   "printed": true
+  }
+ ]
+}

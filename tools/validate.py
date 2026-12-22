@@ -51,9 +51,27 @@ class MissingDependency(RuntimeError):
 CLAUSES = json.loads((ROOT / "schema/clauses.json").read_text())
 ROOT_CLAUSE = CLAUSES.get("schema_root_clause", {})
 
-RHO_TOL = 0.01           # absolute, report vs recomputation
-ROUND_TOL = 0.005        # absolute in the last published digit; internal consistency
-K_MIN = 2                # below this, rho is undefined rather than small
+# Every number that decides whether a report passes lives in schema/params.json, not here. A
+# tolerance hardcoded in this file is a rule the standard may not print, and defect D5 was exactly
+# that: R-11.7c compared a width within 0.002 and no clause said so, so a report could not know
+# when a two-decimal width was legal and the paragraph that explained it explained it wrongly.
+# tools/acceptance_delta.py fails if a tolerance reappears in this source.
+try:
+    PARAMS = {p["id"]: p for p in
+              json.loads((ROOT / "schema/params.json").read_text())["parameters"]}
+except FileNotFoundError as exc:  # a check that cannot run is not a verdict
+    raise SystemExit(f"schema/params.json is missing: {exc}")
+
+
+def P(pid: str) -> float:
+    """The parameter's value. A name that is not in the table is an error, not a default."""
+    return PARAMS[pid]["value"]
+
+
+RHO_TOL = P("ers2.rho_tolerance")        # absolute, report vs recomputation
+ROUND_TOL = P("rounding.tolerance")      # absolute in the last published digit
+TIE_FRAC = P("rounding.tie_fraction")    # the same half unit relative to |x|
+K_MIN = P("ers2.k_min")                  # below this, rho is undefined rather than small
 
 
 class Report:
@@ -376,7 +394,7 @@ def check_ers2(doc, rep, rung, base):
         fi = cor.get("floor_interval")
         if not fi:
             rep.fail("ERS-2", "R-2.1", "the floor interval [k, N] is not printed")
-        elif k and N and not (abs(fi[0] - k) < 1e-9 and abs(fi[1] - N) < 1e-9):
+        elif k and N and not (abs(fi[0] - k) < P("epsilon.exact") and abs(fi[1] - N) < P("epsilon.exact")):
             rep.fail("ERS-2", "R-2.1", f"floor interval {fi} is not [k, N] = [{k}, {N}]")
         else:
             rep.ok("ERS-2", "R-2.1", f"floor interval printed as [k, N] = [{k}, {N}]")
@@ -422,7 +440,7 @@ def check_ers2(doc, rep, rung, base):
         deff = None
     else:
         deff = 1 + (J - 1) * rho_rep
-        if not near(cor.get("deff"), deff, absolute=ROUND_TOL + 0.0005 * abs(deff)):
+        if not near(cor.get("deff"), deff, absolute=ROUND_TOL + TIE_FRAC * abs(deff)):
             rep.fail("ERS-2", "R-2.9",
                      f"deff {cor.get('deff')} != 1+(J-1)rho = {deff:.4f} on the report's own rho "
                      f"(J = {J}); agreement with the recomputation is R-2.7's job, not this rule's")
@@ -434,7 +452,7 @@ def check_ers2(doc, rep, rung, base):
         rep.fail("ERS-2", "R-2.8", "no interval on rho")
     elif lo > hi or lo >= 1 or hi <= -1:
         rep.fail("ERS-2", "R-2.8", f"interval [{lo}, {hi}] is not ordered and inside (-1, 1)")
-    elif rho_rep is not None and not (lo - 1e-9 <= rho_rep <= hi + 1e-9):
+    elif rho_rep is not None and not (lo - P("epsilon.exact") <= rho_rep <= hi + P("epsilon.exact")):
         rep.fail("ERS-2", "R-2.8", f"interval [{lo}, {hi}] does not contain the reported rho {rho_rep}")
     elif not (lo <= pooled <= hi):
         rep.warn("ERS-2", "R-2.8",
@@ -447,7 +465,7 @@ def check_ers2(doc, rep, rung, base):
         if near(cor.get("n_eff"), J / deff, rel=0.01) and not near(cor["n_eff"], N / deff, rel=0.01):
             rep.fail("ERS-2", "R-2.10",
                      f"n_eff = {cor['n_eff']} equals J/deff, not N/deff: the column is in trial units")
-        elif not near(cor.get("n_eff"), N / deff, absolute=ROUND_TOL + 0.0005 * abs(N / deff)):
+        elif not near(cor.get("n_eff"), N / deff, absolute=ROUND_TOL + TIE_FRAC * abs(N / deff)):
             rep.fail("ERS-2", "R-2.10", f"n_eff {cor.get('n_eff')} vs N/deff {N/deff:.1f} on the report's own rho")
         else:
             rep.ok("ERS-2", "R-2.10", "n_eff = N/deff on the report's own rho")
@@ -466,7 +484,7 @@ def check_ers2(doc, rep, rung, base):
     for c in doc.get("cells") or []:
         if c.get("rho") is not None and c.get("deff") is not None:
             want = 1 + ((c.get("J") or J) - 1) * c["rho"]
-            if not near(c["deff"], want, absolute=ROUND_TOL + 0.0005 * abs(want)):
+            if not near(c["deff"], want, absolute=ROUND_TOL + TIE_FRAC * abs(want)):
                 rep.fail("ERS-2", "R-2.11", f"cell {c['cell']}: deff inconsistent with its own rho")
 
     if cor.get("pooling_rule") in (None, ""):
@@ -646,7 +664,7 @@ def check_ers6(doc, rep, rung):
         res = t.get("resolution_min")
         if res is None:
             rep.incomplete("ERS-6", "R-6.4", f"test {t.get('test')!r}: resolution not stated")
-        elif abs(res - 1 / (B + 1)) > 1e-9:
+        elif abs(res - 1 / (B + 1)) > P("epsilon.exact"):
             rep.fail("ERS-6", "R-6.4",
                      f"test {t.get('test')!r}: resolution_min {res} != 1/(B+1) = {1/(B+1):.6f}; "
                      "the grid's step is an equality, not a bound")
@@ -657,7 +675,7 @@ def check_ers6(doc, rep, rung):
             rep.incomplete("ERS-6", "R-6.4b", f"test {t.get('test')!r}: attainable_max not printed")
         elif alpha is None:
             rep.incomplete("ERS-6", "R-6.4b", f"test {t.get('test')!r}: alpha not stated")
-        elif abs(am - attainable_max(B, alpha, rule)) > 1e-6:
+        elif abs(am - attainable_max(B, alpha, rule)) > P("epsilon.attainable"):
             rep.fail("ERS-6", "R-6.4b",
                      f"test {t.get('test')!r}: attainable_max {am} != {attainable_max(B, alpha, rule):.3f} "
                      f"for B = {B}, alpha = {alpha}, rule '{rule}'")
@@ -703,7 +721,7 @@ def check_ers6(doc, rep, rung):
             else:
                 # both sides in rate units: the count grid's implied rate vs the printed rate
                 dev = abs(t["rate"] - round(t["rate"] * R) / R)
-                if R * 10 ** (-d) < 1 and dev > half + 1e-9:
+                if R * 10 ** (-d) < 1 and dev > half + P("epsilon.exact"):
                     rep.fail("ERS-6", "R-6.4d",
                              f"test {t.get('test')!r}: rate {t['rate']} needs {t['rate']*R:.2f} counts at "
                              f"R = {R}, but {d} decimals cannot express a rate whose grid is 1/{R}")
@@ -942,27 +960,27 @@ def check_ers11(doc, rep, rung, base=None):
         if kap is None:
             rep.fail("ERS-11", "R-11.4", f"{tag}: kappa undefined (one margin is degenerate)")
             continue
-        if j.get("raw_agreement") is not None and not near(po, j["raw_agreement"], absolute=0.001):
+        if j.get("raw_agreement") is not None and not near(po, j["raw_agreement"], absolute=P("kappa.recompute")):
             rep.fail("ERS-11", "R-11.5",
                      f"{tag}: raw agreement {j['raw_agreement']} != (tp+tn)/n = {po:.4f}")
-        if j.get("kappa") is not None and not near(kap, j["kappa"], absolute=0.001):
+        if j.get("kappa") is not None and not near(kap, j["kappa"], absolute=P("kappa.recompute")):
             rep.fail("ERS-11", "R-11.6",
                      f"{tag}: kappa {j['kappa']} != {kap:.4f} recomputed from the table")
         ci = j.get("kappa_ci95") or []
-        if len(ci) != 2 or not (ci[0] <= kap + 1e-9 <= ci[1] if len(ci) == 2 else False):
+        if len(ci) != 2 or not (ci[0] <= kap + P("epsilon.exact") <= ci[1] if len(ci) == 2 else False):
             rep.fail("ERS-11", "R-11.7", f"{tag}: 95 % interval {ci} does not bracket kappa {kap:.4f}")
         width = j.get("kappa_ci95_width")
         if width is None:
             rep.fail("ERS-11", "R-11.7b",
                      f"{tag}: interval printed without its width; the width is what says whether "
                      "the calibration bends a headline or merely decorates it")
-        elif len(ci) == 2 and not near(float(ci[1]) - float(ci[0]), float(width), absolute=0.002):
+        elif len(ci) == 2 and not near(float(ci[1]) - float(ci[0]), float(width), absolute=P("kappa.width")):
             rep.fail("ERS-11", "R-11.7c",
                      f"{tag}: kappa_ci95_width {width} != upper - lower = {float(ci[1])-float(ci[0]):.4f}")
         denom_fp = fp + tn
         if denom_fp:
             want = fp / denom_fp
-            if j.get("false_pass_rate") is not None and not near(want, j["false_pass_rate"], absolute=0.001):
+            if j.get("false_pass_rate") is not None and not near(want, j["false_pass_rate"], absolute=P("kappa.recompute")):
                 rep.fail("ERS-11", "R-11.8",
                          f"{tag}: false-pass rate {j['false_pass_rate']} != fp/(fp+tn) = {want:.4f}")
         elif j.get("false_pass_rate") not in (None, 0):
@@ -970,7 +988,7 @@ def check_ers11(doc, rep, rung, base=None):
         denom_fn = fn + tp
         if denom_fn:
             want = fn / denom_fn
-            if j.get("false_fail_rate") is not None and not near(want, j["false_fail_rate"], absolute=0.001):
+            if j.get("false_fail_rate") is not None and not near(want, j["false_fail_rate"], absolute=P("kappa.recompute")):
                 rep.fail("ERS-11", "R-11.10",
                          f"{tag}: false-fail rate {j['false_fail_rate']} != fn/(fn+tp) = {want:.4f}")
         hh = j.get("human_human_kappa")
@@ -1065,7 +1083,8 @@ def check_ers12(doc, rep, rung):
                            "ratio claims the measured usage as its basis, but no queries_actual is printed")
         if used and base:
             want = base / int(used)
-            if not near(want, ratio, rel=0.01, absolute=0.01):
+            if not near(want, ratio, rel=P("claims.ratio_tolerance"),
+                        absolute=P("claims.ratio_tolerance")):
                 rep.fail("ERS-12", "R-12.9",
                          f"budget ratio {ratio} != {base}/{used} = {want:.2f} on basis {basis!r}; "
                          "print both numbers, and say which one divides")
@@ -1077,10 +1096,10 @@ def check_ers12(doc, rep, rung):
 
 # ------------------------------------------------- ERS-13: seeds and saturation
 
-SATURATION_FLOOR = 0.95
+SATURATION_FLOOR = P("ers13.floor")
 # 0.05^(m) >= 0.95  <=>  m >= ln 0.05 / ln 0.95 = 58.4, so 59 is the smallest arm that can
 # reach the floor at all — and the same m lets a zero-count cell claim a 5 % upper bound.
-FLOOR_MIN_N = 59
+FLOOR_MIN_N = P("ers13.floor_min_n")
 
 
 def _betacf(a, b, x, itmax=200, eps=3e-16):
@@ -1239,7 +1258,7 @@ def check_ers13(doc, rep, rung):
         vals = sorted(float(x) for x in per)
         want = sum(vals) / len(vals) if agg == "mean" else (
             vals[len(vals) // 2] if len(vals) % 2 else 0.5 * (vals[len(vals) // 2 - 1] + vals[len(vals) // 2]))
-        if not near(want, float(head), absolute=0.005):
+        if not near(want, float(head), absolute=P("headline.recompute")):
             rep.fail("ERS-13", "R-13.3",
                      f"headline {head} != {agg} of per_seed = {want:.4f}; one of the two is not the run")
 
@@ -1331,7 +1350,7 @@ def check_ers13(doc, rep, rung):
                            "makes this the cluster count's absence rather than a bound's: ERS-13 "
                            "has no fallback to the operation count, and none to a pooled deff")
             continue
-        if m > n + 1e-6:
+        if m > n + P("epsilon.attainable"):
             rep.fail("ERS-13", "R-13.21",
                      f"{name}: effective size {m:.1f} exceeds the {n} operations; n_eff <= N is "
                      "ERS-2's identity, and a bound at a larger size is tighter than the raw count")
@@ -1339,7 +1358,7 @@ def check_ers13(doc, rep, rung):
         # the count scales with the size, and the scaled count is rounded DOWN: the lower bound is
         # increasing in x, so rounding up would raise a bound the evidence does not carry. At
         # m = 100 a cell of 234/240 holds 97.5 effective successes and is read at 97.
-        x_bound = math.floor(k * m / n + 1e-9) if n else 0
+        x_bound = math.floor(k * m / n + P("epsilon.exact")) if n else 0
 
         # the cell's own n_eff has to be the report's own arithmetic, or it is a size the report
         # chose rather than one it measured

@@ -1,0 +1,8 @@
+# Quotations this tree does not contain, and why each is not a quotation of clause text.
+# Format: the span, " :: ", the reason. The check fails on any quotation attributed to a clause
+# that is neither in clause text nor in this list, so adding a line here is a claim a reviewer can
+# read rather than a check switched off. One line per entry: keep reasons on the same line.
+we believe it is right :: a hypothetical report's sentence, quoted as an example of what a verified clause rejects
+invited and not yet answered :: the registry's own definition of the pending state, quoted as a vocabulary item
+each rejected by one clause :: this project's own test-suite sentence, quoted in order to record that it was false
+A, if rows ship :: a rung label from Appendix A, quoted as a label

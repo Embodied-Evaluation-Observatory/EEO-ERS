@@ -1,0 +1,104 @@
+{
+ "standard": "EEO-ERS",
+ "version": "0.11.0-draft",
+ "note": "Orphan debt: fields the schema declares that no clause's field list enumerates. Adopted when the reverse coverage check landed on a tree that already had them. The gate fails on a path not in this list (a new orphan) and on a listed path that is no longer an orphan (a stale entry, which must be deleted): the list can only shrink, and it cannot grow without an explicit policy change passed to --accept-orphan-growth. Paths are exact, canonical dotted paths — no prefixes, no wildcards — so a new field cannot hide under an accepted one.",
+ "owner": "CHANGELOG.md § Orphan debt — documentation debt, no verdict effect; each entry names the clause prose that carries the field in words",
+ "count": 19,
+ "accepted": [
+  {
+   "path": "report.benchmark",
+   "object": "report",
+   "reason": "ERS-1 names the `report` block in its field list by object; the benchmark name and the paper URL are declared and printed, and the row that names them in words is ERS-1's Fields sentence rather than an entry"
+  },
+  {
+   "path": "report.url",
+   "object": "report",
+   "reason": "as report.benchmark: declared, printed, not enumerated in the clause table"
+  },
+  {
+   "path": "report.release.date",
+   "object": "report",
+   "reason": "the release block is named in ERS-1's table as `report.release`; its two leaves are declared and checked by the validator but not listed"
+  },
+  {
+   "path": "report.release.commit",
+   "object": "report",
+   "reason": "as report.release.date"
+  },
+  {
+   "path": "units.m",
+   "object": "units",
+   "reason": "ERS-2 enumerates `units.N` and the rate; `m` (operations) is declared and read by the rate recomputation, and the table does not list it"
+  },
+  {
+   "path": "units.declared_cells",
+   "object": "units",
+   "reason": "declared and read; the clause table names `units.N` only"
+  },
+  {
+   "path": "correlation.pooling_rule",
+   "object": "correlation",
+   "reason": "`deff` pooling is described in ERS-2 prose (the pooling paragraph) and not enumerated; the field is what the prose requires a report to declare"
+  },
+  {
+   "path": "correlation.rho_z_crosscheck",
+   "object": "correlation",
+   "reason": "declared and read; no clause enumerates it, and ERS-2's text does not name it — the likeliest of the nineteen to be either deleted or given a sentence"
+  },
+  {
+   "path": "correlation.floor_interval",
+   "object": "correlation",
+   "reason": "as rho_z_crosscheck: declared, read, unnamed"
+  },
+  {
+   "path": "cells.cell",
+   "object": "cells",
+   "reason": "ERS-8 and ERS-12 describe per-cell entries in words (`cell`, `n`, `successes`, `rate`, `rho`); the clause table lists only `cells[].flag`, so seven core fields of the largest array in the report are enumerated in prose and not in the table"
+  },
+  {
+   "path": "cells.n",
+   "object": "cells",
+   "reason": "as cells.cell"
+  },
+  {
+   "path": "cells.successes",
+   "object": "cells",
+   "reason": "as cells.cell"
+  },
+  {
+   "path": "cells.rate",
+   "object": "cells",
+   "reason": "as cells.cell"
+  },
+  {
+   "path": "cells.rho",
+   "object": "cells",
+   "reason": "as cells.cell"
+  },
+  {
+   "path": "cells.deff",
+   "object": "cells",
+   "reason": "as cells.cell"
+  },
+  {
+   "path": "cells.J",
+   "object": "cells",
+   "reason": "as cells.cell"
+  },
+  {
+   "path": "artifacts.headline_recompute.tolerance_rel",
+   "object": "artifacts",
+   "reason": "declared and read by the headline recomputation; no clause names it, and ERS-5 states the comparison as an absolute `0.005` — candidate for removal in the next minor version"
+  },
+  {
+   "path": "stability.training.k",
+   "object": "stability",
+   "reason": "ERS-5 names `k` inside its `best_of_k` sentence; the table enumerates `training` by object and not by leaf"
+  },
+  {
+   "path": "stability.training.selected_rank",
+   "object": "stability",
+   "reason": "as stability.training.k"
+  }
+ ]
+}

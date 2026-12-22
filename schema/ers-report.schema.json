@@ -53,9 +53,13 @@
             "commit": {
               "type": "string"
             }
-          }
+          },
+          "additionalProperties": false,
+          "description": "x-ers-clause: ERS-1. The release the report describes. Closed: an identifier, its date and the commit are the three things a reader needs to fetch the same bytes."
         }
-      }
+      },
+      "additionalProperties": false,
+      "description": "x-ers-clause: ERS-1. Identification of the report itself: which benchmark, which release, which commit. Closed — a key not named here is not part of a conformance report (ERS-0 §0.7)."
     },
     "triple": {
       "type": "object",
@@ -98,6 +102,11 @@
             "participant-average"
           ]
         },
+        "attribution": {
+          "type": "string",
+          "pattern": "^(composite|component:.+)$",
+          "description": "x-ers-clause: ERS-1. Whether the reported rate is the composite system's or one named component's. Absent reads as `composite`, the conservative reading; `component:<id>` obliges an ablation that names the same component (R-1.4). Declared here because ERS-1 has always required it: the schema was open, so a field the clause names was never missed until closure made it impossible."
+        },
         "clock": {
           "type": "object",
           "required": [
@@ -114,7 +123,8 @@
             "event": {
               "type": "string"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "booking": {
           "type": "object",
@@ -129,13 +139,15 @@
             "censoring": {
               "type": "string"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "single_cluster_per_cell": {
           "type": "boolean",
           "description": "x-ers-clause: ERS-1. MUST be true when cell == cluster_unit, and then the estimand MUST be a population average."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "rung": {
       "type": "object",
@@ -156,7 +168,8 @@
         "estimator": {
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "units": {
       "type": "object",
@@ -184,7 +197,9 @@
           "type": "integer",
           "minimum": 1
         }
-      }
+      },
+      "additionalProperties": false,
+      "description": "x-ers-clause: ERS-2. The counts the effective-size column is computed from. Closed: a second count here would be a second place where N is defined."
     },
     "correlation": {
       "type": "object",
@@ -234,7 +249,8 @@
           "maxItems": 2,
           "description": "Rung C only: [k, N]"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "cells": {
       "type": "array",
@@ -336,7 +352,8 @@
           "type": "boolean",
           "description": "x-ers-clause: ERS-8. Whether any cell was excluded under the rule. Required at Rung C."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "artifacts": {
       "type": "object",
@@ -370,7 +387,8 @@
               "pattern": "^[0-9a-f]{64}$",
               "description": "x-ers-clause: ERS-4. Digest of the artifact file; the validator recomputes it."
             }
-          }
+          },
+          "additionalProperties": false
         },
         "counts": {
           "type": "object",
@@ -390,7 +408,8 @@
               "pattern": "^[0-9a-f]{64}$",
               "description": "x-ers-clause: ERS-4. Digest of the artifact file; the validator recomputes it."
             }
-          }
+          },
+          "additionalProperties": false
         },
         "headline_recompute": {
           "type": "object",
@@ -444,9 +463,11 @@
             "tolerance_rel": {
               "type": "number"
             }
-          }
+          },
+          "additionalProperties": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "preregistration": {
       "type": "object",
@@ -467,7 +488,8 @@
         "cohort_rule": {
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "type1": {
       "type": "array",
@@ -501,13 +523,15 @@
             "minimum": 1
           },
           "resolution_min": {
-            "type": "number"
+            "type": "number",
+            "description": "x-ers-clause: ERS-6. The grid's step, 1/(B+1), as an equality and not a bound: a table claiming a finer resolution is reporting a p its own grid cannot produce."
           },
           "split": {
             "type": "string"
           },
           "attainable_max": {
-            "type": "number"
+            "type": "number",
+            "description": "x-ers-clause: ERS-6. The largest p-value this test's grid can emit at or below alpha — a property of B and alpha, not of the diagnostic, so it is never 0; the case that fails is the empty grid. Compared to 1e-6 as a parsing allowance; the clause declares no number of decimals for it."
           },
           "attainable_max_comparison": {
             "enum": [
@@ -536,7 +560,9 @@
             "minimum": 0,
             "description": "x-ers-clause: ERS-6. Numerator of the Type-I rate at this replication count. MUST at Rung A- and A, MAY at B and C: without it the rate check falls back to the form that cannot reject anything once R*10^-d >= 1."
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "x-ers-clause: ERS-6. One null-calibration row: the grid, its resolution, and the largest p it can emit. Closed — this row is printed as a table, and a column the clause does not name is a column nobody checks."
       }
     },
     "claims_tests": {
@@ -547,7 +573,7 @@
     },
     "annotation": {
       "type": "object",
-      "description": "x-ers-clause: ERS-7",
+      "description": "x-ers-clause: ERS-7. Namespace, open by ERS-0 §0.7: the keys are named by the annotation protocol the report prints, not by this schema.",
       "properties": {
         "manual_review_fraction": {
           "type": "number",
@@ -685,7 +711,8 @@
             "pattern": "^[0-9a-f]{64}$",
             "description": "x-ers-clause: ERS-3. sha256 of the bytes at `evidence`. Required: the digest is what makes the claim checkable; an immutable address (DOI, commit-pinned URL) is the recommended complement, not a substitute."
           }
-        }
+        },
+        "description": "x-ers-clause: ERS-3. Namespace, open by ERS-0 §0.7: an attestation is a signed statement in the signer's own format, and its shape is that format's."
       }
     },
     "clusters": {
@@ -713,7 +740,8 @@
             "type": "integer",
             "minimum": 0
           }
-        }
+        },
+        "description": "x-ers-clause: ERS-4. Namespace, open by ERS-0 §0.7: one row of the released per-cluster table; extra keys are columns of that table."
       }
     },
     "conformance_target": {
@@ -788,7 +816,8 @@
                 "type": "integer",
                 "minimum": 0
               }
-            }
+            },
+            "description": "x-ers-clause: ERS-11. The judge-against-human 2×2. Closed: exactly four counts, and both margins are recoverable from them."
           },
           "kappa": {
             "type": "number"
@@ -859,7 +888,8 @@
             "type": "string",
             "description": "x-ers-clause: ERS-11. Required when reference is 'human_adjudicated': who adjudicated, on what basis, and with what disagreement rule."
           }
-        }
+        },
+        "description": "x-ers-clause: ERS-11. One automated judge and its calibration table. Closed — a field the clause does not require is not a field the clause will credit."
       }
     },
     "planner": {
@@ -945,7 +975,8 @@
               "minimum": 0,
               "description": "x-ers-clause: ERS-12. Candidate sequences actually scored per decision. Required whenever the interface is not `direct`; must equal queries_per_decision when adaptive is false."
             }
-          }
+          },
+          "description": "x-ers-clause: ERS-12. The search or inference stack the planner ran in. Closed."
         },
         "latency_ms": {
           "type": "number",
@@ -977,7 +1008,8 @@
                 "minimum": 0,
                 "maximum": 1
               }
-            }
+            },
+            "description": "x-ers-clause: ERS-12. One planning mode and the share of trials it carried. Closed."
           }
         },
         "headline_mode": {
@@ -1013,9 +1045,11 @@
               ],
               "description": "x-ers-clause: ERS-12. Which number the ratio divides: the declared budget or the measured usage. A ratio that does not say is not a ratio."
             }
-          }
+          },
+          "description": "x-ers-clause: ERS-12. The nominal budget and the denominator it is a ratio of. Closed."
         }
-      }
+      },
+      "description": "x-ers-clause: ERS-12. The learned planner and the budget it was given. Closed."
     },
     "stability": {
       "type": "object",
@@ -1068,7 +1102,8 @@
                 "type": "string"
               }
             }
-          }
+          },
+          "description": "x-ers-clause: ERS-13. The run diagnostic ERS-13 requires beside the seed spread. Closed."
         },
         "training": {
           "type": "object",
@@ -1177,7 +1212,8 @@
             "additionalProperties": false
           }
         }
-      }
+      },
+      "description": "x-ers-clause: ERS-13. Seed dispersion and the floor mark. Closed."
     }
   }
 }

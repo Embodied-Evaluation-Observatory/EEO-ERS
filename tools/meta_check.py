@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Check that the deposit metadata does not claim a fact about a version it is not.
+
+Every one of these files describes the same release from a different angle, and three releases
+in a row shipped a sentence that had been true of the previous one. The checks are deliberately
+narrow: they compare claims that name a *version number* against the table that records what
+happened, which is `registry.md`.
+
+    python3 tools/meta_check.py            # exit 1 on any claim that cannot be confirmed
+
+Rules:
+
+1. `VERSION`, `.zenodo.json` `version`, `CITATION.cff` `version` and the README status line
+   agree, and all carry `draft` while the series is a draft.
+2. `.zenodo.json`'s `isIdenticalTo` related identifier points at the tag of *this* version.
+3. In `CITATION.cff`, a description of the form "version DOI of <version>" must carry the DOI
+   that `registry.md` records for that version — a file cannot cite a real DOI under the wrong
+   version number, which resolves to a different release and reads as if it were this one.
+4. A tag may not name its own version DOI (§3 of `RELEASE.md`: it cannot exist yet). The
+   description for the current version, if present, must say it is to be minted.
+
+Nothing here talks to the network: the comparison is against the repository's own record.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+VERSION = (ROOT / "VERSION").read_text().strip()
+problems: list[str] = []
+
+
+def fail(msg: str) -> None:
+    problems.append(msg)
+
+
+def registry_dois() -> dict[str, str]:
+    """version -> version DOI, from the Deposits table."""
+    out: dict[str, str] = {}
+    for line in (ROOT / "registry.md").read_text().splitlines():
+        m = re.match(r"\|\s*([0-9A-Za-z.\-]+)\s*\|\s*`?(10\.[^`|\s]+)`?\s*\|", line)
+        if m:
+            out[m.group(1)] = m.group(2)
+    return out
+
+
+def main() -> int:
+    dois = registry_dois()
+
+    zen = json.loads((ROOT / ".zenodo.json").read_text())
+    cff_text = (ROOT / "CITATION.cff").read_text()
+
+    # 1. one version string, everywhere it is machine-readable
+    if zen.get("version") != VERSION:
+        fail(f".zenodo.json version {zen.get('version')!r} != VERSION {VERSION!r}")
+    m = re.search(r'^version:\s*"?([^"\n]+)"?\s*$', cff_text, re.M)
+    if not m or m.group(1).strip() != VERSION:
+        fail(f"CITATION.cff version {m.group(1).strip() if m else None!r} != VERSION {VERSION!r}")
+    readme = (ROOT / "README.md").read_text().splitlines()[0:8]
+    if not any(VERSION in ln for ln in readme):
+        fail(f"README status line does not name {VERSION}")
+    if VERSION.endswith("-draft") and "-draft" not in json.dumps(zen.get("version", "")):
+        fail(".zenodo.json version lost its draft marker")
+
+    # 2. the tag the deposit claims to be identical to
+    tags = [r for r in zen.get("related_identifiers", [])
+            if r.get("relation", "").lower() == "isidenticalto"]
+    if not tags:
+        fail(".zenodo.json has no isIdenticalTo related identifier")
+    for r in tags:
+        if not r.get("identifier", "").rstrip("/").endswith(f"/releases/tag/v{VERSION}"):
+            fail(f".zenodo.json isIdenticalTo points at {r.get('identifier')!r}, not tag v{VERSION}")
+
+    # 3 and 4. a version DOI is cited under the version it belongs to
+    for value, desc in re.findall(r'- type:\s*"doi"\s*\n\s*value:\s*"([^"]+)"\s*\n'
+                                  r'\s*description:\s*"([^"]*)"', cff_text):
+        m = re.search(r"version DOI of ([0-9A-Za-z.\-]+)", desc)
+        if not m:
+            continue
+        cited = m.group(1)
+        if cited == VERSION:
+            if "to be minted" not in desc:
+                fail(f"CITATION.cff names a version DOI for {cited}, which cannot exist at the tag")
+            continue
+        want = dois.get(cited)
+        if want is None:
+            fail(f"CITATION.cff cites a version DOI for {cited}, which registry.md does not record")
+        elif want != value:
+            fail(f"CITATION.cff: {value} is labelled as the version DOI of {cited}, "
+                 f"but registry.md records {want} for {cited}")
+
+    for p in problems:
+        print(f"FAIL  {p}")
+    if problems:
+        print(f"\n{len(problems)} metadata claim(s) cannot be confirmed against registry.md.")
+        return 1
+    print(f"ok    deposit metadata agrees with VERSION {VERSION} and with registry.md "
+          f"({len(dois)} deposited version(s))")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
