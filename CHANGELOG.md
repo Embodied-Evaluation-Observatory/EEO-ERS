@@ -5,13 +5,16 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
-## 0.10.2-draft, 2026-12-22 — ERS-13 erratum: the bounds are computed at the effective size
+## 0.10.2-draft, 2026-12-22 — ERS-13 normative change: the bounds are computed at the effective size
 
 **ERS-13 only.** Found while answering issue #2, not raised by it. The reporter asked whether the
 `0.05^(1/n)` zero-count boundary and the `0.95` floor are *error-control* rules or *reporting-format*
 rules, and if the former, which error rate they control. The answer is neither: they are terms of a
 one-sided 95 % confidence bound on a binomial rate, so `0.05` is the tail of an interval and `0.95`
 the level it must reach, there is no null hypothesis, and no multiplicity correction is claimed.
+Unlike 0.10.1, this is not an execution patch: it moves a number every conforming report must
+print, and a report's verdict moves with it, which is why the revision carries its own tag and
+version DOI instead of shipping in `main` under a version string that still means the old rule.
 Answering the question exposed two defects in this standard's own clause:
 
 1. **`n` was the operation count.** Clopper–Pearson assumes independent Bernoulli trials, and
@@ -32,7 +35,7 @@ Both are fixed. Every bound in ERS-13 — `upper95`, `lower95`, `attainable_max`
 — is now computed at the cell's effective size `n_bound`, with the count scaled alongside it,
 `x_bound = k · n_bound / N`. The names are ERS-0's: `k` is a cluster count and `N` a trial count in
 this standard, so a trial-sized quantity is called `n_bound` and its count `x_bound`, not `k_eff` —
-the working name during this erratum collided with the one symbol the series reserves, which is the
+the working name during this revision collided with the one symbol the series reserves, which is the
 kind of collision a version is supposed to remove, not introduce.
 
 `n_bound` is resolved from ERS-2's column and has **no endpoint at `N`**: the cell's `n_eff`, else
@@ -44,7 +47,7 @@ which prints `[k, N]` and no point value. There is no branch at a pooled report-
 cluster count itself, which is an ERS-4 violation and an incomplete report (`R-13.23`) — not a
 licence to assume independence. The least evidence is the last place to print the tightest bound,
 and a pooled `deff` is not this cell's design effect: reading 84 units off it where 30 episodes
-exist is the optimistic direction this erratum removes.
+exist is the optimistic direction this revision removes.
 
 `x_bound` is an integer and `k · n_bound / N` need not be. It is **floored, never rounded up**, and
 the direction is the point: a lower bound rises with the count, so rounding up would raise a bound
@@ -94,6 +97,8 @@ No clause number, no rung and no matrix cell changes, and no threshold value cha
 `spec/` and `schema/clauses.json` read 0.10.2-draft. `CITATION.cff` and `.zenodo.json` are updated
 with the new version DOI at deposit, since they describe the deposited artifact rather than the
 working tree.
+
+- **0.10.2-draft** deposited on 2026-12-22: version DOI `10.5281/zenodo.25524946`, concept `10.5281/zenodo.24982254`, archive `EEO-ERS-0.10.2-draft.tar.gz` sha256 `fd7c229b281b8a3538e8da1e91bbe8c14940e2123680d3b76f300570c09c0344`.
 
 ## Unreleased — a check that cannot run is not a check that passed
 

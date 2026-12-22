@@ -1,6 +1,6 @@
 # EEO-ERS — Reporting Standard for Real-Robot VLA Benchmarks
 
-**Status: draft, 0.10.2-draft** · for public comment · not deposited; the deposited release is 0.10.1-draft, DOI 10.5281/zenodo.25508145 (concept 10.5281/zenodo.24982254), and the one before it, 0.10.0-draft, is DOI 10.5281/zenodo.25322878
+**Status: draft, 0.10.2-draft** · for public comment · deposited: 0.10.2-draft, DOI 10.5281/zenodo.25524946 (concept 10.5281/zenodo.24982254); before it 0.10.1-draft, DOI 10.5281/zenodo.25508145, and 0.10.0-draft, DOI 10.5281/zenodo.25322878. 0.10.2 is a normative change: ERS-13 computes its bounds at the effective size, so a report that printed them at the operation count conforms to 0.10.1
 
 A benchmark reports a number of trials. A reader supplies a binomial standard error. Both
 are usually wrong: the trials nest, the nesting is not published, and the standard error
