@@ -6,7 +6,7 @@ type: "standard"
 authors:
   - name: "Embodied Evaluation Observatory"
 version: "0.10.1-draft"
-date-released: "2026-12-08"
+date-released: "2026-12-22"
 license: "CC-BY-4.0"
 keywords:
   - robot evaluation
@@ -20,7 +20,7 @@ identifiers:
     value: "10.5281/zenodo.24982254"
     description: "concept DOI; resolves to the latest version"
   - type: "doi"
-    value: "10.5281/zenodo.24982255"
+    value: "10.5281/zenodo.25508145"
     description: "version DOI of 0.9.1-draft (the last deposited version)"
   - type: "url"
     value: "https://github.com/Embodied-Evaluation-Observatory/EEO-ERS"
