@@ -5,3 +5,7 @@ dist/
 
 # deposit archives are build outputs; the hash is recorded in registry.md
 *-draft.tar.gz
+
+# local virtualenv and patch files
+.venv/
+*.patch

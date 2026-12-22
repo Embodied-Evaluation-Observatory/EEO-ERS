@@ -13,8 +13,11 @@ Usage:
     python3 tools/validate.py path/to/report.json          # human summary
     python3 tools/validate.py path/to/report.json --json    # machine verdict
     python3 tools/validate.py path/to/report.json --quiet   # exit code only
+    python3 tools/validate.py path/to/report.json --no-schema  # skip the schema, say so
 
-Exit codes: 0 ACCEPTED, 1 REJECTED, 2 the report could not be read at all.
+Exit codes: 0 ACCEPTED, 1 REJECTED, 2 the report could not be read, or the check could not be
+run. A missing `jsonschema` is the second case: it used to be a note and a silent skip, which
+made a validator that had not checked look like one that had.
 
 Design note: this validator refuses to do three things. It will not treat a
 missing attestation as a pass (attested is not "probably fine"), it will not
@@ -38,6 +41,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "schema/ers-report.schema.json"
+
+# Set by --no-schema. Without it a missing dependency is a failed check, not a skipped one.
+ALLOW_NO_SCHEMA = False
+
+
+class MissingDependency(RuntimeError):
+    """A check that cannot run. Not a verdict: the report was never examined."""
 CLAUSES = json.loads((ROOT / "schema/clauses.json").read_text())
 ROOT_CLAUSE = CLAUSES.get("schema_root_clause", {})
 
@@ -210,9 +220,16 @@ def check_structure(doc, rep):
         return
     try:
         import jsonschema
-    except ImportError:
-        rep.ok("ERS-10", "R-10.0", "schema not enforced: jsonschema not installed")
-        return
+    except ImportError as exc:
+        if ALLOW_NO_SCHEMA:
+            rep.ok("ERS-10", "R-10.0", "schema not enforced: --no-schema was passed")
+            return
+        raise MissingDependency(
+            "jsonschema is not installed, so the schema was not checked. A validator that "
+            "could not check is not a validator that passed: install it with "
+            "`python3 -m pip install jsonschema`, or pass --no-schema to say the skip is "
+            "intended."
+        ) from exc
     schema = json.loads(SCHEMA.read_text())
     validator = jsonschema.Draft202012Validator(schema)
     errors = sorted(validator.iter_errors(doc), key=lambda e: list(e.absolute_path))
@@ -1303,9 +1320,16 @@ def main(argv=None):
     ap.add_argument("report")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--no-schema", action="store_true",
+                    help="skip schema enforcement when jsonschema is absent, and say so")
     args = ap.parse_args(argv)
+    global ALLOW_NO_SCHEMA
+    ALLOW_NO_SCHEMA = args.no_schema
     try:
         result = validate(Path(args.report))
+    except MissingDependency as exc:
+        print(f"cannot check {args.report}: {exc}", file=sys.stderr)
+        return 2
     except Exception as exc:
         print(f"cannot read {args.report}: {exc}", file=sys.stderr)
         return 2

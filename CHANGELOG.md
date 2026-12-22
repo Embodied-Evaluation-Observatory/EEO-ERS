@@ -5,6 +5,25 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
+## Unreleased — a check that cannot run is not a check that passed
+
+**Tooling, ERS-10's schema step. No clause, no rung, no threshold, no fixture's verdict.**
+`tools/validate.py` had an escape hatch: when `jsonschema` was not installed it wrote one `ok`
+note, `R-10.0 schema not enforced`, and carried on with every other check. The output then read
+like a verdict, and the golden suite failed with `6 case(s) drifted in verdict, clause or rule
+ID` — a message pointing at the fixtures, when the cause was a missing package. Six expected
+sets assert `R-SCHEMA` precisely because a schema violation must be attributed to the clause
+that owns the field; the skip removed a rule from six sets and looked, from the outside, like
+the fixtures had moved.
+
+A check that cannot run now fails: `validate.py` exits 2 and names the missing dependency,
+`--no-schema` is the explicit way to say the skip is intended, and `tests/run_fixture.sh`
+verifies the dependency before it runs a case. With the dependency present nothing about a
+verdict changes; this is the failure mode of the checker, not a rule about reports.
+
+Not in `v0.10.1-draft`: the tag predates this commit and is not moved. It ships with the next
+deposit, and until then the change is visible in `main` rather than in any archive.
+
 ## 0.10.1-draft, 2026-12-22 — ERS-12 erratum: the three declared items become reachable
 
 **ERS-12 only.** Reported as a public comment in the issue tracker, issue #1, against

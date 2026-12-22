@@ -11,6 +11,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Six expected sets carry R-SCHEMA, so without this dependency the suite reports drift in the
+# fixtures when the real cause is a missing package. Say which it is, before running a case.
+python3 -c 'import jsonschema' 2>/dev/null || {
+  echo "FAIL: jsonschema is not installed; the golden set asserts R-SCHEMA, so this suite cannot" >&2
+  echo "      mean anything without it. Install it: python3 -m pip install jsonschema" >&2
+  exit 2
+}
+
 python3 tools/gen_matrix.py >/dev/null
 python3 tests/fixture/generate.py
 
