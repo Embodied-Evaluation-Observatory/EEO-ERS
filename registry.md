@@ -25,6 +25,7 @@ to adopt.
 
 | Version | Version DOI | Concept DOI | Bytes |
 |---|---|---|---|
+| 0.10.1-draft | `10.5281/zenodo.25508145` | `10.5281/zenodo.24982254` | tag archive `EEO-ERS-0.10.1-draft.tar.gz`, sha256 `31845eb4fa43f6acd6d0635270b2f222b0b3bab59590d9e56405c54ebf14dc3a` |
 | 0.10.0-draft | `10.5281/zenodo.25322878` | `10.5281/zenodo.24982254` | tag archive `EEO-ERS-0.10.0-draft.tar.gz`, sha256 `e8862d729147c6adad235cf2072a26a33fe62c4652a1ce5e6d8b4bf4b34546b2` |
 | 0.9.1-draft | `10.5281/zenodo.24982255` | `10.5281/zenodo.24982254` | tag archive, sha256 `585c8cce4e819cc829aa2cafb8ac573d602e198ec71ccedc8a09170d7837effc` |
 

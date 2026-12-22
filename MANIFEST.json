@@ -2,7 +2,7 @@
   "standard": "EEO-ERS",
   "version": "0.10.1-draft",
   "status": "draft",
-  "generated_at_utc": "2026-12-21T22:41:01+00:00",
+  "generated_at_utc": "2026-12-22T00:40:36+00:00",
   "license": {
     "text": "CC-BY-4.0 (LICENSE-CC-BY-4.0.txt)",
     "code": "Apache-2.0 (LICENSE-APACHE-2.0.txt)"
@@ -15,6 +15,7 @@
     "CITATION.cff": "67b13e410880dd8b4be20ffe58c6e47f0b298e612c2888b1d225a717e6e8f03d",
     "CONTRIBUTING.md": "61209093c0dd6f833693ade9c5968fdfee841c4d4a4bed13ca89f416b57c3bbf",
     "COUNTS.json": "e80c4b93d8466dc229a4d1a3dbaa4924f02dd48cf59bb176b20ac5b4df8bb8a7",
+    "EEO-ERS-0.10.1-draft.tar.gz": "31845eb4fa43f6acd6d0635270b2f222b0b3bab59590d9e56405c54ebf14dc3a",
     "LICENSE-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "LICENSE-CC-BY-4.0.txt": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
     "README.md": "61a9381ddf73cd27639dac6187486da22b8491002c5d322ba1d5a4620da39461",

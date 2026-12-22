@@ -77,6 +77,8 @@ fixtures hold it enforced from both sides.
   citing `0.10.0-draft`: a sample report cites the version it followed, and ERS-10's check accepts
   any 0.10 version string, so no fixture string moved for this erratum.
 
+- **0.10.1-draft** deposited on 2026-12-22: version DOI `10.5281/zenodo.25508145`, concept `10.5281/zenodo.24982254`, archive `EEO-ERS-0.10.1-draft.tar.gz` sha256 `31845eb4fa43f6acd6d0635270b2f222b0b3bab59590d9e56405c54ebf14dc3a`.
+
 ## 0.10.0-draft, 2026-12-17 — three conditional clauses: automated judges, planning budgets, seed dispersion
 
 No change to ERS-1 … ERS-10. Three requirements are added for report shapes the 0.9 series did
