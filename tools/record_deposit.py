@@ -174,6 +174,18 @@ def self_test() -> int:
     import io
     import tempfile
 
+    # The archive is cut from HEAD and compared with the manifest on disk, so the two describe
+    # the same tree only when the tree is committed. A check that cannot run is not a check that
+    # failed, and this one used to report the difference as a rejected archive.
+    dirty = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
+                           capture_output=True, text=True, check=True).stdout.strip()
+    if dirty:
+        print("cannot run: the tree differs from HEAD, so a HEAD archive and MANIFEST.json "
+              "describe different trees (first line: " + dirty.splitlines()[0] + ")")
+        print("commit first: git add -A && git commit, then python3 tools/record_deposit.py "
+              "--self-test")
+        return 2
+
     with tempfile.TemporaryDirectory() as td:
         root = Path(td) / "EEO-ERS-selftest"
         root.mkdir()
@@ -302,11 +314,22 @@ def main() -> int:
         print("FAIL: could not stage registry.md and CHANGELOG.md; the manifest hashes the index, "
               "so a manifest written now would record the pre-deposit blobs")
         return 1
-    for cmd in (["python3", "tools/gen_counts.py"], ["python3", "tools/gen_manifest.py"]):
-        r = subprocess.run(cmd, cwd=ROOT)
-        if r.returncode:
-            print(f"FAIL: {cmd[1]} did not run cleanly")
-            return 1
+    r = subprocess.run(["python3", "tools/gen_counts.py"], cwd=ROOT)
+    if r.returncode:
+        print("FAIL: gen_counts.py did not run cleanly")
+        return 1
+    # `gen_manifest.py` refuses a tree that differs from the index, and the line above just
+    # rewrote COUNTS.json: it is staged here for the same reason as the other two, and the
+    # manifest is regenerated last, when everything it describes is in the index.
+    staged = subprocess.run(["git", "add", "--", "COUNTS.json"], cwd=ROOT,
+                            capture_output=True, text=True)
+    if staged.returncode:
+        print("FAIL: could not stage COUNTS.json; the manifest hashes the index")
+        return 1
+    r = subprocess.run(["python3", "tools/gen_manifest.py"], cwd=ROOT)
+    if r.returncode:
+        print("FAIL: gen_manifest.py did not run cleanly")
+        return 1
     print("registry.md and CHANGELOG.md are staged, so MANIFEST.json hashes what will be committed")
     print("regenerated COUNTS.json and MANIFEST.json; review the diff, then commit")
     print("the tag cannot be amended now: a deposited tag is immutable (RELEASE.md §1)")

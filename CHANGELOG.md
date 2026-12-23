@@ -22,22 +22,24 @@ fact about `registry.md`, not about the clock: the rule now requires the row, an
 recorded value. The tag-time case falls out unchanged (no row, so the description must say "to be
 minted"), and the post-tag bookkeeping commit stops needing an exemption.
 
-**Order.** `--record` regenerated `MANIFEST.json` before staging the two files it had just
-rewritten. The manifest hashes the index, so it recorded their pre-deposit blobs, and the deposit
-commit shipped a manifest that failed `--check` on the next run. It now stages `registry.md` and
-`CHANGELOG.md` itself, or stops before writing a manifest it knows to be wrong. `gen_manifest.py`
-had the same trap one level up: it wrote the manifest after the `git add` that was supposed to
-carry it, so `git add -A && gen_manifest.py && git commit` shipped the previous one — which is how
-`0.11.0-draft`'s two process commits went out with a manifest that disagreed with `RELEASE.md`.
-It stages `MANIFEST.json` when it writes it.
+**Order.** `gen_manifest.py` has always hashed the index blob — the right bytes to hash — but it
+wrote the manifest whatever the tree looked like, so `gen_manifest.py` then `git add -A` shipped a
+manifest describing the tree as it was before the `add`, and `git add -A && gen_manifest.py &&
+git commit` shipped the previous one, which is how `0.11.0-draft`'s two process commits went out
+with a manifest that disagreed with `RELEASE.md`. Written down is not enforced: the tool now
+refuses a tree that differs from the index, stages `MANIFEST.json` when it writes it, and
+`--record` stages the three files it has just rewritten — `registry.md`, `CHANGELOG.md`,
+`COUNTS.json` — before it asks for a manifest. `--self-test` no longer reports an uncommitted tree
+as a rejected archive: a check that cannot run says so, and exits 2.
 
-**CI.** The workflow ran on every push and failed on every push, from the first one: `checkout@v4`
-clones one commit, `acceptance_delta.py` measures against the previous release tag, and a clone
-without tags made that step die on `v0.10.2-draft` before any other check ran. `fetch-depth: 0`
-fixes the clone; the lesson is the same one the workflow's own comment states about D4 — a check
-that never runs is not a check, and a red badge that nobody reads is not a red badge. The green
-run is now a pre-tag item in `RELEASE.md` §0, because the failure mode was an unread check rather
-than a broken one.
+**CI.** The workflow has been green for most of this series. Its earlier reds sit on the
+`0.10.0-draft` and `0.10.1-draft` deposit commits and on two commits edited in the browser; each of
+those runs names its own cause in its log, and none of them is the reason below. From the 0.11.0
+acceptance set it went red on every push for a reason its own log states — `cannot read schema at
+v0.10.2-draft`: `checkout@v4` clones one commit, `acceptance_delta.py` measures against the
+previous release tag, and a clone without tags made that step die before any other check ran.
+Seven pushes. `fetch-depth: 0` fixes the clone; the green run is now a pre-tag item in
+`RELEASE.md` §0, because the failure mode was an unread check rather than a broken one.
 
 ## 0.11.0-draft, 2026-12-22 — minor version: closure as a rule, and the rule that decides what a version is
 

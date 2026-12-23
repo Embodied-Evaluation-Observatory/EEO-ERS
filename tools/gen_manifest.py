@@ -12,7 +12,7 @@ Usage:
 `--check` compares the version string, the file set and every hash, and ignores
 `generated_at_utc`, which is a timestamp and not a claim about the tree.
 
-The write stages itself. The manifest describes the *index*, and it is written after whatever
+The write refuses a half-staged tree and then stages itself. The manifest describes the *index*, and it is written after whatever
 `git add` put there, so a manifest left unstaged is a manifest that the commit does not carry:
 `git add -A && gen_manifest.py && git commit` ships the previous manifest, and `--check` fails on
 the next run — on the commit that was supposed to be the release. Staging one path is smaller
@@ -45,6 +45,22 @@ def tracked_files() -> list[str]:
             str(p.relative_to(ROOT)) for p in ROOT.rglob("*")
             if p.is_file() and ".git" not in p.parts
         )
+
+
+def unstaged_files() -> list[str]:
+    """Tracked files whose worktree bytes differ from the index — the bytes this tool cannot see.
+
+    `sha256` hashes the index blob, so a file edited but not staged is invisible to it: the
+    manifest would describe the tree as it was before the edit, and the first `--check` after the
+    commit would report `hash differs` on exactly that file.
+    """
+    try:
+        out = subprocess.run(
+            ["git", "diff", "--name-only"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout
+        return sorted(p for p in out.split("\n") if p)
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return []
 
 
 def untracked_files() -> list[str]:
@@ -145,6 +161,14 @@ def main() -> int:
             return 1
         print(f"MANIFEST.json matches the tree ({len(newf)} files, version {fresh['version']})")
         return 0
+
+    unstaged = unstaged_files()
+    if unstaged:
+        shown = ", ".join(unstaged[:5]) + ("" if len(unstaged) <= 5 else ", ...")
+        print(f"FAIL: {len(unstaged)} tracked file(s) differ from the index: {shown}")
+        print("the manifest hashes the index, so stage first: "
+              "git add -A && python3 tools/gen_manifest.py")
+        return 1
 
     MANIFEST.write_text(json.dumps(fresh, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote MANIFEST.json: {len(fresh['files'])} files, version {fresh['version']}")
