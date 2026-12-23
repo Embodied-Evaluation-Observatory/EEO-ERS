@@ -24,9 +24,17 @@ python3 tools/meta_check.py          # VERSION, .zenodo.json, CITATION.cff and t
 python3 tools/gen_matrix.py && python3 tools/gen_counts.py
 python3 tools/gen_manifest.py --check  # MANIFEST hashes the index; the writer stages itself
 git diff --exit-code                   # a generated file that changed is a file to commit
+gh run list --limit 1                  # the run on the commit being tagged must be green
 ```
 
-The last command is not a formality. `spec/closure-impact.md`, `spec/matrix.md`, the counts
+The workflow is part of the gate, and it is the one check that can only be read remotely. It has
+been configured since the first push and failed on every push until `fetch-depth` was set: the
+clone carried no tags, so `acceptance_delta.py` died on `v0.10.2-draft` before any other step ran,
+and five pushes went out under a red badge nobody opened. Both halves matter — a check that never
+runs is not a check, and a check nobody reads is not one either. The run on the commit being
+tagged is green before the tag is cut, or the tag is not cut.
+
+The clean tree is not a formality. `spec/closure-impact.md`, `spec/matrix.md`, the counts
 and `MANIFEST.json` are all generated, so a clean tree after regeneration is the evidence
 that the published list and the measured delta are the same object — ERS-0 §0.8 asks for
 exactly that, and a hand-written impact list is what the generator replaces.

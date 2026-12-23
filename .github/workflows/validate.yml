@@ -7,6 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # `acceptance_delta.py` measures against the previous release tag (default
+          # `v0.10.2-draft`). A depth-1 clone carries no tags, so that step fails with
+          # "cannot read schema at v0.10.2-draft" — which is what it reported on every push
+          # from the first one until this line existed. The gate was configured, not running.
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

@@ -31,6 +31,14 @@ carry it, so `git add -A && gen_manifest.py && git commit` shipped the previous 
 `0.11.0-draft`'s two process commits went out with a manifest that disagreed with `RELEASE.md`.
 It stages `MANIFEST.json` when it writes it.
 
+**CI.** The workflow ran on every push and failed on every push, from the first one: `checkout@v4`
+clones one commit, `acceptance_delta.py` measures against the previous release tag, and a clone
+without tags made that step die on `v0.10.2-draft` before any other check ran. `fetch-depth: 0`
+fixes the clone; the lesson is the same one the workflow's own comment states about D4 — a check
+that never runs is not a check, and a red badge that nobody reads is not a red badge. The green
+run is now a pre-tag item in `RELEASE.md` §0, because the failure mode was an unread check rather
+than a broken one.
+
 ## 0.11.0-draft, 2026-12-22 — minor version: closure as a rule, and the rule that decides what a version is
 
 **Class: minor.** The acceptance set changes. Sixteen rows: fifteen objects that a report could
