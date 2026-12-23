@@ -7,6 +7,10 @@ against its clause.
 
 ## Unreleased
 
+Lands in `0.11.1-draft`: the acceptance set is unchanged, so the version is a patch. The
+`0.11.0-draft` section below is frozen — its tag is pushed and its deposit is minted, and a record
+of a release is not edited after the release.
+
 **Tool.** `tools/record_deposit.py` wrote `tag archive` into every row it created — a label it had
 no way to check. The file it hashes is the file the editor uploaded, and for `0.11.0-draft` that
 file is a content-identical rebuild (`git archive | gzip -n`), not the codeload archive. The row
@@ -41,6 +45,35 @@ broken in a single field (`correlation.floor_interval` set to `[N, N]` where the
 ACCEPTED, REJECTED with its blocking clause, and the exit codes. The numbers are the golden
 fixture's and the file says so; the shape is what a real release fills in. CI runs both and fails if
 the broken copy starts passing.
+
+**Fetch.** `RELEASE.md` §0 gains one item about the release page: the release must give a code URL
+and a data URL that resolve. Half of it is mechanical, and the entry now says which half — `curl -sIL`
+must return 200 for both, and the code URL's archive hash must equal the deposit row's sha256, which
+`record_deposit.py --tag-archive` already compares. The other half is not: a URL resolves for a
+reader who is logged in and is dead for everyone else, so both are opened in a private window before
+the tag. The item comes from a 2026 case rather than from taste — a September 2026 audit of seven VLA
+benchmarks (arXiv:2609.37771) announces that it releases bug fixes and revised settings and carries
+no repository address, so its artifacts cannot be fetched, only believed. The same commit corrects
+the `RELEASE.md` copy of the CI paragraph, which still carried the "two commits edited in the browser"
+sentence `CHANGELOG.md` had already replaced: one wrong sentence sitting in two files is two places
+to fix, and the two now read alike.
+
+**Reader.** A standard that only checks reports cannot say anything about a leaderboard whose `k`
+and `N` are not printed, and 2026 is not an empty field. `examples/reading-public-numbers.md` names
+the neighbours and dates the comparison: the VLA benchmark audit (arXiv:2609.37771 — 22 bugs and 4
+design limitations over seven benchmarks, a baseline going from 0.4 % to 53.2 % on LIBERO-PRO Spatial
+once they are fixed) and the cluster forming around it (arXiv:2611.22291); the HAL and τ²-bench audit
+from published artifacts alone (arXiv:2611.04399, whose maintainers confirmed three findings within
+five weeks); the coding-board audit that prices a certifiable harness comparison at 28 and 20 runs
+(arXiv:2612.00693) and the selection-cost theory under it (arXiv:2612.36344); the SWE-Bench Pro
+release that revised 102 of 731 tasks and moved one model 19.29 points and another 0.05
+(arXiv:2609.08149); and five reporting templates (EvalCards, Evaluation Cards, Audit Cards, Eval
+Factsheets, BenchmarkCards). As of 2026-12-24 none of them returns a verdict on a submitted report —
+a dated, finite, refutable claim, and the only one this page makes. It also records two corrections
+it made in public: the leaderboard figures that circulated first were one arm with the gap rounded
+(679 for a 5.16-point gap, where one arm unrounded gives 638 and the two-arm convention 1 275), and
+the script checks that table's arithmetic rather than the fidelity of its transcription. Consistency
+is not validity; a page about over-claiming does not get an exemption.
 
 **CI.** The workflow has been green for most of this series. Its earlier reds sit on the `0.10.0-draft`
 and `0.10.1-draft` deposit commits and on two commits whose titles are metadata edits (`Update

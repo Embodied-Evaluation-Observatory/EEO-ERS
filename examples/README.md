@@ -31,6 +31,17 @@ The numbers come from `tests/fixture/generate.py`, the deterministic generator b
 cases, so the example cannot drift from what the validator accepts without `tests/run_fixture.sh`
 noticing.
 
+## Four worked readings
+
+`examples/reading-public-numbers.md` reads published numbers without measuring anything, in four
+cases: the VLA benchmark audit whose fixes reverse a ranking (arXiv:2609.37771 — the nearest neighbour
+in kind, because the defect is in the success checker, not the statistics); a leaderboard whose `k`
+and `N` are not printed (`examples/leaderboard/`, checked by `tools/leaderboard_gap.py`); two audits
+of agent boards that a reader can verify from the published record (arXiv:2611.04399, arXiv:2612.00693
+with the selection-cost theory underneath it, arXiv:2612.36344); and the five reporting templates the
+claim has to distinguish itself from. Each says what the numbers support and where the claim stops,
+and none of them assigns a rung.
+
 ## Writing your own
 
 1. Copy `examples/rung-c/report.json` and replace `report` (benchmark, release id, date, commit), the

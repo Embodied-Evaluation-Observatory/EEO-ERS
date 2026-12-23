@@ -27,10 +27,20 @@ git diff --exit-code                   # a generated file that changed is a file
 gh run list --limit 1                  # the run on the commit being tagged must be green
 ```
 
+One item is about the release page rather than about this tree, and only half of it is mechanical:
+**the release page must give a code URL and a data URL that resolve.** The mechanical half: `curl -sIL`
+on each returns 200, and the code URL's archive hash equals the deposit row's sha256 — the comparison
+`record_deposit.py --tag-archive` already makes. The other half cannot be automated: a URL resolves
+for a reader who is logged in and is dead for everyone else, so open both in a private window before
+the tag, and put the archive's own link beside them. A release that says it ships bug fixes or
+revised settings and gives a reader nowhere to fetch them is not a release that can be read, only
+believed — the September 2026 VLA benchmark audit (arXiv:2609.37771) announces exactly that and
+carries no repository address.
+
 The workflow is part of the gate, and it is the one check that can only be read remotely. It has
 been green for most of this series; its earlier reds sit on the `0.10.0-draft` and `0.10.1-draft`
-deposit commits and on two commits edited in the browser, and each of those runs names its own
-cause in its log. From the 0.11.0 acceptance set it went red on every push for a reason its own
+deposit commits and on two commits whose titles are metadata edits, whose logs no longer return a
+failed step. From the 0.11.0 acceptance set it went red on every push for a reason its own
 log states — `cannot read schema at v0.10.2-draft` — because `acceptance_delta.py` measures
 against the previous release tag while `checkout@v4` clones a single commit and no tags, so that
 step dies before any other runs. Seven pushes. `fetch-depth: 0` fixes the clone; running

@@ -29,6 +29,10 @@ jobs:
       # The deposit metadata names this version, its tag, and no DOI it cannot have yet.
       # The worked example: the accepted one must pass, and the copy broken in one field must
       # still be rejected. A sample that stops being rejected has stopped being a sample.
+      # The leaderboard example: the gaps and the observation counts in the CSV are the script's
+      # output, not a second transcription of the same arithmetic.
+      - name: Check the leaderboard worked example
+        run: python3 tools/leaderboard_gap.py --check examples/leaderboard/fangcheng-2026-12.csv
       - name: Run the worked examples, accepted and rejected
         run: |
           python3 tools/validate.py examples/rung-c/report.json --quiet
