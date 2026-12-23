@@ -5,6 +5,23 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
+## Unreleased
+
+**Tool.** `tools/record_deposit.py` wrote `tag archive` into every row it created — a label it had
+no way to check. The file it hashes is the file the editor uploaded, and for `0.11.0-draft` that
+file is a content-identical rebuild (`git archive | gzip -n`), not the codeload archive. The row
+now says `deposit archive` and carries the size, and `--tag-archive` makes the other relation a
+measurement: `byte-identical` only when the two sha256 agree, `content-identical — N files, same
+per-file sha256` only when the manifest check passes on both, and no note at all otherwise. The
+`0.11.0-draft` row was written by the old label and corrected in the deposit commit before it was
+pushed; the tool's default was the defect, not the row.
+
+**Check.** `tools/meta_check.py` rule 4 refused any version DOI named for the current version —
+"which cannot exist at the tag" — by looking for the words "to be minted". Whether it exists is a
+fact about `registry.md`, not about the clock: the rule now requires the row, and requires the
+recorded value. The tag-time case falls out unchanged (no row, so the description must say "to be
+minted"), and the post-tag bookkeeping commit stops needing an exemption.
+
 ## 0.11.0-draft, 2026-12-22 — minor version: closure as a rule, and the rule that decides what a version is
 
 **Class: minor.** The acceptance set changes. Sixteen rows: fifteen objects that a report could

@@ -16,8 +16,11 @@ Rules:
 3. In `CITATION.cff`, a description of the form "version DOI of <version>" must carry the DOI
    that `registry.md` records for that version — a file cannot cite a real DOI under the wrong
    version number, which resolves to a different release and reads as if it were this one.
-4. A tag may not name its own version DOI (§3 of `RELEASE.md`: it cannot exist yet). The
-   description for the current version, if present, must say it is to be minted.
+4. The current version's own DOI is treated the same way, and is decided by the record rather
+   than by the clock: while `registry.md` has no row for it the description must say "to be
+   minted" (§3 of `RELEASE.md`), and once a post-tag bookkeeping commit writes the row the
+   description must carry that DOI and must stop saying "to be minted". One test, both sides of
+   the tag; it is a fact about the artifact, not about when the file was read.
 
 Nothing here talks to the network: the comparison is against the repository's own record.
 """
@@ -82,8 +85,22 @@ def main() -> int:
             continue
         cited = m.group(1)
         if cited == VERSION:
-            if "to be minted" not in desc:
-                fail(f"CITATION.cff names a version DOI for {cited}, which cannot exist at the tag")
+            # At the tag this rule read "a version DOI cannot exist yet", tested by looking for
+            # the words "to be minted". Whether it exists is now a fact about the artifact, not
+            # about the clock: if registry.md records the row, the DOI is minted and the value
+            # must match; if it does not, the claim is unresolvable and the description has to
+            # say "to be minted". One test covers the tag and every post-tag bookkeeping commit.
+            want = dois.get(cited)
+            if want is None:
+                if "to be minted" not in desc:
+                    fail(f"CITATION.cff names a version DOI for {cited} that registry.md does not "
+                         f"record; say \"to be minted\" until the deposit writes the row")
+            elif want != value:
+                fail(f"CITATION.cff: {value} is labelled as the version DOI of {cited}, "
+                     f"but registry.md records {want} for {cited}")
+            elif "to be minted" in desc:
+                fail(f"registry.md records the version DOI of {cited} ({want}) but CITATION.cff "
+                     f"still describes it as to be minted; the deposit wrote the row")
             continue
         want = dois.get(cited)
         if want is None:
@@ -91,6 +108,14 @@ def main() -> int:
         elif want != value:
             fail(f"CITATION.cff: {value} is labelled as the version DOI of {cited}, "
                  f"but registry.md records {want} for {cited}")
+
+    # The other direction: a description that still announces a mint, attached to the DOI the
+    # record already holds, is a file that has not been updated since the deposit.
+    for value, desc in re.findall(r'- type:\s*"doi"\s*\n\s*value:\s*"([^"]+)"\s*\n'
+                                  r'\s*description:\s*"([^"]*)"', cff_text):
+        if "to be minted" in desc and dois.get(VERSION) == value:
+            fail(f"CITATION.cff calls {value} to be minted, but registry.md records it as the "
+                 f"version DOI of {VERSION}; the deposit wrote the row")
 
     for p in problems:
         print(f"FAIL  {p}")

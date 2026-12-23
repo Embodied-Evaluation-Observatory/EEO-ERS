@@ -13,9 +13,14 @@ release describing a tree nobody has.
 lacks, or a hash that differs, all fail. RELEASE.md has claimed since 0.9 that the archive is
 what makes the deposit checkable; until this existed, nothing checked it.
 
-`--record` verifies the archive first, then writes the sha256 of the archive itself and the
-version DOI into `registry.md`, appends the DOI to `CHANGELOG.md`, and regenerates the derived
-files. It edits, it does not commit: the deposit metadata is a reviewable diff like any other.
+`--record` verifies the archive first, then writes the size and the sha256 of the file itself and
+the version DOI into `registry.md`, appends the DOI to `CHANGELOG.md`, and regenerates the derived
+files. The row says `deposit archive`, because that is the only relation the tool can observe: the
+file it hashed is the file the editor uploaded. `--tag-archive` turns the other relation into a
+measurement — pass the archive GitHub built for the tag and the row claims `byte-identical` only
+when the two sha256 agree, `content-identical — N files, same per-file sha256` only when the
+manifest check passes on both, and nothing at all when it does not. It edits, it does not commit:
+the deposit metadata is a reviewable diff like any other.
 
 It writes the registry row when the row is not there yet, rather than requiring a hand-written
 placeholder first. A `not deposited` row is an intention dressed as a record: it is the same
@@ -51,6 +56,11 @@ def sha256_stream(fh) -> str:
     return h.hexdigest()
 
 
+def sha256_file(path: Path) -> str:
+    with path.open("rb") as fh:
+        return sha256_stream(fh)
+
+
 def check_archive(path: Path) -> tuple[bool, list[str], str]:
     """Return (ok, problems, archive_sha256)."""
     want = json.loads(MANIFEST.read_text())["files"]
@@ -81,10 +91,32 @@ def check_archive(path: Path) -> tuple[bool, list[str], str]:
     return (not problems), problems, digest
 
 
-def record(version: str, doi: str, concept: str, digest: str, archive_name: str) -> None:
+def tag_identity(tag_archive: Path, deposit_digest: str) -> tuple[str, list[str]]:
+    """Return (note, problems): what the row may say about the codeload archive.
+
+    The note is evidence, not decoration. `byte-identical` is a claim about two files and is made
+    only when their sha256 agree. `content-identical` is a claim about every file inside them and is
+    made only when the manifest check passes on the tag archive — the deposit archive was checked
+    before this function was called. Anything else returns problems, and the caller writes no note.
+    """
+    ok, problems, tag_digest = check_archive(tag_archive)
+    if not ok:
+        return "", [f"the tag archive does not match MANIFEST.json: {p}" for p in problems[:5]]
+    n = len(json.loads(MANIFEST.read_text())["files"])
+    size = f"{tag_archive.stat().st_size:,}".replace(",", " ")
+    if tag_digest == deposit_digest:
+        return (f"; tag archive `{tag_archive.name}`, {size} B, sha256 `{tag_digest}`, "
+                f"byte-identical"), []
+    return (f"; tag archive `{tag_archive.name}`, {size} B, sha256 `{tag_digest}`, "
+            f"content-identical — {n} files, same per-file sha256"), []
+
+
+def record(version: str, doi: str, concept: str, digest: str, archive_name: str,
+           size: int, note: str) -> None:
     text = REGISTRY.read_text()
-    row = (f"| {version} | `{doi}` | `{concept}` | tag archive `{archive_name}`, "
-           f"sha256 `{digest}` |")
+    human_size = f"{size:,}".replace(",", " ")
+    row = (f"| {version} | `{doi}` | `{concept}` | deposit archive `{archive_name}`, "
+           f"{human_size} B, sha256 `{digest}`{note} |")
     lines = text.split("\n")
     out, replaced, placeholder = [], False, None
     for ln in lines:
@@ -169,8 +201,36 @@ def self_test() -> int:
         if not any("hash differs: VERSION" in p for p in problems):
             print("FAIL: the edited file was not reported as a hash mismatch")
             return 1
+        # Identity, in both directions. Two archives of the same 150 files are not the same file,
+        # and a tool that cannot tell the two relations apart writes whichever one it assumed.
+        again = Path(td) / "again"
+        tarfile.open(fileobj=io.BytesIO(blob)).extractall(again, filter="data")
+        rebuild = Path(td) / "rebuild.tar.gz"
+        with tarfile.open(rebuild, "w:gz") as tf:
+            tf.add(again, arcname="EEO-ERS-selftest")
+
+        note, probs = tag_identity(clean, sha256_file(clean))
+        if probs or "byte-identical" not in note:
+            print("FAIL: an archive compared with itself was not byte-identical")
+            return 1
+        note, probs = tag_identity(clean, sha256_file(rebuild))
+        if probs or "content-identical" not in note:
+            print("FAIL: a rebuild of the same tree was not content-identical: "
+                  + ("; ".join(probs) or note))
+            return 1
+        (again / "EXTRA.md").write_text("not in the manifest\n")
+        tampered = Path(td) / "tampered.tar.gz"
+        with tarfile.open(tampered, "w:gz") as tf:
+            tf.add(again, arcname="EEO-ERS-selftest")
+        note, probs = tag_identity(tampered, sha256_file(rebuild))
+        if not probs:
+            print("FAIL: an archive with an extra file was accepted as a witness")
+            return 1
+
         print("PASS: the archive check accepts a clean tag archive and rejects an extra "
               "file and an edited file")
+        print("PASS: identity is measured, not assumed — byte-identical, content-identical, "
+              "and neither")
     return 0
 
 
@@ -183,6 +243,8 @@ def main() -> int:
     ap.add_argument("--version")
     ap.add_argument("--doi")
     ap.add_argument("--concept")
+    ap.add_argument("--tag-archive", type=Path,
+                    help="the archive GitHub built for this tag (codeload); compared, never assumed")
     a = ap.parse_args()
 
     if a.self_test:
@@ -211,7 +273,22 @@ def main() -> int:
     if not (a.version and a.doi and a.concept):
         print("FAIL: --record needs --version, --doi and --concept (deposits are minted by hand)")
         return 1
-    record(a.version, a.doi, a.concept, digest, a.archive.name)
+    note = ""
+    if a.tag_archive is None:
+        print("note: no --tag-archive given; the row will claim nothing about the codeload archive")
+    else:
+        if not a.tag_archive.exists():
+            print(f"FAIL: {a.tag_archive} does not exist")
+            return 1
+        note, problems = tag_identity(a.tag_archive, digest)
+        for p in problems:
+            print(f"  FAIL {p}")
+        if problems:
+            print("FAIL: no relation can be claimed against an archive that does not match "
+                  "MANIFEST.json; the row is not written")
+            return 1
+        print(f"ok   tag archive: {note.lstrip('; ')}")
+    record(a.version, a.doi, a.concept, digest, a.archive.name, a.archive.stat().st_size, note)
     for cmd in (["python3", "tools/gen_counts.py"], ["python3", "tools/gen_manifest.py"]):
         r = subprocess.run(cmd, cwd=ROOT)
         if r.returncode:
