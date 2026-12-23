@@ -19,8 +19,11 @@ files. The row says `deposit archive`, because that is the only relation the too
 file it hashed is the file the editor uploaded. `--tag-archive` turns the other relation into a
 measurement — pass the archive GitHub built for the tag and the row claims `byte-identical` only
 when the two sha256 agree, `content-identical — N files, same per-file sha256` only when the
-manifest check passes on both, and nothing at all when it does not. It edits, it does not commit:
-the deposit metadata is a reviewable diff like any other.
+manifest check passes on both, and nothing at all when it does not. It edits, stages the two files
+it rewrote, and does not commit: the deposit metadata is a reviewable diff like any other.
+Staging is not a convenience. `gen_manifest.py` hashes the *index*, so a tool that rewrites
+`registry.md` and `CHANGELOG.md` and then asks for a manifest of them records their previous
+bytes — and ships a deposit commit whose own manifest fails its own check on the next run.
 
 It writes the registry row when the row is not there yet, rather than requiring a hand-written
 placeholder first. A `not deposited` row is an intention dressed as a record: it is the same
@@ -289,11 +292,22 @@ def main() -> int:
             return 1
         print(f"ok   tag archive: {note.lstrip('; ')}")
     record(a.version, a.doi, a.concept, digest, a.archive.name, a.archive.stat().st_size, note)
+    # Two files were just rewritten and are not staged. The manifest hashes the index, so
+    # regenerating it now would record their pre-deposit blobs, and the first `--check` after
+    # the commit would report "hash differs" on the deposit commit itself. Two named paths is
+    # the smallest way to keep the tool's output consistent with its own claim.
+    staged = subprocess.run(["git", "add", "--", "registry.md", "CHANGELOG.md"],
+                            cwd=ROOT, capture_output=True, text=True)
+    if staged.returncode:
+        print("FAIL: could not stage registry.md and CHANGELOG.md; the manifest hashes the index, "
+              "so a manifest written now would record the pre-deposit blobs")
+        return 1
     for cmd in (["python3", "tools/gen_counts.py"], ["python3", "tools/gen_manifest.py"]):
         r = subprocess.run(cmd, cwd=ROOT)
         if r.returncode:
             print(f"FAIL: {cmd[1]} did not run cleanly")
             return 1
+    print("registry.md and CHANGELOG.md are staged, so MANIFEST.json hashes what will be committed")
     print("regenerated COUNTS.json and MANIFEST.json; review the diff, then commit")
     print("the tag cannot be amended now: a deposited tag is immutable (RELEASE.md §1)")
     return 0

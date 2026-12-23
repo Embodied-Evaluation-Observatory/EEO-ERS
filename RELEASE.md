@@ -22,7 +22,7 @@ python3 tools/acceptance_delta.py --all --write-doc spec/closure-impact.md
 python3 tools/meta_check.py          # VERSION, .zenodo.json, CITATION.cff and the README status line
                                      # describe this version, its tag, and no DOI registry.md lacks
 python3 tools/gen_matrix.py && python3 tools/gen_counts.py
-python3 tools/gen_manifest.py --check  # MANIFEST hashes the index: git add first
+python3 tools/gen_manifest.py --check  # MANIFEST hashes the index; the writer stages itself
 git diff --exit-code                   # a generated file that changed is a file to commit
 ```
 

@@ -11,6 +11,12 @@ Usage:
 
 `--check` compares the version string, the file set and every hash, and ignores
 `generated_at_utc`, which is a timestamp and not a claim about the tree.
+
+The write stages itself. The manifest describes the *index*, and it is written after whatever
+`git add` put there, so a manifest left unstaged is a manifest that the commit does not carry:
+`git add -A && gen_manifest.py && git commit` ships the previous manifest, and `--check` fails on
+the next run — on the commit that was supposed to be the release. Staging one path is smaller
+than the ritual it replaces.
 """
 from __future__ import annotations
 
@@ -142,6 +148,15 @@ def main() -> int:
 
     MANIFEST.write_text(json.dumps(fresh, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote MANIFEST.json: {len(fresh['files'])} files, version {fresh['version']}")
+    # The bytes just written describe the index; unless they are also *in* the index, the commit
+    # carries the previous manifest and `--check` fails on it afterwards.
+    staged = subprocess.run(["git", "add", "--", "MANIFEST.json"], cwd=ROOT,
+                            capture_output=True, text=True)
+    if staged.returncode:
+        if (ROOT / ".git").exists():
+            print("FAIL: could not stage MANIFEST.json; the commit would carry the previous one")
+            return 1
+        print("note: no git checkout; MANIFEST.json is written but nothing could be staged")
     pending = untracked_files()
     if pending:
         print(f"note: {len(pending)} file(s) not in the index yet; --check will refuse until they are added")

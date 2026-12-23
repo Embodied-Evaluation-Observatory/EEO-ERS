@@ -22,6 +22,15 @@ fact about `registry.md`, not about the clock: the rule now requires the row, an
 recorded value. The tag-time case falls out unchanged (no row, so the description must say "to be
 minted"), and the post-tag bookkeeping commit stops needing an exemption.
 
+**Order.** `--record` regenerated `MANIFEST.json` before staging the two files it had just
+rewritten. The manifest hashes the index, so it recorded their pre-deposit blobs, and the deposit
+commit shipped a manifest that failed `--check` on the next run. It now stages `registry.md` and
+`CHANGELOG.md` itself, or stops before writing a manifest it knows to be wrong. `gen_manifest.py`
+had the same trap one level up: it wrote the manifest after the `git add` that was supposed to
+carry it, so `git add -A && gen_manifest.py && git commit` shipped the previous one — which is how
+`0.11.0-draft`'s two process commits went out with a manifest that disagreed with `RELEASE.md`.
+It stages `MANIFEST.json` when it writes it.
+
 ## 0.11.0-draft, 2026-12-22 — minor version: closure as a rule, and the rule that decides what a version is
 
 **Class: minor.** The acceptance set changes. Sixteen rows: fifteen objects that a report could
