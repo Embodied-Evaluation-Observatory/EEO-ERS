@@ -20,7 +20,7 @@ python3 tools/acceptance_delta.py --all --write-doc spec/closure-impact.md
                                        # and delta with added/removed, structural delta of the
                                        # verification surface, probes, field witnesses, replay
 python3 tools/meta_check.py          # VERSION, .zenodo.json, CITATION.cff and the README status line
-                                     # describe this version, its tag, and no DOI it cannot have yet
+                                     # describe this version, its tag, and no DOI registry.md lacks
 python3 tools/gen_matrix.py && python3 tools/gen_counts.py
 python3 tools/gen_manifest.py --check  # MANIFEST hashes the index: git add first
 git diff --exit-code                   # a generated file that changed is a file to commit
@@ -55,6 +55,12 @@ the deposit is recorded.
 git tag -a v0.9.1-draft -m "EEO-ERS 0.9.1-draft: draft for comment"
 git push origin main --tags
 ```
+
+The tag has to stand on `main` before it is pushed. `git rev-parse --verify HEAD origin/main`
+prints one hash twice on the commit being tagged; a tag whose parent is not on `origin/main` is
+not a release, because a clone of `main` cannot reach it. The deposit row is written after the
+DOI exists, so each release leaves one bookkeeping commit behind — it must be pushed before the
+next tag is cut, which is the only place the gap can be inherited.
 
 Tags are immutable from the first push. A correction gets a new tag (`v0.9.1-draft`), never
 a moved one, for the same reason clause numbers are permanent: a report cites the version it
@@ -95,28 +101,37 @@ Once per tag:
 3. Upload the archive GitHub serves for the tag
    (`https://codeload.github.com/.../tar.gz/refs/tags/<tag>`), and put its sha256 in the
    description. Do not re-pack the tree: the archive is what makes the deposit checkable
-   against `MANIFEST.json`.
+   against `MANIFEST.json`. When a rebuild is deposited instead, say so and give both hashes,
+   labelled, each with its own file and size — two labelled numbers are checkable, one that
+   matches neither is a false claim. `0.11.0-draft` is the recorded case: the deposited file is
+   a content-identical rebuild, and its registry row carries both.
 4. Publish, then copy the **concept DOI** into `CITATION.cff` (`doi:`) and into the citation
-   block in `README.md`, and the **version DOI** into `CHANGELOG.md`, `registry.md` and the
-   GitHub release notes.
+   block in `README.md`, and the **version DOI** into the GitHub release notes. The other two
+   places that carry the version DOI are written by step 5, not typed.
 
 5. Record it, rather than typing the DOI into four files:
 
    ```bash
    python3 tools/record_deposit.py EEO-ERS-0.10.0-draft.tar.gz --record \
-       --version 0.10.0-draft --doi 10.5281/zenodo.XXXXXXX --concept 10.5281/zenodo.24982254
+       --version 0.10.0-draft --doi 10.5281/zenodo.XXXXXXX --concept 10.5281/zenodo.24982254 \
+       --tag-archive EEO-ERS-0.10.0-draft-codeload.tar.gz
    ```
 
    The archive is checked against `MANIFEST.json` first — an extra file, a missing file or a
    differing hash fails before anything is written, because step 3's claim that the archive is
-   what makes the deposit checkable is false if nobody checks it. On success the script replaces
-   the registry row's `not deposited` placeholder with the version DOI and the archive sha256,
-   appends the same to the changelog section for that version, and regenerates `COUNTS.json`
-   and `MANIFEST.json`. It does not commit: the deposit metadata is a reviewable diff, and it is
-   the last ordinary commit before the tag stops moving.
+   what makes the deposit checkable is false if nobody checks it. On success the script writes
+   what it can observe: `deposit archive`, the size, and the sha256 of the bytes it hashed, plus
+   the version DOI, into the registry row, and appends the DOI to the changelog section for that
+   version, regenerating `COUNTS.json` and `MANIFEST.json`. It does not commit: the metadata is a
+   reviewable diff written after the tag exists, which makes it the commit §1 says must be pushed
+   before the next tag.
 
-   `--check-archive` alone runs only the archive comparison; `--self-test` checks the checker
-   in both directions on a throwaway archive built from `HEAD`.
+   `--tag-archive` turns the other relation into a measurement instead of a label:
+   `byte-identical` when the two sha256 agree, `content-identical — N files, same per-file
+   sha256` when the manifest check passes on both, and no note at all when it does not — an
+   unverifiable relation is not written. `--check-archive` alone runs only the archive
+   comparison; `--self-test` checks the checker in both directions on a throwaway archive built
+   from `HEAD`.
 
 Two consequences of how this failed are now rules. The repository carries the concept DOI
 because it is the only identifier that stays correct across versions. And a tag can never

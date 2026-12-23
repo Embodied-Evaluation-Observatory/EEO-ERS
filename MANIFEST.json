@@ -2,7 +2,7 @@
   "standard": "EEO-ERS",
   "version": "0.11.0-draft",
   "status": "draft",
-  "generated_at_utc": "2026-12-23T10:42:14+00:00",
+  "generated_at_utc": "2026-12-23T11:25:27+00:00",
   "license": {
     "text": "CC-BY-4.0 (LICENSE-CC-BY-4.0.txt)",
     "code": "Apache-2.0 (LICENSE-APACHE-2.0.txt)"
@@ -11,13 +11,13 @@
     ".github/workflows/validate.yml": "44b6b5e6a9ea7b525e07d805aed790181506d936c1c9c828b4798133bb95e9c5",
     ".gitignore": "2d742227aea2285bb3e0b784e7f75a504f56cebf6b77e8928354ba0503be0a1d",
     ".zenodo.json": "6b0f16651995d457b0525e40e484ff6549b2ae2a29358e8fa7d37800ea57279c",
-    "CHANGELOG.md": "4bd0f30242071d30f1611035fa09d8d64ac1b8593dfd00071bf91b8884932a58",
-    "CITATION.cff": "e3d0fde9313f2476e06f7c8180a182e84132c1b079e3849d3b9a6d613764fff6",
+    "CHANGELOG.md": "6b0acd2c65d4d12b4b0c5986ee225d1245139c4793efac7d2f5f92c4d093dcb5",
+    "CITATION.cff": "51163a2aa814803664d168b3aa527109fd8538a5a768060f975ba6639ca31731",
     "CONTRIBUTING.md": "61209093c0dd6f833693ade9c5968fdfee841c4d4a4bed13ca89f416b57c3bbf",
     "COUNTS.json": "a429801858bd9ad57ec4c201f5541278a17646e3d2a76c0d4595f48f8cc3621a",
     "LICENSE-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "LICENSE-CC-BY-4.0.txt": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
-    "README.md": "7498c3a15bee8d8cb92e5ed510d66f2a0137ec6f3cc01fe18614a033d0299896",
+    "README.md": "abd04c38521f7a01446c1db5e5eb1392b253e4d1707fb70350645c7bf9a0a02c",
     "RELEASE.md": "b1b5d8fec5f68b9c990cc678261234c09c6c28d98285d34437799b66eb5b9e1e",
     "VERSION": "bcfa9160314c3a51d0a056544de0123de4c43e7f46574905d54f8fb235c23c4f",
     "rationale.md": "a738a04fb8fec0ec7678a036cd80dcb6eee40d12d0a2c07fe5a4df7512969a7f",
@@ -153,9 +153,9 @@
     "tools/gen_counts.py": "9d392b321722d5d2d907c71b305eaf07095c3a00a991d3b6127065aa5a4a2ba2",
     "tools/gen_manifest.py": "c63cc8cc621aef6e6906c6fed0911801a3c1ce72bf538473917aa35ae81c7d3f",
     "tools/gen_matrix.py": "0539403032a21659d3acf8331f72a731e4000a2107304501e27b8b995d628344",
-    "tools/meta_check.py": "8a6599c35d0b82467f54a32108727209ebec2ad3f344b84d5f72d06b3e1071c4",
+    "tools/meta_check.py": "a3f92bd64764f5b1c34a3d87927091e12c76a7a0e2672016a87af510880e2936",
     "tools/quotes-accepted.txt": "d4835619f18582ca8015565ff72a6729db766d91891a2d68558daf134e00d990",
-    "tools/record_deposit.py": "0d0ed2063591dff384473d9b163d428c7b3f940b96df7ab784fab58cfbc8a2f4",
+    "tools/record_deposit.py": "d32d7056fdfef5a1b336ec520f65d28a1000ee6c3741d770e1a9101a089fc317",
     "tools/ref_lint.py": "d333831c73824ae06ff3e098f1f3a21b537b0018e7d05f76454a5743ab8fab12",
     "tools/validate.py": "3499981b99ee9abee2f387fc865a82a011f996bb1261ac26ef94ae703633db77"
   }
