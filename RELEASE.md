@@ -56,11 +56,12 @@ git tag -a v0.9.1-draft -m "EEO-ERS 0.9.1-draft: draft for comment"
 git push origin main --tags
 ```
 
-The tag has to stand on `main` before it is pushed. `git rev-parse --verify HEAD origin/main`
-prints one hash twice on the commit being tagged; a tag whose parent is not on `origin/main` is
-not a release, because a clone of `main` cannot reach it. The deposit row is written after the
-DOI exists, so each release leaves one bookkeeping commit behind — it must be pushed before the
-next tag is cut, which is the only place the gap can be inherited.
+The tag has to stand on `main` before it is pushed. `git rev-parse HEAD origin/main` prints the
+same hash twice on the commit being tagged; `--verify` takes a single revision, which is why it
+cannot be the check. A tag whose parent is not on `origin/main` is not a release, because a clone
+of `main` cannot reach it. The deposit row is written after the DOI exists, so each release
+leaves one bookkeeping commit behind — it must be pushed before the next tag is cut, which is the
+only place the gap can be inherited.
 
 Tags are immutable from the first push. A correction gets a new tag (`v0.9.1-draft`), never
 a moved one, for the same reason clause numbers are permanent: a report cites the version it
