@@ -32,14 +32,26 @@ refuses a tree that differs from the index, stages `MANIFEST.json` when it write
 `COUNTS.json` — before it asks for a manifest. `--self-test` no longer reports an uncommitted tree
 as a rejected archive: a check that cannot run says so, and exits 2.
 
-**CI.** The workflow has been green for most of this series. Its earlier reds sit on the
-`0.10.0-draft` and `0.10.1-draft` deposit commits and on two commits edited in the browser; each of
-those runs names its own cause in its log, and none of them is the reason below. From the 0.11.0
-acceptance set it went red on every push for a reason its own log states — `cannot read schema at
-v0.10.2-draft`: `checkout@v4` clones one commit, `acceptance_delta.py` measures against the
-previous release tag, and a clone without tags made that step die before any other check ran.
-Seven pushes. `fetch-depth: 0` fixes the clone; the green run is now a pre-tag item in
-`RELEASE.md` §0, because the failure mode was an unread check rather than a broken one.
+**Entry.** The validator was never the barrier to a third-party implementation; the first
+`report.json` was. `README.md` told a reader to run the validator on "your report", and the
+repository carried no report to copy: the golden cases are generated, 3 240 lines at Rung A, and
+named after the defect each one provokes. `examples/` now holds one accepted Rung C report, one copy
+broken in a single field (`correlation.floor_interval` set to `[N, N]` where the rung requires
+`[k, N]`, the "k is a ceiling" reading `spec/rungs.md` §4 forbids), and the commands that show
+ACCEPTED, REJECTED with its blocking clause, and the exit codes. The numbers are the golden
+fixture's and the file says so; the shape is what a real release fills in. CI runs both and fails if
+the broken copy starts passing.
+
+**CI.** The workflow has been green for most of this series. Its earlier reds sit on the `0.10.0-draft`
+and `0.10.1-draft` deposit commits and on two commits whose titles are metadata edits (`Update
+release date and DOI in CITATION.cff`, `Revise draft status and DOI details in README`). The logs
+for those two runs no longer return a failed step, so the titles are all that can be cited, and
+none of the reds is the reason below. From the 0.11.0 acceptance set it went red on every push for
+a reason its own log states — `cannot read schema at v0.10.2-draft`: `checkout@v4` clones one
+commit, `acceptance_delta.py` measures against the previous release tag, and a clone without tags
+made that step die before any other check ran. Seven pushes. `fetch-depth: 0` fixes the clone; the
+green run is now a pre-tag item in `RELEASE.md` §0, because the failure mode was an unread check
+rather than a broken one.
 
 ## 0.11.0-draft, 2026-12-22 — minor version: closure as a rule, and the rule that decides what a version is
 

@@ -30,6 +30,7 @@ requirement, not a courtesy (see `rationale.md` for why).
 | `schema/ers-report.schema.json` | JSON Schema for the conformance report a benchmark publishes |
 | `schema/clauses.json` | machine-readable clause table: the single source for the matrix and the validator |
 | `tools/validate.py` | the validator: schema, recomputation, attestation and declaration checks |
+| `examples/` | a worked conformance report to copy: one accepted, one broken in a single field |
 | `tools/gen_matrix.py` | regenerates `spec/matrix.md` |
 | `tests/run_fixture.sh` | self-test over the golden releases; it prints how many are accepted, how many rejected, and which clause blocks each rejection |
 | `registry.md` | adoptions and implementations, in a markdown table — no platform, no database |
@@ -41,6 +42,7 @@ requirement, not a courtesy (see `rationale.md` for why).
 ```bash
 git clone https://github.com/Embodied-Evaluation-Observatory/EEO-ERS.git
 cd EEO-ERS
+python3 tools/validate.py examples/rung-c/report.json   # ACCEPTED, a report to copy
 python3 tools/validate.py path/to/your/report.json      # ACCEPTED / REJECTED + reasons
 bash tests/run_fixture.sh                               # the standard's own self-test
 ```

@@ -27,5 +27,14 @@ jobs:
       # the verification surface, the probes, the field witnesses, the corpus replay.
       - run: python3 tools/acceptance_delta.py --all
       # The deposit metadata names this version, its tag, and no DOI it cannot have yet.
+      # The worked example: the accepted one must pass, and the copy broken in one field must
+      # still be rejected. A sample that stops being rejected has stopped being a sample.
+      - name: Run the worked examples, accepted and rejected
+        run: |
+          python3 tools/validate.py examples/rung-c/report.json --quiet
+          if python3 tools/validate.py examples/rung-c/report-broken.json --quiet; then
+            echo "FAIL: examples/rung-c/report-broken.json passed; its wrong field is R-2.1" >&2
+            exit 1
+          fi
       - run: python3 tools/meta_check.py
       - run: python3 tools/gen_manifest.py --check
