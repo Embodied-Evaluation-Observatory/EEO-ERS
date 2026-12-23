@@ -102,6 +102,16 @@ class Report:
     def warn(self, clause, rule, message):
         self.add(clause, rule, "warning", message)
 
+
+    def vacuous(self, clause, rule, message=""):
+        """The clause had nothing to check, because the claim that triggers it is absent.
+
+        Not a pass: a pass is a check that ran. Not a failure either -- the standard says an
+        absent claim satisfies its conditional clauses (Known limitations, "conditional" cells).
+        The label exists so a reader can tell which clauses a report met and which it never
+        touched; folding both into `pass` is the template failure mode this standard is against.
+        """
+        self.add(clause, rule, "vacuous", message)
     @property
     def verdict(self):
         bad = {"fail", "missing", "incomplete"}
@@ -648,7 +658,8 @@ def check_ers6(doc, rep, rung):
     tests = doc.get("type1") or []
     claimed = doc.get("claims_tests") or []
     if rung == "C" and not claimed:
-        rep.ok("ERS-6", "R-6.0", "no p-values claimed at Rung C: clause does not apply")
+        rep.vacuous("ERS-6", "R-6.0",
+                    "no p-values and no claims_tests at Rung C: ERS-6 had nothing to check")
         return
     if not tests:
         rep.missing("ERS-6", "R-6.1", "no Type-I table although significance is claimed")
@@ -758,7 +769,8 @@ def check_ers7(doc, rep, rung):
     clock = ((doc.get("triple") or {}).get("clock") or {}).get("event", "")
     needs_size = ("interval" in clock.lower()) or bool(an.get("size_predicts_outcome"))
     if rung == "C" and not doc.get("annotation"):
-        rep.ok("ERS-7", "R-7.0", "no classifier-derived rates declared: clause does not apply")
+        rep.vacuous("ERS-7", "R-7.0",
+                    "no annotation block at Rung C: ERS-7 had nothing to check")
         return
     lacking = [f for f in ("manual_review_fraction", "disagreement_rate") if an.get(f) is None]
     if lacking:
@@ -908,7 +920,9 @@ def _confusion_from_csv(path):
 def check_ers11(doc, rep, rung, base=None):
     judges = doc.get("judges")
     if not judges:
-        return                      # conditional: no automated judgement, no calibration owed
+        rep.vacuous("ERS-11", "R-11.0",
+                    "no judges declared: no automated judgement, so no calibration is owed")
+        return
     for i, j in enumerate(judges):
         tag = f"judges[{i}]"
         c = j.get("confusion") or {}
@@ -1008,6 +1022,8 @@ def check_ers11(doc, rep, rung, base=None):
 def check_ers12(doc, rep, rung):
     pl = doc.get("planner")
     if not pl:
+        rep.vacuous("ERS-12", "R-12.0",
+                    "no planner declared: a release that does not plan owes no search accounting")
         return
     iface = pl.get("interface")
     srch = pl.get("search") or {}
@@ -1244,6 +1260,8 @@ def effective_size(cell, doc, rung=None):
 def check_ers13(doc, rep, rung):
     st = doc.get("stability")
     if not st:
+        rep.vacuous("ERS-13", "R-13.0",
+                    "no stability block declared: no seed dispersion is claimed")
         return
     seeds = st.get("seeds")
     per = st.get("per_seed") or []
@@ -1440,6 +1458,7 @@ def check_ers13(doc, rep, rung):
 
 
 def check_ers10(doc, rep):
+    before = len(rep.findings)
     if not doc.get("ers_version"):
         rep.incomplete("ERS-10", "R-10.1", "ers_version missing")
     cited = doc.get("standard_version_cited") or ""
@@ -1450,6 +1469,10 @@ def check_ers10(doc, rep):
         rep.fail("ERS-10", "R-10.3",
                  f"conformance_target {target!r} is not a target of this series; 0.9 recognises "
                  "benchmark_report only")
+    if len(rep.findings) == before:
+        # a clause that only speaks when it fails is indistinguishable, in the output, from a
+        # clause that was never evaluated; the same reason the conditional clauses are labelled
+        rep.ok("ERS-10", "R-10.0", "every key is declared and the target is recognised")
 
 
 # ---------------------------------------------------------------------- driver
@@ -1500,9 +1523,44 @@ def validate(path: Path):
             "attested": sum(1 for f in rep.findings if f["status"] == "attested"),
             "warning": sum(1 for f in rep.findings if f["status"] == "warning"),
             "blocking": len(rep.blocking()),
+            "vacuous": sum(1 for f in rep.findings if f["status"] == "vacuous"),
         },
         "findings": rep.findings,
     }
+
+
+STATUS_WORD = {"pass": "passed", "attested": "attested", "warning": "warning",
+               "fail": "not satisfied", "missing": "not satisfied",
+               "incomplete": "not satisfied", "vacuous": "vacuous"}
+
+
+def table(result):
+    """A markdown tally of rows per clause, derived from the findings and nothing else."""
+    by_clause = {}
+    for f in result["findings"]:
+        by_clause.setdefault(f["clause"], []).append(f)
+    lines = ["| Clause | Rows printed | State |", "|---|---|---|"]
+    tally = {}
+    order_by_number = sorted(by_clause, key=lambda c: int(c.split("-")[1]))
+    for clause in order_by_number:
+        fs = by_clause[clause]
+        rules = []
+        for f in fs:
+            mark = "" if f["status"] == "pass" else f" {f['status']}"
+            rules.append(f"`{f['rule']}`{mark}")
+        counts = {}
+        for f in fs:
+            word = STATUS_WORD[f["status"]]
+            counts[word] = counts.get(word, 0) + 1
+            tally[word] = tally.get(word, 0) + 1
+        state = ", ".join(f"{n} {w}" for w, n in counts.items())
+        lines.append(f"| {clause} | {' · '.join(rules)} | {state} |")
+    total = sum(tally.values())
+    order = ["passed", "attested", "warning", "not satisfied", "vacuous"]
+    parts = [f"{tally[w]} {w}" for w in order if tally.get(w)]
+    lines.append("")
+    lines.append(f"{' + '.join(parts)} = {total} rows over {len(by_clause)} clauses")
+    return "\n".join(lines)
 
 
 def main(argv=None):
@@ -1510,6 +1568,9 @@ def main(argv=None):
     ap.add_argument("report")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--table", action="store_true",
+                    help="print the per-clause row tally as a markdown table, so a document that "
+                         "quotes one does not have to type the numbers")
     ap.add_argument("--no-schema", action="store_true",
                     help="skip schema enforcement when jsonschema is absent, and say so")
     args = ap.parse_args(argv)
@@ -1525,14 +1586,17 @@ def main(argv=None):
         return 2
     if args.json:
         print(json.dumps(result, indent=2))
+    elif args.table:
+        print(table(result))
     elif not args.quiet:
         print(f"{result['verdict']}  {result['benchmark']}  rung {result['rung']}")
         for f in result["findings"]:
             if f["status"] != "pass":
                 print(f"  [{f['status']:>11}] {f['clause']} {f['rule']}  {f['message']}")
         c = result["counts"]
+        vac = f", {c['vacuous']} vacuous" if c["vacuous"] else ""
         print(f"  {c['pass']} passed, {c['attested']} attested, {c['warning']} warnings, "
-              f"{c['blocking']} not satisfied")
+              f"{c['blocking']} not satisfied{vac}")
         if result["blocking_clauses"]:
             print(f"  blocking clauses: {', '.join(result['blocking_clauses'])}")
     return 0 if result["verdict"] == "ACCEPTED" else 1

@@ -40,5 +40,9 @@ jobs:
             echo "FAIL: examples/rung-c/report-broken.json passed; its wrong field is R-2.1" >&2
             exit 1
           fi
+      # The write side: a skeleton must be rejected, must invent nothing, and must name the
+      # same rules the validator blocks on. `tests/run_init.sh` says why each one matters.
+      - name: Run the write-side check
+        run: bash tests/run_init.sh
       - run: python3 tools/meta_check.py
       - run: python3 tools/gen_manifest.py --check

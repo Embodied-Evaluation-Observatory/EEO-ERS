@@ -52,9 +52,21 @@ The validator needs Python 3.10+ and `jsonschema`; nothing else. It exits 0 on
 
 ## Conforming in three steps
 
-1. **Write the report.** Fill `schema/ers-report.schema.json`. The fields are the clauses:
-   `triple` is ERS-1, `correlation` is ERS-2, `attestations` carry ERS-3/5/6/7, `clusters`
-   is the table ERS-2 recomputes from.
+1. **Write the report.** `python3 tools/init_report.py --rung C --cells cells.csv --name "…" \
+   --url … --release-id … --release-date … --commit … --out report.json` writes the Rung C skeleton
+   (`--rung` accepts C only, and says so) from the only two numbers that rung is built on, `k` and
+   `N` (one row per cell). The tool writes structure,
+   not evidence: no hash, no date, no plausible number, and no default for a release's identity —
+   a skeleton that named itself would be the defect this standard exists to catch.
+   `python3 tools/init_report.py --check report.json` prints what is still empty, clause and rule by
+   clause and rule, and prints the clauses the file leaves vacuous. The fields themselves are the
+   clauses: `triple` is ERS-1, `correlation` is ERS-2, `attestations` carry ERS-3/5/6/7, `clusters`
+   is the table ERS-2 recomputes from. Rung C is where the tool starts because every rung above it
+   needs artifacts, and a tool cannot invent an artifact. `validate.py --table` prints the row tally
+   per clause, generated from the findings, so a document quoting it does not type the numbers.
+   `tools/whatif_triggers.py --report
+   report.json` answers the neighbouring question — would this report still pass if an absent
+   `claims_tests` or `annotation` stopped satisfying ERS-6/ERS-7 — without changing the schema.
 2. **Declare a rung you can actually reach.** A, A-, B or C (`spec/rungs.md`). A benchmark
    that publishes a per-task success rate *with its trial count* is at **A-**: for a
    binary outcome the per-cluster counts already pin the intraclass correlation exactly,
@@ -74,6 +86,16 @@ The validator needs Python 3.10+ and `jsonschema`; nothing else. It exits 0 on
 | verified | ERS-2, 4, 8, 9 | recomputes from the released artifacts, or checks them mechanically | nothing: the check is in the artifact |
 | attested | ERS-3, 5, 6, 7 | checks signer, date, evidence link, and field shape | reads the evidence |
 | declared | ERS-1, 10 | checks completeness | nothing |
+
+A fourth label is not a fourth state. When the claim that triggers a conditional clause is
+absent, the clause is printed as `vacuous` and counted apart from `passed` — at Rung C that is all
+five conditional clauses: ERS-6 (no significance claimed), ERS-7 (no annotation quality reported),
+ERS-11 (no judges), ERS-12 (no planner), ERS-13 (no seed dispersion). The count of conditional
+clauses is generated into `spec/matrix.md`; it is not typed here. The standard
+treats an absent claim as satisfying its conditional clauses, and says so under Known
+limitations; what changed is only that a reader can now see which clauses were met and which
+were never touched. A blank section that reads as complete is the template failure mode, and
+it is not one this validator reproduces in its own output.
 
 A pre-registration cannot be inferred from a results table and a seed cannot prove it was
 fixed before the run. Collapsing those into "verified" would let `validate.py` do nothing

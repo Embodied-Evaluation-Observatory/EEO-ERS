@@ -11,6 +11,70 @@ Lands in `0.11.1-draft`: the acceptance set is unchanged, so the version is a pa
 `0.11.0-draft` section below is frozen — its tag is pushed and its deposit is minted, and a record
 of a release is not edited after the release.
 
+**Vacuous.** The verdict layer could not tell "the clause was met" from "the clause had nothing to
+check", and it could not tell either from "the clause was never looked at". Three labels now do:
+
+- a conditional clause whose trigger is absent prints `vacuous` and is counted apart from `passed` —
+  at Rung C that is **all five** of them (ERS-6, ERS-7, ERS-11, ERS-12, ERS-13), which is the count
+  `spec/matrix.md` already generates ("5 are conditional (ERS-6, ERS-7, ERS-11, ERS-12, ERS-13)").
+  Before this entry three of the five returned without printing a row at all, so a report could not
+  tell a reader which clauses it had skipped; the two that did print were the two this file had
+  already labelled "the clause most likely to be argued with in review";
+- a clause that only spoke when it failed now speaks when it passes: ERS-10 prints `R-10.0` instead
+  of printing nothing, because silence and absence are the same thing in an output;
+- the summary counts them separately, and only when there are any:
+  `6 passed, 0 attested, 0 warnings, 13 not satisfied, 5 vacuous` for a fresh skeleton.
+
+The verdict is unchanged — the standard does treat an absent claim as satisfying a conditional
+clause (Known limitations) — so this is a presentation change with a doctrinal point: the failure
+mode this standard attributes to templates is a blank section that reads as complete, and a
+validator whose own output does that is making the same move it rejects. The three verification
+states are untouched; `vacuous` is not a fourth state, it is the label for a clause that never
+entered one.
+
+**Write.** The validator was never the barrier to a third-party implementation; the first
+`report.json` was, and the answer until now was a file to copy. `tools/init_report.py` writes the
+skeleton from the only two numbers Rung C is built on — `k` and `N`, one row per cell — and refuses
+everything else: no hash, no date, no plausible number, and no default for a release's identity,
+because a skeleton that named itself would be the defect this file keeps writing about. `--check`
+prints what is still empty with the clause, the rule and the field, and it prints the clauses the
+file leaves *vacuous* rather than letting them pass as satisfied: at Rung C that is all five
+conditional clauses, ERS-6 (no significance claimed), ERS-7 (no annotation reported), ERS-11 (no
+judges), ERS-12 (no planner), ERS-13 (no seed dispersion). `tests/run_init.sh` holds these properties: a
+fresh skeleton is REJECTED rather than ACCEPTED; it carries no 64-hex string and the only 40-hex
+value in it is the commit the caller supplied; every emitted key is one the accepted example already
+carries; and the rules `--check` prints are exactly the rules the validator fires. The last one is what makes
+that list a checklist rather than a wish: with the values an author already has, the same tool
+reaches the example's verdict, 8 passed and 4 attested. How many checks the script runs is printed
+by the script, not typed here.
+
+Neither finding is a defect, and neither is filed as one. The first is the declared/attested
+boundary this file already states — the validator checks the shape of an attestation, never its
+truth — so a free-text field that reads `TODO` is not something a validator can catch without a
+blacklist that would grow forever; the tool's answer is the one the boundary implies, an empty value
+that a rule must fire for. The second is a limitation written down before the tool existed: "the
+matrix treats 'conditional' cells as satisfied when the corresponding claim is absent … This is
+intentional, and it is the clause most likely to be argued with in review." What the tool added is
+that the argument now has an exhibit a reader can run: the skeleton completed with exactly the fields
+`--check` lists, and nothing about `claims_tests`, `type1` or `annotation`, is ACCEPTED — `8 passed, 2
+attested, 0 warnings, 0 not satisfied, 5 vacuous` — so a conforming release can stand with all five
+conditional clauses never entered. The fresh skeleton itself is REJECTED; that is the first
+assertion in `tests/run_init.sh`, and the completed one is its last.
+
+`validate.py --table` prints that tally — rows per clause, and the totals it adds up to — from the
+findings themselves, so a document that quotes the numbers does not type them; `tests/run_init.sh`
+holds the table to the summary line, and holds both to the findings. The two counts agree on the
+verdict and not on the arithmetic: the completed skeleton is `8 passed, 2 attested, 5 vacuous` and
+the packaged example is `8 passed, 4 attested, 3 vacuous`, because the example declares
+`claims_tests` and `annotation` and so has two clauses checked that the exhibit leaves vacuous.
+
+The same commit answers the question the write side raised instead of asserting it.
+`tools/whatif_triggers.py` prints, for any report or for every report this repository can read, the
+verdict today and which of `claims_tests` / `annotation` are absent — that is, which releases would
+stop passing if omission stopped satisfying the clause. Measured here: 6 of 32 reports are `ACCEPTED`
+in this tree and 0 would flip, because one generator produced all 32. The empty set is a fact about
+the corpus, not about the field, and the tool is published so a releaser can price their own.
+
 **Tool.** `tools/record_deposit.py` wrote `tag archive` into every row it created — a label it had
 no way to check. The file it hashes is the file the editor uploaded, and for `0.11.0-draft` that
 file is a content-identical rebuild (`git archive | gzip -n`), not the codeload archive. The row
@@ -878,4 +942,6 @@ deliberately left out".
   artifacts over an API is not yet accommodated.
 - The matrix treats "conditional" cells as satisfied when the corresponding claim is absent.
   A report that claims p-values and omits the table fails; a report that claims none passes.
-  This is intentional, and it is the clause most likely to be argued with in review.
+  This is intentional, and it is the clause most likely to be argued with in review. Since the
+  `vacuous` label, a reader can at least see which clauses passed that way, and a design issue asks
+  whether the trigger should be a required declaration with an explicit negative value instead.

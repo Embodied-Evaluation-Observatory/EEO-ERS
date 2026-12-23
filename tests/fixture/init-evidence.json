@@ -1,0 +1,106 @@
+{
+  "triple.trial_unit": "operation",
+  "triple.cluster_unit": "task",
+  "triple.cell": "task",
+  "triple.estimand": "suite mean",
+  "triple.estimand_form": "cluster-average",
+  "triple.attribution": "composite",
+  "triple.clock.tau_s": 30,
+  "triple.clock.event": "operation completed within 30 s",
+  "triple.booking.failure": "counted as failure at the clock",
+  "triple.booking.censoring": "none; unstarted operations booked as failures",
+  "rung.estimator": "one-way ICC(1) on episode clusters, binary outcome",
+  "preregistration": {
+    "metric": "per-cell operation success rate at \u03c4 = 30 s",
+    "threshold": "operation complete within 30 s",
+    "analysis_plan": "one-way ICC(1) on episode clusters; task bootstrap B=2000",
+    "exclusions": "none declared before the run",
+    "cohort_rule": "all 16 cells in the release are in the headline cohort"
+  },
+  "artifacts.headline_recompute": {
+    "commit": "0000000000000000000000000000000000000000",
+    "seeds": [
+      20261207
+    ],
+    "scripts": [
+      {
+        "path": "tests/fixture/generate.py",
+        "sha256": "5a6735b3074962c3479fec110bf669f698444ec70c93d6600839941743375591"
+      }
+    ],
+    "tolerance_abs": 0.002
+  },
+  "type1": [
+    {
+      "test": "binary \u03c4=30",
+      "alpha": 0.05,
+      "rate": 0.049,
+      "replications": 1600,
+      "B": 999,
+      "resolution_min": 0.001,
+      "attainable_max": 0.049,
+      "attainable_max_comparison": "<",
+      "replications_basis": "per-policy",
+      "rate_rounding_decimals": 3,
+      "successes": 78,
+      "split": "same-model"
+    }
+  ],
+  "attestations": [
+    {
+      "clause": "ERS-3",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-11-01",
+      "evidence": "https://example.org/prereg/2026-11-01",
+      "evidence_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "statement": "metric, threshold and cohort rules fixed before the first scored run"
+    },
+    {
+      "clause": "ERS-5",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-12-06",
+      "evidence": "https://example.org/repro/2026-12-06",
+      "evidence_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "statement": "headline reproduced from the pinned commit to 0.002 absolute"
+    },
+    {
+      "clause": "ERS-6",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-12-05",
+      "evidence": "https://example.org/type1/2026-12-05",
+      "evidence_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "statement": "Type-I table from the same-model split, B = 999"
+    },
+    {
+      "clause": "ERS-7",
+      "by": "Fixture Maintainer",
+      "role": "benchmark maintainer",
+      "date": "2026-12-05",
+      "evidence": "https://example.org/annotation/2026-12-05",
+      "evidence_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "statement": "41 % manual review; disagreement 6 %; subpopulations reported"
+    }
+  ],
+  "annotation": {
+    "manual_review_fraction": 0.41,
+    "disagreement_rate": 0.06,
+    "subpopulation_headlines": [
+      {
+        "sub": "reviewed",
+        "rho": 0.201
+      },
+      {
+        "sub": "classifier",
+        "rho": 0.194
+      }
+    ],
+    "size_predicts_outcome": false,
+    "equal_weighted": 0.196
+  },
+  "claims_tests": [
+    "binary \u03c4=30"
+  ]
+}
