@@ -691,8 +691,8 @@ def write_doc(path: Path, base_rev: str, delta: dict, repaired: dict,
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--base-rev", default="v0.10.2-draft",
-                    help="the version this one is measured against (default: v0.10.2-draft)")
+    ap.add_argument("--base-rev", default="v1.0.0",
+                    help="the version this one is measured against (default: v1.0.0, the release before this one)")
     ap.add_argument("--all", action="store_true", help="run every check")
     ap.add_argument("--json", action="store_true", help="machine output")
     ap.add_argument("--write-doc", metavar="PATH", help="write the generated impact list")

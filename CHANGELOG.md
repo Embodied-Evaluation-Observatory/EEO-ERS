@@ -261,6 +261,8 @@ a claim dated after the signature that cites it; the page's own gloss of *electi
 author, and says that the author may be the organisation — the signature is institutional and the
 prose now matches it. `tests/run_status.sh` carries fourteen checks.
 
+- **1.0.0** deposited on 2026-12-25: version DOI `10.5281/zenodo.25611959`, concept `10.5281/zenodo.24982254`, archive `EEO-ERS-1.0.0.tar.gz` sha256 `a8f8ccfa115acafe19e0cb375e05fe346ae648744cefd2514b9a3d33708fbf1b`.
+
 ## 0.11.0-draft, 2026-12-22 — minor version: closure as a rule, and the rule that decides what a version is
 
 **Class: minor.** The acceptance set changes. Sixteen rows: fifteen objects that a report could
