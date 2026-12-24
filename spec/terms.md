@@ -1,6 +1,6 @@
 # ERS-0 — Terms
 
-**Version** EEO-ERS 0.11.0-draft · **Status** draft for public comment · **Normative**
+**Version** EEO-ERS 1.0.0 · **Status** released, 2026-12-25 · **Normative**
 
 This section is normative. Every other clause in the standard uses these words with
 exactly the meanings given here, and a report that uses them differently is not
@@ -303,7 +303,9 @@ distinguishes them by this test and no other:
   than its delta cannot be written by hand into looking complete. The impact list MUST also
   report objects **added** and **removed**, and objects reopened: "no object was reopened" does
   not cover "an object appeared".
-- **Major** — reserved for 1.0 and for retirement of a clause; not used in the draft series.
+- **Major** — reserved for 1.0 and for retirement of a clause; not used in the draft series,
+  whose exit is 1.0.0. The number is the test: patch against minor is measured, major is declared,
+  and a major release reports its measured delta instead of deriving its class from it.
 
 **Every release states its class** in `CHANGELOG.md`, on the line that names its clauses. A
 version that changes the acceptance set and calls itself a patch is a mis-declaration, and

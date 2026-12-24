@@ -1,7 +1,9 @@
 # Release process — tags, DOIs, and the 1.0 gate
 
-**Status: draft series 0.x.** While the series is draft, the README header, `VERSION`,
-`CITATION.cff` and every tag carry `draft`. Nothing in this file changes that.
+**Status: released, 1.0.0.** While the series was draft, the README header, `VERSION`,
+`CITATION.cff` and every tag carried `draft`. The marker left all four together at 1.0.0, which is
+the one version where it can: §0.9 makes the transition a fact about claims on the record, so the
+label followed the claims rather than the other way round.
 
 ## 0. Before the tag: the acceptance gate
 
@@ -14,6 +16,11 @@ bash tests/run_fixture.sh              # corpus: verdicts, clauses, rule IDs
 python3 tools/ref_lint.py              # IDs resolve; quotations attributed to a clause are verbatim
 python3 tools/gen_closure.py --check   # the closure map matches the schema, the policy and its census
 python3 tools/acceptance_delta.py --all --write-doc spec/closure-impact.md
+python3 tools/acceptance_delta.py --all --base-rev v0.11.0-draft
+                                       # and again from the tag it follows: a major or a patch that
+                                       # claims to change nothing must print 0 closure hunks and 0
+                                       # field hunks against it, not merely a delta that looks
+                                       # small next to an older base
                                        # coverage both ways, prose against the field table,
                                        # acceptance parameters against clause text and against the
                                        # validator's constants, the orphan ratchet, closure policy
@@ -210,15 +217,16 @@ otherwise silently follow it.
 
 ## 5. The 1.0 gate
 
-1.0 is not a schedule, it is a condition: at least one external organisation has adopted a
-clause in a public release, **or** the draft has drawn a substantive public review (an issue
-or a paper that engages with the clause text, not a mention). Until then:
+1.0 was not a schedule, it was a condition: at least one external organisation had adopted a
+clause in a public release, **or** the draft had drawn a substantive public review (an issue
+or a paper that engages with the clause text, not a mention). §0.9 derives that condition from
+`status.json` now instead of restating it here; it was met on 2026-12-22 on branch B, and the
+election was signed on 2026-12-25. While it was unmet:
 
-- `VERSION` stays inside the 0.x draft series;
-- the README header says `draft`;
-- the registry lists adoptions and implementations only, and carries no record of correspondence;
-- the clause text may be amended in place, recorded against the clause ID in
-  `CHANGELOG.md`.
+- `VERSION` stayed inside the 0.x draft series;
+- the README header said `draft`;
+- the registry listed adoptions and implementations only, and carried no record of correspondence;
+- the clause text could be amended in place, recorded against the clause ID in `CHANGELOG.md`.
 
-When the gate is met, 1.0 freezes the clause text: amendments then require a new clause
-number or a documented erratum, and the 0.9 series stays available for citation.
+Meeting the gate froze the clause text: amendments now require a new clause number or a
+documented erratum, and the 0.x series stays available for citation.

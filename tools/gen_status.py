@@ -127,7 +127,9 @@ def render(doc: dict, today: dt.date) -> str:
             raise ValueError("an election that waits for something must name the claim it waits "
                              "for in until_claim, so the wait can end mechanically")
         if el["state"] == "1.0":
-            elect += f", signed by {el['signed_by']} on {el['on']}"
+            mc = next(c for c in doc["claims"] if c["id"] == el["met_claim"])
+            elect += (f", {mc['id']} met on {mc['on']}, signed by {el['signed_by']} "
+                      f"on {el['on']}")
     lines = [
         "# Status",
         "",
@@ -138,8 +140,9 @@ def render(doc: dict, today: dt.date) -> str:
         "Two questions hide inside the word *draft*, and ERS-0 §0.9 keeps them apart. *Eligibility*",
         "is derived from claims a reader can open: branch A (an external organisation publishes a",
         "conforming release) or branch B (the draft has drawn a substantive public review, which is a",
-        "review that got dispositioned). *Election* is a sentence with an author and a date. The",
-        "page reports the first and quotes the second; neither is typed by hand.",
+        "review that got dispositioned). *Election* is a sentence with an author — a person or the",
+        "organisation — and a date. The page reports the first and quotes the second; neither is",
+        "typed by hand.",
         "",
         "## Eligibility — generated",
         "",
@@ -163,6 +166,8 @@ def render(doc: dict, today: dt.date) -> str:
                 note += f"; association {c['association']}"
                 if c.get("association_verified"):
                     note += f" (verified {c['association_verified']})"
+        elif c["kind"] == "delivery":
+            note = c.get("what", "")
         else:
             note = c.get("role", "")
         lines.append(f"| {c['id']} | {c['kind']} | {c['by']} | {c['relation']} | {c['on']} | "
@@ -234,6 +239,17 @@ def main(argv=None) -> int:
                 raise ValueError("an election of 1.0 without eligibility is a claim with no basis")
             if not el.get("governs"):
                 raise ValueError("an election of 1.0 must name the version it governs")
+            met = el.get("met_claim")
+            if not met:
+                raise ValueError("an election of 1.0 must name the claim it stands on: give "
+                                 "met_claim, so the signature says what met the condition and when")
+            hit = next((c for c in doc["claims"] if c["id"] == met), None)
+            if hit is None:
+                raise ValueError(f"the election stands on {met!r}, which is not on the record")
+            if dt.date.fromisoformat(hit["on"]) > dt.date.fromisoformat(el["on"]):
+                raise ValueError(f"the election stands on {met!r}, dated {hit['on']}, after the "
+                                 f"signature of {el['on']} — a claim cannot be met after the "
+                                 f"sentence that cites it")
         text = render(doc, today)
     except (ValueError, OSError, json.JSONDecodeError) as exc:
         print(f"refused: {exc}", file=sys.stderr)

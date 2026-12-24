@@ -1,6 +1,6 @@
 # EEO-ERS — Reporting Standard for Real-Robot VLA Benchmarks
 
-**Version** 0.11.0-draft · **Status** draft for public comment · **Normative**
+**Version** 1.0.0 · **Status** released, 2026-12-25 · **Normative**
 
 **Editor** Embodied Evaluation Observatory · **Supersedes** the draft clauses in
 Appendix A of the EEO technical report, revision 7.2 (that appendix is now the informative
@@ -480,6 +480,13 @@ distinction is measured, not editorial — `tools/acceptance_delta.py` computes 
 named base revision — and a release whose measured delta contradicts its stated class does not
 ship.
 
+Major is the one class the measurement does not decide, and the exception is stated here so that
+the test above cannot be read as covering it: ERS-0 §0.8 reserves major for 1.0 and for retiring a
+clause, so a major release is one whose number the series reserved, and the delta it ships is
+reported beside the number rather than used to derive it. 1.0.0 is that case — major by
+reservation, carrying the acceptance delta of 0.11.0 because that work landed after the 0.11.0
+tag.
+
 **Statements about other clauses.** A sentence saying what another clause requires MUST be
 written in that clause. Where a cross-reference cannot be avoided it names the clause ID and
 stops; it does not paraphrase the content, because a paraphrase cannot be resolved, and a
@@ -792,11 +799,13 @@ numbers checkable, which is a weaker and more useful promise.
 
 ## Versioning of this document
 
-The 0.9 series is a draft published for comment. It becomes 1.0 when at least one external
-organisation has adopted a clause in a public release, or when the draft has drawn a
-substantive public review; before then, the README and the release tag both say `draft`.
-Changes inside the series are listed in `CHANGELOG.md`; clause text is amended in place only
-while the series is draft, and only with the amendment recorded against the clause ID.
+The 0.x series was a draft published for comment. It became 1.0.0 on 2026-12-25 on the
+condition §0.9 derives from claims on the record — branch B, a substantive public review that
+was dispositioned — and `STATUS.md` carries the derivation and the signed election rather than
+a verdict typed by hand. While the series was draft, clause text was amended in place, each
+amendment recorded against the clause ID; from 1.0.0 the clause text is frozen, and a change
+requires a new clause number or a documented erratum. Every change, in either era, is listed
+in `CHANGELOG.md`.
 
 Each release states whether it is a patch or a minor version, by the test in ERS-0 §0.8: a
 patch leaves the acceptance set unchanged and proves it by replaying the corpus and the closure

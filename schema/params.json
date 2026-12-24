@@ -1,6 +1,6 @@
 {
  "standard": "EEO-ERS",
- "version": "0.11.0-draft",
+ "version": "1.0.0",
  "note": "Acceptance parameters: every number that decides whether a report passes, in one table. The validator reads them from here and hardcodes none, so a tolerance cannot exist in code and be missing from the standard — defect D5 was exactly that. printed=true obliges the clause text to contain the value and is checked; printed=false obliges a written reason in why_unprinted, which is reviewed rather than judged mechanically. A parameter with neither cannot enter: tools/acceptance_delta.py fails.",
  "parameters": [
   {

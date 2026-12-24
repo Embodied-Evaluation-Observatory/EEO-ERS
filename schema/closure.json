@@ -1,6 +1,6 @@
 {
  "standard": "EEO-ERS",
- "version": "0.11.0-draft",
+ "version": "1.0.0",
  "policy": "ERS-0 §0.7: an object that enumerates its fields is closed; an object whose contents are named by the artifact it points at is a namespace and stays open. Identity is the JSON Pointer; the name is an annotation.",
  "census": "data object = declares properties + has an instance path + not inside if/then/else. Anything else that declares properties is a non-data node and is counted separately — counting the two together is what makes a 35-object census and a 37-object census both look right.",
  "counts": {

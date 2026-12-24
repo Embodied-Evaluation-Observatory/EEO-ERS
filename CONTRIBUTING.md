@@ -1,7 +1,8 @@
 # Contributing to EEO-ERS
 
-The 0.9 series is a draft and the useful contribution right now is a hostile reading,
-not a patch. Three ways in, in ascending order of effort.
+The draft series closed at 1.0.0 and the clause text is frozen, so a hostile reading is still
+the useful contribution: it becomes an erratum or the next version, not an edit in place. Three
+ways in, in ascending order of effort.
 
 To break the standard rather than adapt to it — a clause that can be satisfied without saying
 anything, a reading that changes nothing, a validator that passes the wrong report — `ATTACK.md`

@@ -57,15 +57,23 @@
       },
       "association_source": "https://api.github.com/repos/Embodied-Evaluation-Observatory/EEO-ERS/issues/2",
       "association_verified": "2026-12-24 via GitHub API"
+    },
+    {
+      "id": "delivery-rationale-doi",
+      "kind": "delivery",
+      "what": "the technical report, posted at a citable DOI",
+      "by": "Zimo Li",
+      "relation": "self",
+      "evidence": "https://doi.org/10.5281/zenodo.25606951",
+      "on": "2026-12-25"
     }
   ],
   "election": {
-    "state": "draft",
-    "governs": "0.11.0-draft",
-    "until": "the technical report is posted where a reader can cite it (review by 2027-01-31)",
-    "until_claim": "delivery-rationale-doi",
-    "reason": "Eligibility is met on branch B: two public reviews by an outside account, both dispositioned as accepted defects, one into an erratum and one into a normative change. Staying draft is a dated choice rather than a rule — the clauses cite the technical report for the cost of each requirement, and that report is not yet posted in a citable form. The election is re-signed when that condition is met or by the review date, whichever comes first; if the condition is met, 1.0 is the default and staying draft needs a new reason, because a reason that has been answered cannot be reused.",
+    "state": "1.0",
+    "governs": "1.0.0",
+    "met_claim": "delivery-rationale-doi",
+    "reason": "Eligibility was met on branch B on 2026-12-22, and the condition this election named was met on 2026-12-25: the technical report is posted at https://doi.org/10.5281/zenodo.25606951 and a reader can cite it. Both facts are claims on this record, so nothing is left to wait for and 1.0 is the default. This signature moves the status of the series, not its content: no clause, rule, schema or acceptance set changes with it.",
     "signed_by": "Embodied Evaluation Observatory",
-    "on": "2026-12-24"
+    "on": "2026-12-25"
   }
 }

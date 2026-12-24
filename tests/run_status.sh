@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-TODAY=2026-12-24
+TODAY=2026-12-25
 pass=0
 
 ok() { pass=$((pass + 1)); echo "PASS: $1"; }
@@ -28,10 +28,10 @@ python3 tools/gen_status.py --check > /dev/null || fail "STATUS.md is stale agai
 ok "STATUS.md is generated from status.json, not typed"
 
 # 2. Today's claims meet branch B on the date of the last disposition, and the page says so.
-grep -q "Eligible via B\*\* on 2026-12-22; elect draft until the technical report is posted" STATUS.md \
-  || fail "branch B is not the rendered state"
+grep -q "Eligible via B\*\* on 2026-12-22; elect 1.0, delivery-rationale-doi met on 2026-12-25, signed by Embodied Evaluation Observatory on 2026-12-25" STATUS.md \
+  || fail "branch B is not the rendered state, or the election is not the one that was signed"
 if grep -q "Not eligible" STATUS.md; then fail "the page still claims ineligibility"; fi
-ok "branch B is met on its earliest disposition, and the line names what the election waits for"
+ok "branch B is met on its earliest disposition, and the line carries the 1.0 election"
 
 # 3. A self claim stays on the page and is excluded from the count.
 grep -q "| adoption-archive-2026-12-07 | adoption |" STATUS.md || fail "the self claim was deleted"
@@ -66,7 +66,7 @@ grep -q "counts only when it was dispositioned" "$WORK/err3" || fail "refusal di
 ok "a review without a disposition is refused, not counted"
 
 # 7. Ineligibility and a signed draft are different sentences.
-mutate inelig "doc['claims'] = [c for c in doc['claims'] if c['relation'] == 'self']"
+mutate inelig "doc['claims'] = [c for c in doc['claims'] if c['relation'] == 'self']; doc['election'] = {'state': 'draft', 'governs': '1.0.0', 'reason': 'a draft with nothing to point at', 'signed_by': 'Embodied Evaluation Observatory', 'on': '2026-12-25'}"
 python3 tools/gen_status.py --claims "$WORK/inelig.json" --out "$WORK/inelig.md" --today "$TODAY" > /dev/null
 grep -q "Not eligible yet\*\*; draft, by ineligibility" "$WORK/inelig.md" \
   || fail "ineligibility rendered as a signed election"
@@ -82,7 +82,8 @@ grep -q "without eligibility is a claim with no basis" "$WORK/err4" || fail "ref
 mutate one0ok "doc['election']['state'] = '1.0'"
 python3 tools/gen_status.py --claims "$WORK/one0ok.json" --out "$WORK/ok.md" --today "$TODAY" \
   > /dev/null  # branch B is met in the committed claims
-grep -q "elect 1.0, signed by" "$WORK/ok.md" || fail "an eligible 1.0 did not render as signed"
+grep -q "elect 1.0, delivery-rationale-doi met on 2026-12-25, signed by" "$WORK/ok.md" \
+  || fail "an eligible 1.0 did not render as a signed sentence with its claim"
 ok "1.0 is refused without eligibility and rendered as signed with it"
 
 # 9. Branch B is dated by the earliest disposition: one review suffices, a later one does not
@@ -94,12 +95,54 @@ ok "branch B is dated by the earliest qualifying disposition"
 
 # 10. When the condition an election waits for lands on the record, the signature is stale and the
 #     generator refuses to render it.
-mutate stale "doc['claims'].append({'id': 'delivery-rationale-doi', 'kind': 'delivery', 'what': 'report posted', 'by': 'Embodied Evaluation Observatory', 'relation': 'self', 'evidence': 'https://doi.org/10.5281/zenodo.00000000', 'on': '2026-12-24'})"
+mutate stale "doc['election'] = {'state': 'draft', 'governs': '1.0.0', 'until': 'the technical report is posted where a reader can cite it (review by 2027-01-31)', 'until_claim': 'delivery-rationale-doi', 'reason': 'the reason 1.0 would have to replace', 'signed_by': 'Embodied Evaluation Observatory', 'on': '2026-12-24'}"
 if python3 tools/gen_status.py --claims "$WORK/stale.json" --out "$WORK/stale.md" --today "$TODAY" \
      2> "$WORK/err5"; then
   fail "a satisfied waiting condition left the election signed"
 fi
 grep -q "the signed sentence is stale" "$WORK/err5" || fail "refusal did not name the staleness"
 ok "an election whose waiting condition is on the record is refused as stale"
+
+# 11. A delivery claim is on the page with what it delivered, and it moves no branch: posting the
+#     report is not an adoption by an outside organisation, and it is not a review.
+grep -q "| delivery-rationale-doi | delivery |" STATUS.md || fail "the delivery claim is not listed"
+grep -q "the technical report, posted at a citable DOI" STATUS.md \
+  || fail "the delivery row does not say what was delivered"
+grep -q "| A — external adoption | no |" STATUS.md || fail "a self delivery was counted as branch A"
+ok "a delivery claim is listed with its subject and counts toward no branch"
+
+# 12. The signature governs the version this tree is; a page naming another release is a page about
+#     a different artifact.
+python3 - <<'PY' || fail "the election governs a version other than VERSION"
+import json, pathlib, sys
+doc = json.loads(pathlib.Path("status.json").read_text())
+sys.exit(0 if doc["election"].get("governs") == pathlib.Path("VERSION").read_text().strip() else 1)
+PY
+grep -q "governing 1.0.0" STATUS.md || fail "the election does not name the version it governs"
+ok "the election governs the version VERSION names"
+
+# 13. An election of 1.0 names the claim it stands on: an anonymous 1.0 is a number without a fact.
+mutate nomet "doc['election'].pop('met_claim')"
+if python3 tools/gen_status.py --claims "$WORK/nomet.json" --out "$WORK/x.md" --today "$TODAY" \
+     2> "$WORK/err6"; then
+  fail "an election of 1.0 with no claim behind it rendered"
+fi
+grep -q "must name the claim it stands on" "$WORK/err6" || fail "refusal did not name the field"
+mutate ghost "doc['election']['met_claim'] = 'a-claim-nobody-made'"
+if python3 tools/gen_status.py --claims "$WORK/ghost.json" --out "$WORK/x.md" --today "$TODAY" \
+     2> "$WORK/err7"; then
+  fail "an election cited a claim that is not on the record"
+fi
+grep -q "is not on the record" "$WORK/err7" || fail "refusal did not say the claim is missing"
+ok "1.0 refuses to be signed without a claim on the record"
+
+# 14. The claim it stands on cannot be met after the sentence that cites it.
+mutate future "doc['election']['on'] = '2026-12-24'"
+if python3 tools/gen_status.py --claims "$WORK/future.json" --out "$WORK/x.md" --today "$TODAY" \
+     2> "$WORK/err8"; then
+  fail "a claim met after the signature was accepted"
+fi
+grep -q "after the signature" "$WORK/err8" || fail "refusal did not name the ordering"
+ok "a claim met after the signature is refused, not read backwards"
 
 echo "status: $pass checks pass, each one a rule the generator refuses to break"

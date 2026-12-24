@@ -1,6 +1,6 @@
 # Clause × rung matrix
 
-**Version** EEO-ERS 0.11.0-draft · **Status** draft · **Normative**
+**Version** EEO-ERS 1.0.0 · **Status** draft · **Normative**
 
 Generated from `schema/clauses.json` by `tools/gen_matrix.py`; do not edit by hand.
 

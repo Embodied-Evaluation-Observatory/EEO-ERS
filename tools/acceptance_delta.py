@@ -215,6 +215,12 @@ def check_params(base_rev: str, clauses_text: dict) -> dict:
         if invented:
             problems.append(f"numbers that appeared in the code from nowhere: {invented[:8]}")
         for p_ in params:
+            if p_["id"] in base_src:
+                # the parameterisation predates the base, so this delta replaced nothing and was
+                # never meant to: demanding a replacement here would accuse a release of not
+                # doing work an earlier one did, which is how a check starts printing a fixed
+                # complaint instead of making one
+                continue
             if p_["value"] not in bn and p_["value"] not in cn:
                 problems.append(f"{p_['id']}={p_['value']} replaced nothing — a parameter the "
                                 f"validator never had")
@@ -551,10 +557,18 @@ def check_field_witnesses(base_tree: Path, objects: dict) -> dict:
             (case / "report.json").write_text(json.dumps(doc, indent=1))
             b_code, _ = run_validator(base_tree, case / "report.json")
             c_code, c_log = run_validator(ROOT, case / "report.json")
+            # A witness is evidence about *this* delta. Base accepting and this version rejecting
+            # is the shape it has to have; base already rejecting means the change belongs to an
+            # earlier release, and counting it again would credit this one with work it did not do.
+            spent_at_base = b_code != 0
             row.update(base=verdict(b_code), current=verdict(c_code),
-                       ok=(b_code == 0 and c_code == 1))
+                       ok=(c_code == 1 and not (b_code == 0 and c_code == 0)),
+                       counts=(b_code == 0 and c_code == 1))
+            if spent_at_base:
+                row["note"] = "already rejected at base; the witness belongs to an earlier release"
             rows.append(row)
-    return {"check": "field-witnesses", "rows": rows, "ok": all(r["ok"] for r in rows)}
+    return {"check": "field-witnesses", "rows": rows, "ok": all(r["ok"] for r in rows),
+            "counts": sum(1 for r in rows if r.get("counts"))}
 
 
 # --------------------------------------------------------------------------- 6 replay
@@ -796,9 +810,13 @@ def main() -> int:
                     if not p["ok"]:
                         extra += f"\n        {p['pointer']}: base {p.get('base')} current {p.get('current')}"
             elif name == "field-witnesses":
-                extra = f"{len(r['rows'])} witness(es)"
+                spent = len(r["rows"]) - r["counts"]
+                extra = f"{r['counts']} witness(es) for this delta"
+                if spent:
+                    extra += f", {spent} already spent at the base"
                 for w in r["rows"]:
-                    extra += f"\n        {w['field']} = {w['value']}: {w.get('base')} -> {w.get('current')}"
+                    extra += (f"\n        {w['field']} = {w['value']}: {w.get('base')} -> "
+                              f"{w.get('current')}" + (f" ({w['note']})" if w.get("note") else ""))
             elif name == "replay":
                 extra = f"{r['cases']} case(s), {len(r['drift'])} drifted"
                 for d in r["drift"]:

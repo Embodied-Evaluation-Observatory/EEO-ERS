@@ -1,6 +1,6 @@
 # Annex A — Estimators (normative)
 
-**Version** EEO-ERS 0.11.0-draft · **Status** draft for public comment · **Normative**
+**Version** EEO-ERS 1.0.0 · **Status** released, 2026-12-25 · **Normative**
 
 Everything a report must compute is defined here, so that a release can satisfy ERS-2 and
 ERS-9 without consulting any other document. Symbols follow ERS-0 §0.1: `k` clusters,

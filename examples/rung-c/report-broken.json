@@ -1,6 +1,6 @@
 {
-  "ers_version": "0.11.0-draft",
-  "standard_version_cited": "EEO-ERS 0.11.0-draft",
+  "ers_version": "1.0.0",
+  "standard_version_cited": "EEO-ERS 1.0.0",
   "conformance_target": "benchmark_report",
   "report": {
     "benchmark": "Example benchmark (illustrative, not a real release)",

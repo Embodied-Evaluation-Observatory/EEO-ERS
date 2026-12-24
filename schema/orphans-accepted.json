@@ -1,6 +1,6 @@
 {
  "standard": "EEO-ERS",
- "version": "0.11.0-draft",
+ "version": "1.0.0",
  "note": "Orphan debt: fields the schema declares that no clause's field list enumerates. Adopted when the reverse coverage check landed on a tree that already had them. The gate fails on a path not in this list (a new orphan) and on a listed path that is no longer an orphan (a stale entry, which must be deleted): the list can only shrink, and it cannot grow without an explicit policy change passed to --accept-orphan-growth. Paths are exact, canonical dotted paths — no prefixes, no wildcards — so a new field cannot hide under an accepted one.",
  "owner": "CHANGELOG.md § Orphan debt — documentation debt, no verdict effect; each entry names the clause prose that carries the field in words",
  "count": 19,

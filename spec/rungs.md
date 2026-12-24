@@ -1,6 +1,6 @@
 # The compliance ladder (normative annex, referenced by ERS-9)
 
-**Version** EEO-ERS 0.11.0-draft · **Status** draft for public comment · **Normative**
+**Version** EEO-ERS 1.0.0 · **Status** released, 2026-12-25 · **Normative**
 
 A rung states what a release's artifacts allow an analyst to compute. It does not state
 how good the benchmark is. Every report MUST declare one rung (ERS-9) and MUST meet that

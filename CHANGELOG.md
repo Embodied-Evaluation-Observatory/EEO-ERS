@@ -5,11 +5,52 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
-## Unreleased
+## 1.0.0, 2026-12-25 — the status transition
 
-Lands in `0.11.1-draft`: the acceptance set is unchanged, so the version is a patch. The
-`0.11.0-draft` section below is frozen — its tag is pushed and its deposit is minted, and a record
-of a release is not edited after the release.
+**Class: major.** ERS-0 §0.8 reserves major for 1.0 and for retiring a clause, so the number
+decides the class here and the measured delta is reported rather than used to derive it. The
+exception is now written down in both places a reader would apply the test — `spec/ERS.md`
+("Version numbers") and the class list of `spec/terms.md` — because §0.8 taken literally, against a
+delta that measures empty, would make 1.0.0 a patch.
+
+The measurement, at the base the class question is about:
+
+```
+$ python3 tools/acceptance_delta.py --all --base-rev v0.11.0-draft
+ok    closure-delta    0 closed, 0 reopened, 0 added, 0 removed
+ok    structure        0 closure hunk(s), 0 field hunk(s), validator CHANGED
+ok    probes           0 probe(s)
+ok    replay           30 case(s), 0 drifted
+ok    field-witnesses  0 witness(es) for this delta, 1 already spent at the base
+```
+
+Empty on the acceptance set, and honest about the one surface that did move: `tools/validate.py`
+differs from the tag by 0023's vacuous-layer hunk, which landed after `v0.11.0-draft`. `params`
+confirms that no tolerance left the table and entered code, and the single field witness
+(`triple.attribution = whole-system`) is the one 0.11.0 already spent — reported as spent at the
+base, not counted as this release's.
+
+Against the default base (`v0.10.2-draft`) the same command prints the sixteen rows 0.11.0
+declared: fifteen closures and one field, the same objects, the same probes, the same witnesses.
+Those rows lie between 0.10.2 and 0.11.0; 1.0.0 adds none and withdraws none.
+
+Two readings that this base exposed were fixed rather than tolerated, and the fix ships here.
+`check_params` demanded that every table entry replace a literal in the validator — a question
+about parameters *this* delta introduced; against a base that already names them it printed six
+fixed complaints ("replaced nothing — a parameter the validator never had"), and it now skips ids
+the base already carries. `check_field_witnesses` counted a witness whose base already rejected the
+value, crediting this release with an earlier one's work; such a row is now reported as spent at
+the base and only `ACCEPTED -> REJECTED` counts. Both had been printing a verdict the tree did not
+support, which is the failure mode this file keeps returning to.
+
+The rationale paper summarizes `0.11.0-draft` (DOI `10.5281/zenodo.25541158`). Because no clause
+changed in this version, that summary applies unchanged and the paper is not re-issued to cite
+1.0.0: the version a result cites is the version it followed (ERS-10), and the two-way binding —
+the standard naming the paper as its rationale, the paper naming the standard's concept DOI — is
+recorded in deposit metadata, not by editing either artifact.
+
+The `0.11.0-draft` section below is frozen — its tag is pushed and its deposit is minted, and a
+record of a release is not edited after the release.
 
 **Status.** `draft` was answering two questions at once: whether the series may be called 1.0
 (eligibility), and whether anyone has said so (election). **ERS-0 §0.9** now separates them and
@@ -203,6 +244,22 @@ commit, `acceptance_delta.py` measures against the previous release tag, and a c
 made that step die before any other check ran. Seven pushes. `fetch-depth: 0` fixes the clone; the
 green run is now a pre-tag item in `RELEASE.md` §0, because the failure mode was an unread check
 rather than a broken one.
+
+**The wait ended on 2026-12-25.** This series' election waited for "the technical report is posted
+where a reader can cite it". The report is posted — *From Trial Counts to Evidence*, DOI
+`10.5281/zenodo.25606951` — the claim `delivery-rationale-doi` records it at a link a reader can
+open, and the same commit re-signs the election to 1.0: eligibility on branch B on 2026-12-22, the
+named condition on 2026-12-25. With both on the record, staying draft would need a new reason, and a
+reason that has been answered cannot be reused. `tools/gen_status.py` refuses to render the old
+sentence from the moment that claim exists, so the re-signature is not a promise kept by hand.
+
+The sentence now names what met the condition, rather than leaving a reader to join the signature
+to the claim table: `elect 1.0, delivery-rationale-doi met on 2026-12-25, signed by Embodied
+Evaluation Observatory on 2026-12-25`. A bare `elect 1.0` reads as a decision still being taken.
+`tools/gen_status.py` refuses a 1.0 that names no claim, names one not on the record, or stands on
+a claim dated after the signature that cites it; the page's own gloss of *election* says an
+author, and says that the author may be the organisation — the signature is institutional and the
+prose now matches it. `tests/run_status.sh` carries fourteen checks.
 
 ## 0.11.0-draft, 2026-12-22 — minor version: closure as a rule, and the rule that decides what a version is
 
