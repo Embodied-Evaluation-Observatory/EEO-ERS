@@ -8,6 +8,10 @@ assumes an independence the run never had. This repository holds the reporting s
 that closes that gap — thirteen clauses, a compliance ladder, a JSON schema and a validator
 that recomputes what can be recomputed and refuses to pretend about the rest.
 
+**Attack it, do not just read it.** `ATTACK.md` is the standing invitation: what counts as an
+attack, what happens to one, and where the soft spots already are. A standard published for comment
+should be cheaper to refute than to ignore.
+
 **Conformance target.** One published benchmark report. A leaderboard, a model card or a
 dataset may cite a conforming report; it cannot itself conform (see *Status of this
 document* in `spec/ERS.md`).

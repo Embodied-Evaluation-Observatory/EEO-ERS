@@ -3,6 +3,12 @@
 The 0.9 series is a draft and the useful contribution right now is a hostile reading,
 not a patch. Three ways in, in ascending order of effort.
 
+To break the standard rather than adapt to it — a clause that can be satisfied without saying
+anything, a reading that changes nothing, a validator that passes the wrong report — `ATTACK.md`
+states what counts as an attack, what an answer must look like, and which doors are closed. Its
+rules are not this file's rules: an attack is answered with a patch or a refusal, and never with a
+patch request.
+
 ## 1. Run the validator on a release you know
 
 ```bash
