@@ -341,3 +341,82 @@ distinction is not pedantic here: the sentence this section replaced — "the co
 together must show an empty difference" — described a measurement as a proof, which is the same
 misreading of a check that ERS-2 spends a paragraph forbidding. The proof is the structural one;
 the replay is what makes the proof believable.
+
+## 0.9 Status: eligibility is derived, election is signed
+
+`draft` answers two questions, and a page that answers them with one word cannot be checked.
+**Eligibility** is whether this series has met the criterion in *Versioning of this document*;
+**election** is whether anyone has declared 1.0. This section fixes how both are recorded, and it
+does not restate the criterion: where the two differ, the criterion governs and this section is
+wrong.
+
+**The two branches, labelled.** The criterion has two branches. The record labels them so that a
+claim can be cited and, if it is disputed, argued with by name.
+
+- **§0.9(a), an adoption.** An organisation that is not the publisher of this standard releases a
+  conformance report at a declared rung, reporting a non-empty subset of the clauses, with evidence
+  a reader can open, and the release enters `registry.md`. Externality belongs to the publisher and
+  not to the host: a third party's report hosted in this organisation's archive is still external,
+  and this organisation's own releases are self-releases wherever they are hosted — including the
+  first releases to carry the clauses.
+- **§0.9(b), a review.** A review is a public, linked argument about a clause, a rule, a
+  measurement or a claim in this repository, written by someone who is not an editor, that has been
+  **dispositioned**: the answer is either an accepted defect, carried into a release with a probe
+  and a witness, or an argued refusal that names the argument and says why it does not carry. A
+  reply that only acknowledges — thanks, a plan, a promise to look — is not a disposition, and a
+  review that received one is not yet a review for this purpose. The disposition's date is the day
+  its evidence shipped — the deposit date of the release that carries the fix, or the date the
+  refusal was recorded — and not the day someone agreed in a comment. The branch is met on the
+  earliest qualifying disposition: one review suffices, and a later one does not postpone the date
+  on which the criterion was satisfied.
+
+**Claims, and what makes one admissible.** `status.json` holds the claims. Each claim MUST carry a
+public link, an ISO date, a named author, a relation, and the evidence the relation implies; a
+claim missing any of these is refused by the generator rather than rendered. A claim marked
+`external` MUST carry the account-level fact that makes externality checkable — for a review,
+GitHub's `author_association` of `NONE`, with the date and the endpoint it was read from — because
+an editor's assertion that someone else is an outsider is not a statement about the outsider. The
+fact is necessary and not sufficient: `NONE` records the absence of a commit, pull-request,
+collaborator or membership link at the time of reading, and it can change if that account later
+contributes. Externality is the stack — `NONE`, an author who is not an editor, and no membership
+of the publishing organisation — and the claim records the first of the three mechanically. A review
+MUST carry `disposition` as {type, on, evidence}; without it the review is not a claim and does not
+appear. A claim whose author is listed
+in `editors` MUST be marked `self`, and a `self` claim stays on the page, marked, and is excluded
+from the count, so that a reader can see what was discounted rather than have to trust that nothing
+was.
+
+**Derivation.** `tools/gen_status.py` validates the claims and renders `STATUS.md` from them; CI
+regenerates the page and fails when the committed page disagrees with the committed claims. No
+status is typed, and the rendered line has two forms, because "draft" is not one state:
+
+```
+eligible via B on 2026-12-22; elect draft until <the condition the election names>
+not eligible; draft, by ineligibility
+```
+
+The second form is not the first with a missing date. An ineligible series is draft because the
+criterion is unmet; an eligible series that stays draft is draft because someone signed an election
+that says so. A reader deciding whether to wait or to argue needs that difference, and a page that
+prints one word for both withholds it.
+
+**Election.** 1.0 is declared by a sentence that names an author — a person or the organisation
+speaking for it — a date and the version it governs. A declaration requires eligibility; eligibility
+does not require a declaration. An eligible series that remains draft MUST state the condition it
+waits for — a deliverable, named as the claim that will record it, or a date — in the election's own
+sentence, published next to the status, and the generator refuses a signed sentence whose waiting
+condition has since appeared on the record: that signature is stale, and staleness is a failure
+rather than a footnote.
+
+The re-signing is event-triggered: when the condition is met, or at the review date, whichever comes
+first. A condition that has been met cannot be reused as a reason to stay draft — 1.0 is the default
+at that point, and staying draft needs a new reason, because otherwise the threshold rises one
+signature at a time and eligibility stops meaning anything. A date there is a commitment to look, not
+a threshold the standard moves. An election of 1.0 without eligibility is refused, because it would
+be a claim with no basis.
+
+**What a claim is worth.** A claim carries a link, a date, a named author and an evidence field,
+and this standard verifies none of them beyond their shape — the declared/attested boundary that
+governs every attestation in ERS-3, ERS-5, ERS-6 and ERS-7. A link that rots is not caught by
+`gen_status.py`; the reader who follows it is the check. The status page is therefore a derived
+reading of claims someone signed, not a certificate that they were true.

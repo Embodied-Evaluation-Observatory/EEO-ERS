@@ -44,5 +44,7 @@ jobs:
       # same rules the validator blocks on. `tests/run_init.sh` says why each one matters.
       - name: Run the write-side check
         run: bash tests/run_init.sh
+      - name: Run the status check
+        run: bash tests/run_status.sh
       - run: python3 tools/meta_check.py
       - run: python3 tools/gen_manifest.py --check

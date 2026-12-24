@@ -1,0 +1,71 @@
+{
+  "editors": [
+    "Embodied Evaluation Observatory",
+    "JiaxiLEE622",
+    "lee8745"
+  ],
+  "claims": [
+    {
+      "id": "adoption-archive-2026-12-07",
+      "kind": "adoption",
+      "organisation": "EEO-Archive public-eval tables",
+      "by": "Embodied Evaluation Observatory",
+      "relation": "self",
+      "role": "founding sibling instrument",
+      "version": "2026-12-07",
+      "rung": "C",
+      "clauses": [
+        "1",
+        "8",
+        "9"
+      ],
+      "evidence": "EEO-Archive, archive/2026-12-07.json",
+      "on": "2026-12-07"
+    },
+    {
+      "id": "review-1-ers12-reachability",
+      "kind": "review",
+      "reviewer": "zhigang2010",
+      "by": "zhigang2010",
+      "relation": "external",
+      "association": "NONE",
+      "issue": "https://github.com/Embodied-Evaluation-Observatory/EEO-ERS/issues/1",
+      "argument": "ERS-12 declares a plan horizon, a replan rule and a measured query count, and none of the three was reachable: deleting any of them from the accepted world-model fixture left the validator at ACCEPTED, because the clause's check sentence named only the three fields the schema already required.",
+      "on": "2026-12-21",
+      "disposition": {
+        "type": "accepted-defect",
+        "on": "2026-12-22",
+        "evidence": "0.10.1-draft erratum, 2026-12-22 (CHANGELOG.md; DOI 10.5281/zenodo.25508145); the comment's third finding — a fitted readout has no field to declare it — was answered as a capability prerequisite rather than folded into the erratum"
+      },
+      "association_source": "https://api.github.com/repos/Embodied-Evaluation-Observatory/EEO-ERS/issues/1",
+      "association_verified": "2026-12-24 via GitHub API"
+    },
+    {
+      "id": "review-2-ers13-thresholds",
+      "kind": "review",
+      "reviewer": "zhigang2010",
+      "by": "zhigang2010",
+      "relation": "external",
+      "association": "NONE",
+      "issue": "https://github.com/Embodied-Evaluation-Observatory/EEO-ERS/issues/2",
+      "argument": "The 0.05^(1/n) zero-count boundary and the 0.95 floor are stated as thresholds without saying whether they control an error rate or a format, and if the former, which error rate they control; a reader cannot tell what a release is claiming when it prints a floor.",
+      "on": "2026-12-22",
+      "disposition": {
+        "type": "accepted-defect",
+        "on": "2026-12-22",
+        "evidence": "0.10.2-draft normative change, 2026-12-22 (CHANGELOG.md; DOI 10.5281/zenodo.25524946): answering exposed that n was read as the operation count and that at_floor used a different interval family from every printed bound"
+      },
+      "association_source": "https://api.github.com/repos/Embodied-Evaluation-Observatory/EEO-ERS/issues/2",
+      "association_verified": "2026-12-24 via GitHub API"
+    }
+  ],
+  "election": {
+    "state": "draft",
+    "governs": "0.11.0-draft",
+    "until": "the technical report is posted where a reader can cite it (review by 2027-01-31)",
+    "until_claim": "delivery-rationale-doi",
+    "reason": "Eligibility is met on branch B: two public reviews by an outside account, both dispositioned as accepted defects, one into an erratum and one into a normative change. Staying draft is a dated choice rather than a rule — the clauses cite the technical report for the cost of each requirement, and that report is not yet posted in a citable form. The election is re-signed when that condition is met or by the review date, whichever comes first; if the condition is met, 1.0 is the default and staying draft needs a new reason, because a reason that has been answered cannot be reused.",
+    "signed_by": "Embodied Evaluation Observatory",
+    "on": "2026-12-24"
+  }
+}

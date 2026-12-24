@@ -36,8 +36,10 @@ requirement, not a courtesy (see `rationale.md` for why).
 | `tools/validate.py` | the validator: schema, recomputation, attestation and declaration checks |
 | `examples/` | a worked conformance report to copy: one accepted, one broken in a single field |
 | `tools/gen_matrix.py` | regenerates `spec/matrix.md` |
+| `tools/gen_status.py` | derives `STATUS.md` from `status.json`; refuses a self claim marked external and a review nobody dispositioned |
 | `tests/run_fixture.sh` | self-test over the golden releases; it prints how many are accepted, how many rejected, and which clause blocks each rejection |
 | `registry.md` | adoptions and implementations, in a markdown table — no platform, no database |
+| `STATUS.md` | ERS-0 §0.9 status: eligibility derived from `status.json` (§0.9(a)/(b)), election signed — generated, never typed |
 | `rationale.md` | informative: why each clause exists, with links into the technical report |
 | `CHANGELOG.md` | every change, clause by clause |
 

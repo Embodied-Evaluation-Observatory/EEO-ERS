@@ -11,6 +11,60 @@ Lands in `0.11.1-draft`: the acceptance set is unchanged, so the version is a pa
 `0.11.0-draft` section below is frozen — its tag is pushed and its deposit is minted, and a record
 of a release is not edited after the release.
 
+**Status.** `draft` was answering two questions at once: whether the series may be called 1.0
+(eligibility), and whether anyone has said so (election). **ERS-0 §0.9** now separates them and
+fixes how each is recorded. Eligibility is derived from `status.json`: §0.9(a) an adoption by an
+organisation that is not the publisher, in `registry.md`, with evidence; §0.9(b) a public review
+by someone who is not an editor that has been **dispositioned** — an accepted defect carried
+into a release with a probe and a witness, or an argued refusal that names the argument. A reply
+that only acknowledges is not a disposition, and a review without one is not a claim.
+Externality is an account fact, not an assertion: an outside review carries GitHub's
+`author_association` of `NONE`, read from the API on a stated date, and an editor cannot attest
+externality. `NONE` is necessary and not sufficient — it records no commit, pull-request,
+collaborator or membership link at the time of reading, and it is computed on read, so a
+reviewer who later contributes would stop showing it; the claim records the date and the
+endpoint, and `RELEASE.md` §0 re-reads it before a tag. The editors list is part of the same
+stack and is kept accurate: this version's list named an account that does not maintain this
+repository, and now names the organisation and its two current maintainers.
+`tools/gen_status.py` validates the claims, renders `STATUS.md`, and CI regenerates and compares
+it. Election is a sentence with a signer, a date and a version; eligibility is a precondition,
+not a decision, so an eligible draft states the condition it waits for and a review date, and
+1.0 without eligibility is refused.
+
+Two facts changed the page in review, and one of them changed it in the direction this file is
+usually written about. **§0.9(b) was met on 2026-12-22 and the ledger did not say so.** Two public
+reviews by an outside account met every condition of the branch while `status.json` carried no review
+rows at all: issue #1, on ERS-12's three unreachable declared items, answered once on the day it was
+opened (23:04Z) with an addendum the next morning, dispositioned into the 0.10.1 erratum; and issue
+#2, on ERS-13's thresholds, whose answer exposed the operation count and the interval family and was
+dispositioned into 0.10.2. Both accounts read `author_association: NONE` on 2026-12-24. The first render of this page therefore said "no
+outside review has been answered yet", which the public record contradicts: a D3-class failure, prose
+asserted against the repository's own evidence, caught before publication and recorded here because
+the ledger that hides a discounted self claim can also omit an earned one. The status line is now
+what the claims support: `eligible via B on 2026-12-22; elect draft until the technical report is
+posted (review by 2027-01-31)`. The disposition's date is the day its evidence shipped — the deposit
+date — not the day someone agreed in a comment, and the branch is dated by the earliest qualifying
+disposition, so a later review cannot postpone when the criterion was met. The election is signed by
+the organisation, governs `0.11.0-draft`, and is re-signed when its condition is met or at the review
+date, whichever comes first; a met condition cannot be reused as a reason to stay draft, because 1.0
+is the default at that point. The generator now refuses a signed sentence whose waiting condition has
+since appeared on the record: the signature would be stale, and the failure this entry describes
+becomes a class the tool catches rather than a class the editor remembers. The archive's partial
+adoption stays on the page as a `self` claim, marked as a founding sibling instrument: its releases
+are the publisher's own wherever they are hosted.
+
+`tests/run_status.sh` holds ten rules, five of them refusals: a self claim marked external, an editor
+attesting externality, an outside review without `author_association: NONE`, a review without a
+disposition, and an election whose waiting condition is already on the record. The two state
+sentences are held apart too — an ineligible series prints `draft, by ineligibility`, never `elect
+draft` — and B is dated by its earliest disposition rather than its latest.
+
+No defect number is filed for the near-miss above. A `D` number attaches to a defect that entered a
+tagged or deposited artefact; this one was caught on the working tree, before publication, by an
+internal reader, and never reached a DOI. Recording it here and adding the check that makes the class
+unrepresentable is the treatment; numbering it would put an unpublished draft into a ledger whose
+numbers mean "this shipped".
+
 **Vacuous.** The verdict layer could not tell "the clause was met" from "the clause had nothing to
 check", and it could not tell either from "the clause was never looked at". Three labels now do:
 

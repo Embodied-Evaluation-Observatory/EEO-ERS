@@ -24,6 +24,12 @@ python3 tools/meta_check.py          # VERSION, .zenodo.json, CITATION.cff and t
 python3 tools/gen_matrix.py && python3 tools/gen_counts.py
 python3 tools/gen_manifest.py --check  # hashes the index; refuses a tree that differs from it
 git diff --exit-code                   # a generated file that changed is a file to commit
+bash tests/run_status.sh               # the status page is derived, and its refusals still fire
+gh api repos/Embodied-Evaluation-Observatory/EEO-ERS/issues/1 --jq .author_association
+                                       # re-read every external claim's account fact at tag time:
+                                       # author_association is computed on read and changes if an
+                                       # outside reviewer later contributes; the claim records the
+                                       # date and endpoint it was read from, and this re-reads it
 gh run list --limit 1                  # the run on the commit being tagged must be green
 ```
 
