@@ -32,6 +32,9 @@ python3 tools/gen_matrix.py && python3 tools/gen_counts.py
 python3 tools/gen_manifest.py --check  # hashes the index; refuses a tree that differs from it
 git diff --exit-code                   # a generated file that changed is a file to commit
 bash tests/run_status.sh               # the status page is derived, and its refusals still fire
+                                       # (it pins --today: the runner is UTC and a signature carries
+                                       # the signer's date, so an unpinned check is red for eight
+                                       # hours after any evening signature east of Greenwich)
 gh api repos/Embodied-Evaluation-Observatory/EEO-ERS/issues/1 --jq .author_association
                                        # re-read every external claim's account fact at tag time:
                                        # author_association is computed on read and changes if an

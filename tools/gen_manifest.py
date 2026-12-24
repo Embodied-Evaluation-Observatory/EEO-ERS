@@ -113,10 +113,13 @@ def build() -> dict:
         datetime.fromtimestamp(int(epoch), timezone.utc)
         if epoch else datetime.now(timezone.utc)
     )
+    version = (ROOT / "VERSION").read_text().strip()
     return {
         "standard": "EEO-ERS",
-        "version": (ROOT / "VERSION").read_text().strip(),
-        "status": "draft",
+        "version": version,
+        # the status is read off the artefact. It was a constant `draft` until 1.0.0 shipped a
+        # manifest that called a released standard a draft — a claim no test compared with VERSION
+        "status": "draft" if version.endswith("-draft") else "released",
         "generated_at_utc": stamp.strftime("%Y-%m-%dT%H:%M:%S+00:00"),
         "license": {
             "text": "CC-BY-4.0 (LICENSE-CC-BY-4.0.txt)",

@@ -24,7 +24,11 @@ PY
 }
 
 # 1. The committed page is exactly what the committed claims produce.
-python3 tools/gen_status.py --check > /dev/null || fail "STATUS.md is stale against status.json"
+# `--today` is pinned for the same reason the mutations pass it: the runner's clock is UTC and the
+# signature carries the signer's local date, so a date fixed at 23:00 in UTC+8 is "in the future" on
+# a UTC runner for the next eight hours. That is a property of the runner, not of the claim.
+python3 tools/gen_status.py --check --today "$TODAY" > /dev/null \
+  || fail "STATUS.md is stale against status.json, or the claims were refused (the reason is above)"
 ok "STATUS.md is generated from status.json, not typed"
 
 # 2. Today's claims meet branch B on the date of the last disposition, and the page says so.
