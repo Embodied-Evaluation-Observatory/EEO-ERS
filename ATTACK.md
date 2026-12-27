@@ -148,3 +148,12 @@ Redact what you must before you send it, not after.
 
 Contributions that are patches rather than attacks — a clause change, an adoption entry — go through
 `CONTRIBUTING.md`, which is a different door with different rules.
+
+**Issues take defects, Discussions take decisions.** If what you have is a claim that this document,
+its schema, its validator or a rung is wrong, open an issue: it will be answered in one of the two
+forms above. If what you have is a question whose answer is a choice — should an absent claim be a
+required declaration, should a release be able to say "not on your ladder", what a model-base release
+belongs to — open a Discussion in the `Decisions` category: a decision is recorded with its reasoning
+and, when it lands, with the clause it moved, and it never counts as an unanswered attack. Putting a
+decision in the issue tracker makes the tracker read as backlog; putting a defect in Discussions makes
+it read as opinion. The two doors are how this page keeps the first from happening.

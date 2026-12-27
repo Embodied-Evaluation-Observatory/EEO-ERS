@@ -1,3 +1,11 @@
+*Correction (recorded in the CHANGELOG for the next version): an earlier version of this file,
+deposited in 1.0.1, placed the `out-of-ladder` rejection in the evidence position for §3's input
+condition, and named one command for two findings. That placement was wrong. The rejection is
+evidence for the declaration-slot decision (§5), and the second finding is a computation of ours on
+PhAIL's printed intervals, not the validator's output. A third mislabel — the probe's silence on
+whether any code reads the field taken for a checked fact — is listed with these two in the CHANGELOG
+entry, which carries the full enumeration and the archived hash.*
+
 Layer:     clause
 Target:    spec/rungs.md §3 (Rung B — retrospective), inputs "its cluster-robust standard error";
            with ERS-2 / R-2.3 (the blocker the probe found) and ERS-4 R-4.7 (the artifact check
@@ -7,11 +15,18 @@ Quoted:    "Inputs: a published per-cell rate p̂; its **cluster-robust** standa
            estimate of n_eff under the assumption that the published SE is a genuine
            cluster-robust one; if it is an independent-trials SE, the formula returns n and the
            silence is invisible."
-Ran:       python3 tools/probe_rung_b.py
+Ran:       python3 tools/probe_rung_b.py            — Finding A, and the schema half of B
+           python3 tools/phail_audit.py --check      — Finding B, the formula on PhAIL's printed intervals
+           grep -c se_clust tools/validate.py || true — 0 lines (exit 1 on no match, hence `|| true`):
+                                                        no rule reads the field B2 already refuses
 Observed:  B1 REJECTED, blocking clause ERS-2, `R-2.3 no cluster table with at least two clusters`;
            no rule prints n_eff or ESS. B2 REJECTED with `R-SCHEMA … ('se_clust' was unexpected)`.
-           Separately, applying §3 to a real release's printed intervals gives ESS > N on 13 of 13
-           policies (1.19–1.27).
+           `se_clust` occurs 0 times in `tools/validate.py` and B2 shows the schema refuses it, so no
+           report can carry the input and no rule looks for it: nothing derives an effective size
+           from a published SE at any rung. Separately — and this line is our arithmetic, not the
+           validator's — applying §3 to a real release's printed intervals gives ESS > N on 13 of 13
+           policies (ESS/N 1.19–1.27, transcription sha256 in
+           `readings/data/phail-table3-2026-12-10.json`).
 Why wrong: a report that supplies Rung B's own inputs is rejected, its only added input has no field,
            and the level therefore has no path; the condition, were the path built, would also admit
            a posterior interval and return an arithmetically impossible effective size.
@@ -76,7 +91,7 @@ REJECTED  Example benchmark (illustrative, not a real release)  rung B
   …
 ```
 
-`python3 tools/probe_rung_b.py --check` asserts four things and is wired into CI, because a finding
+`python3 tools/probe_rung_b.py --check` asserts five things and is wired into CI, because a finding
 a later edit can quietly falsify is not a finding:
 
 ```
@@ -84,7 +99,36 @@ a later edit can quietly falsify is not a finding:
   ok   B1 blocks on ERS-2 R-2.3
   ok   B1 computes no effective size
   ok   B2 rejects the standard error field
+  ok   the field rung B names is refused by the schema and unread by the validator
 ```
+
+**The exhibit proves three different things at three different levels, and the issue is only readable
+if each is labelled.** A reader who takes any one of them for all three has been told that the
+validator fails a test it never runs.
+
+| # | claim | level | evidence | what it does **not** prove |
+|---|---|---|---|---|
+| A | a report with §3's inputs cannot pass | implementation | `probe_rung_b.py`, B1 → `R-2.3` | nothing about a posterior interval; B1's inputs are the ones §3 asks for |
+| B | the schema cannot hold the one input §3 adds | schema | `probe_rung_b.py`, B2 → `R-SCHEMA` | nothing about what the formula would do if the field existed |
+| B′ | a posterior interval yields `ESS > N` | formula, on a real release | `phail_audit.py --check`, 13 rows, transcription hash | nothing about the validator as a computation — that gap is closed only for the field §3 names, and only by the conjunction in the next paragraph |
+
+B′ is the one that needs saying out loud, because it is the one a reader will assume the tool measured.
+It did not — and the reason has to be stated as a conjunction, because neither half carries it. A name
+absent from the source could be computed under an alias (`se`, `clustered_se`, a constructed key); a
+schema that refuses a field says nothing about the rules. Together they close the field §3 names: B2
+shows the schema refuses `se_clust`, so no report can supply it, and the source never reads that name,
+so no rule looks for it. They do **not** close the wider sentence "no code path derives an effective
+size from a published standard error" — a schema that admitted `correlation.se` and a validator that
+read it would pass both halves and falsify that sentence, and nothing we ran tests the premise that
+would rule it out, namely that `se_clust` is the only field able to carry the input. The fifth
+assertion therefore carries the narrow claim, which is the width of its evidence and all Finding B
+needs: §3 names one field, that field is refused and unread, so the path §3 describes does not exist
+in this validator today. The general sentence would be a stronger finding than the exhibit supports,
+and that is exactly the error this section exists to avoid. So
+the honest form of Finding B is *"were the path built as §3 writes it, this input would be admitted
+and this number returned"* — a sentence about a clause, with a real release as the witness, and not a
+report of a failed check. An issue that presented B′ as a validator failure would be the defect it is
+describing, one level up.
 
 ## 2. Finding A: the level has no path
 
@@ -168,9 +212,13 @@ a number. Plus the guard: **the range check is evaluated at every rung**, becaus
 fail in all three.
 
 A posterior interval is not a design-based SE and cannot satisfy (1); that is the point of writing
-(1) as a clause about *what the number is*, not about its name. `examples/phail/README.md` records
-that release as `out-of-ladder` for this reason, and the validator's `R-SCHEMA` failure on that value
-quotes the gap back.
+(1) as a clause about *what the number is*, not about its name.
+
+`examples/phail/README.md` records that release as `out-of-ladder`, and the validator's `R-SCHEMA`
+failure on that value quotes back a *third* gap: there is no legal slot in which a release can say
+"not on your ladder". That failure is **not** evidence for the condition above — it is evidence for
+the decision §5 leaves open, and it is cited there for that purpose only. Reading it as proof that
+rung B accepts a posterior SE would be attributing to the enum what only the formula shows.
 
 ## 5. What this issue does not decide
 

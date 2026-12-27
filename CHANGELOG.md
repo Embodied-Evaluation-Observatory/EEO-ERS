@@ -5,6 +5,40 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
+## Unreleased — where a correction is recorded, and three mislabelled exhibits in 1.0.1
+
+**A defect is filed by what it is a defect in, and both files are permanent.** A defect on the
+normative surface — a clause, `clauses.json`, the schema, the validator, a rung's reachability — takes
+a `D` number in the ledger and an issue on the tracker. A defect in how a *reading* of that surface
+states its evidence — a command that does not reproduce the sentence it stands for, a rejection cited
+one section away from what it proves — is corrected here, in the entry after the version that shipped
+it, and takes no `D` number. The distinction is the surface, not the durability: both are recorded forever,
+and neither is retracted by being corrected. Issue #3 set the precedent (accepted as a documentation
+defect, answered, not numbered); this entry applies it to a file we shipped ourselves, and writes the
+criterion down so the next case does not need a ruling.
+
+**1.0.1 (`10.5281/zenodo.25683788`) deposited `readings/phail-rung-b-clause-defect.md` with three
+mislabelled exhibits** (archived sha256 `846787dbf2b8…3bcfe4`; corrected in this tree). Enumerated
+from the diff:
+
+1. `Ran:` named `tools/probe_rung_b.py` alone, while `Observed`'s second sentence — `ESS > N` on 13 of
+   13 policies — is the output of `tools/phail_audit.py`. The exhibit did not reproduce a sentence it
+   claimed, and that sentence was our arithmetic on a real release rather than the validator's finding.
+2. The `out-of-ladder` `R-SCHEMA` rejection stood in §4, the evidence position for §3's input
+   condition. It is evidence for the *declaration-slot* decision left open in §5 — a third gap, not
+   this one — and citing it under §3 attributed to the enum what only the formula shows.
+3. The probe did not carry the fact that closes the condition — that no code path derives an effective
+   size from a published standard error — so "the input condition has no implementation to be wrong"
+   was an inference from a narrative, not a checked claim. It is now a fifth assertion, and it asserts
+   the conjunction: the schema refuses the field (B2) *and* the source never reads the name. Neither
+   half holds alone — a name can be spelled `se` or built as a key, and a closed schema says nothing
+   about the rules that run.
+
+Corrected here: three commands in `Ran:` (the third, `grep -c`, exits 1 on no match and carries
+`|| true` so the block is copy-paste-safe), a table labelling each claim by level and stating what it
+does not prove, the rejection moved out of §3's evidence and pointing at §5, and the fifth assertion
+in `tools/probe_rung_b.py`, wired into CI. The reading itself now opens with the one-line note.
+
 ## 1.0.1, 2026-12-26 — six attacks answered in prose, and rung B measured
 
 **Class: patch, and the measurement is the evidence rather than the sentence.** No clause gains a

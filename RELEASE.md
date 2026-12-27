@@ -37,6 +37,11 @@ python3 tools/meta_check.py          # VERSION, .zenodo.json, CITATION.cff and t
 python3 tools/gen_matrix.py && python3 tools/gen_counts.py
 python3 tools/gen_manifest.py --check  # hashes the index; refuses a tree that differs from it
 git diff --exit-code                   # a generated file that changed is a file to commit
+! grep -m1 '^## ' CHANGELOG.md | grep -q '^## Unreleased'   # the newest entry is a version, not Unreleased
+                                       # the section moves into the version's own entry at the tag,
+                                       # or the correction it records is left without a version to
+                                       # belong to (a legacy `## Unreleased` further down is history,
+                                       # not a failure: the check reads the first heading only)
 bash tests/run_status.sh               # the status page is derived, and its refusals still fire
                                        # (it pins --today: the runner is UTC and a signature carries
                                        # the signer's date, so an unpinned check is red for eight

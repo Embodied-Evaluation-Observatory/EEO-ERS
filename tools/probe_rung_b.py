@@ -73,6 +73,17 @@ def main() -> int:
          "the number Rung B exists to produce is never produced: the guard is unreachable"),
         ("B2 rejects the standard error field", "se_clust' was unexpected" in t2,
          "Rung B's only added input has no field in the schema"),
+        # The fifth observation is about the implementation rather than a transcript, because the
+        # question it answers is whether `ESS` could be computed from a published standard error at
+        # all. Neither half of the answer is enough on its own: a name absent from the source might be
+        # computed under an alias, and a schema that refuses a field says nothing about the rules.
+        # The conjunction is the claim — the schema refuses the only field that could carry the input
+        # (B2), and no rule reads that name — so no input reaches a computation, at any rung. That is
+        # what makes Finding B latent rather than live, and what the issue body must say instead of
+        # implying a test that was run.
+        ("the field rung B names is refused by the schema and unread by the validator",
+         ("se_clust' was unexpected" in t2) and ("se_clust" not in VALIDATOR.read_text(encoding="utf-8")),
+         "the schema refuses the field, so no report can carry it; the source never reads the name, so no rule looks for it"),
     ]
     bad = 0
     for name, ok, why in observations:
