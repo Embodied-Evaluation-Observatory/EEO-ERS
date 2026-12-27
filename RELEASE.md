@@ -1,6 +1,6 @@
 # Release process — tags, DOIs, and the 1.0 gate
 
-**Status: released, 1.0.0.** While the series was draft, the README header, `VERSION`,
+**Status: released, 1.0.1.** While the series was draft, the README header, `VERSION`,
 `CITATION.cff` and every tag carried `draft`. The marker left all four together at 1.0.0, which is
 the one version where it can: §0.9 makes the transition a fact about claims on the record, so the
 label followed the claims rather than the other way round.
@@ -16,7 +16,13 @@ bash tests/run_fixture.sh              # corpus: verdicts, clauses, rule IDs
 python3 tools/ref_lint.py              # IDs resolve; quotations attributed to a clause are verbatim
 python3 tools/gen_closure.py --check   # the closure map matches the schema, the policy and its census
 python3 tools/acceptance_delta.py --all --write-doc spec/closure-impact.md
-python3 tools/acceptance_delta.py --all --base-rev v0.11.0-draft
+                                       # only when this version changes the acceptance set. The doc
+                                       # is one release's closure list, and the README and the 0.11.0
+                                       # entry cite it for that release: rewriting it at a new base
+                                       # replaces fifteen rows with "0 rows" and makes those citations
+                                       # point at a table that no longer exists. A patch runs the next
+                                       # line and leaves the doc alone.
+python3 tools/acceptance_delta.py --all --base-rev v1.0.0   # the tag this release follows
                                        # and again from the tag it follows: a major or a patch that
                                        # claims to change nothing must print 0 closure hunks and 0
                                        # field hunks against it, not merely a delta that looks
@@ -82,7 +88,8 @@ fails, and so does an orphan ledger entry that has been fixed but not removed. B
 with the version — the debt count is in `spec/closure-impact.md` — because a number that only goes
 down is worth watching, and a number nobody prints is not.
 
-`acceptance_delta.py` measures against `--base-rev` (default `v0.10.2-draft`). Bump that
+`acceptance_delta.py` measures against `--base-rev` (default `v1.0.0`, the release before this
+one; it was `v0.10.2-draft` until the 1.0.0 deposit moved it). Bump that
 default, and the `.zenodo.json` / `CITATION.cff` DOI fields, only after the tag exists and
 the deposit is recorded.
 

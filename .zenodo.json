@@ -9,7 +9,7 @@
     }
   ],
   "license": "cc-by-4.0",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "keywords": [
     "benchmark reporting",
     "effective sample size",
@@ -22,7 +22,7 @@
   "related_identifiers": [
     {
       "relation": "isIdenticalTo",
-      "identifier": "https://github.com/Embodied-Evaluation-Observatory/EEO-ERS/releases/tag/v1.0.0",
+      "identifier": "https://github.com/Embodied-Evaluation-Observatory/EEO-ERS/releases/tag/v1.0.1",
       "scheme": "url",
       "resource_type": "software"
     },

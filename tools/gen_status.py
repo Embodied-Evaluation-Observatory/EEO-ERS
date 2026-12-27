@@ -183,7 +183,10 @@ def render(doc: dict, today: dt.date) -> str:
                   "that overstates itself."]
     lines += ["", "## Election — signed", "",
               f"{el['state'].upper()} — signed by {el['signed_by']} on {el['on']}, governing "
-              f"{el.get('governs', 'the current series')}.", ""]
+              f"{el.get('governs', 'the current series')}"
+              f" (a status transition: its scope is the "
+              f"{'.'.join(str(el.get('governs', version)).split('.')[:2])} series, not the byte "
+              "version, so a patch inside it does not re-sign).", ""]
     if el.get("reason"):
         lines += [el["reason"], ""]
     lines += ["## What would move this line", ""]
@@ -239,6 +242,16 @@ def main(argv=None) -> int:
                 raise ValueError("an election of 1.0 without eligibility is a claim with no basis")
             if not el.get("governs"):
                 raise ValueError("an election of 1.0 must name the version it governs")
+            # An election decides a status *transition*, and its scope is the series it names —
+            # major.minor — not the byte version. A patch inside that series is still the release
+            # the signature made possible, so it does not re-sign; a signature naming another
+            # series (0.11, 1.1) is a page about a different artifact, and this refuses it.
+            def _series(v: str) -> str:
+                return ".".join(v.strip().split(".")[:2])
+            if _series(str(el["governs"])) != _series(VERSION.read_text(encoding="utf-8")):
+                raise ValueError(f"the election governs {el['governs']!r}, a series other than "
+                                 f"this tree's ({VERSION.read_text().strip()}): a signature is "
+                                 "about one transition, and 1.0.1 is inside the series 1.0 governs")
             met = el.get("met_claim")
             if not met:
                 raise ValueError("an election of 1.0 must name the claim it stands on: give "

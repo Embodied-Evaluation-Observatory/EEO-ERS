@@ -26,6 +26,16 @@ jobs:
       # Coverage in both directions, closure delta with added/removed, the structural delta of
       # the verification surface, the probes, the field witnesses, the corpus replay.
       - run: python3 tools/acceptance_delta.py --all
+      # The rung-B probe: a report at the level that must exist must be refused for the reason the
+      # clause names, the number the level exists to produce must never be printed, and the field the
+      # level's standard error would use must be refused as absent. A rung nobody can enter is a claim
+      # (D7); the probe is what makes "nobody can enter" observable in CI rather than in prose.
+      - name: Probe rung B
+        run: python3 tools/probe_rung_b.py --check
+      # The PhAIL audit: the thirteen rows and the two pages beside them are the script's output, so
+      # the published numbers are checked against the transcription that carries the source hash.
+      - name: Check the PhAIL audit
+        run: python3 tools/phail_audit.py --check
       # The deposit metadata names this version, its tag, and no DOI it cannot have yet.
       # The worked example: the accepted one must pass, and the copy broken in one field must
       # still be rejected. A sample that stops being rejected has stopped being a sample.

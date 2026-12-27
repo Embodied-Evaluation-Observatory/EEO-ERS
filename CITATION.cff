@@ -1,11 +1,11 @@
 cff-version: 1.2.0
 message: "Cite the version you conformed to. Clause numbering is permanent, so a citation to ERS-2 stays meaningful across versions. The concept DOI resolves to the latest release; the version DOI of each release is recorded in registry.md."
 title: "EEO-ERS: Reporting Standard for Real-Robot VLA Benchmarks"
-abstract: "Thirteen clauses, four compliance rungs and a validator for the reporting of success rates, clustering, effective sample size, null calibration and versioning in real-robot VLA benchmarks. Version 1.0.0; the draft series is closed, and this release changes no clause, rule, schema or acceptance set."
+abstract: "Thirteen clauses, four compliance rungs and a validator for the reporting of success rates, clustering, effective sample size, null calibration and versioning in real-robot VLA benchmarks. Version 1.0.1; the draft series is closed, and this release changes no clause, rule, schema or acceptance set."
 type: "standard"
 authors:
   - name: "Embodied Evaluation Observatory"
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-25"
 license: "CC-BY-4.0"
 keywords:
@@ -21,7 +21,7 @@ identifiers:
     description: "concept DOI; resolves to the latest version"
   - type: "doi"
     value: "10.5281/zenodo.25611959"
-    description: "version DOI of 1.0.0, the release this file describes"
+    description: "version DOI of 1.0.0, the release before this one"
   - type: "doi"
     value: "10.5281/zenodo.25541158"
     description: "version DOI of 0.11.0-draft, the release before this one"

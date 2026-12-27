@@ -11,7 +11,8 @@ trap 'rm -rf "$WORK"' EXIT
 TODAY=2026-12-25
 pass=0
 
-ok() { pass=$((pass + 1)); echo "PASS: $1"; }
+CHECKS=()
+ok() { pass=$((pass + 1)); CHECKS+=("$1"); echo "PASS: $1"; }
 fail() { echo "FAIL: $1" >&2; exit 1; }
 
 mutate() {  # mutate <name> <python statements operating on `doc`>
@@ -115,15 +116,40 @@ grep -q "the technical report, posted at a citable DOI" STATUS.md \
 grep -q "| A — external adoption | no |" STATUS.md || fail "a self delivery was counted as branch A"
 ok "a delivery claim is listed with its subject and counts toward no branch"
 
-# 12. The signature governs the version this tree is; a page naming another release is a page about
-#     a different artifact.
-python3 - <<'PY' || fail "the election governs a version other than VERSION"
+# 12. The signature governs the release this tree is; a page naming another series is a page about a
+#     different artifact. The comparison is on major.minor because an election decides a transition
+#     (0.11 -> 1.0) and not the patches inside the transition's series: a 1.0.1 that answers four
+#     attacks is still the release that signature made possible, and re-signing it for a patch would
+#     be a status act disguised as bookkeeping. A page naming 0.11 or 1.1 still fails here.
+python3 - <<'PY' || fail "the election governs a series other than VERSION's"
 import json, pathlib, sys
 doc = json.loads(pathlib.Path("status.json").read_text())
-sys.exit(0 if doc["election"].get("governs") == pathlib.Path("VERSION").read_text().strip() else 1)
+series = lambda v: ".".join(v.strip().split(".")[:2])
+governs = doc["election"].get("governs", "")
+sys.exit(0 if series(governs) == series(pathlib.Path("VERSION").read_text()) else 1)
 PY
-grep -q "governing 1.0.0" STATUS.md || fail "the election does not name the version it governs"
-ok "the election governs the version VERSION names"
+grep -q "governing 1.0.0 (a status transition: its scope is the 1.0 series" STATUS.md \
+  || fail "the page does not say the signature's scope is the series"
+ok "the election governs the series VERSION names, and the page says so"
+
+# 12b. Both directions of that scope are refusals, not assertions. A signature naming the previous
+#      series and one naming the next series must each be refused by the generator, so that the
+#      narrowed comparison above is a rule the tool possesses rather than a sentence this file
+#      believes: a page naming 0.11 would be about the draft series, one naming 1.1 about a release
+#      nobody signed.
+mutate series011 "doc['election']['governs'] = '0.11.0-draft'"
+mutate series11  "doc['election']['governs'] = '1.1.0'"
+if python3 tools/gen_status.py --claims "$WORK/series011.json" --out "$WORK/x.md" \
+     --today "$TODAY" 2> "$WORK/err9"; then
+  fail "an election governing the previous series rendered"
+fi
+grep -q "a series other than this tree" "$WORK/err9" || fail "refusal did not name the series"
+if python3 tools/gen_status.py --claims "$WORK/series11.json" --out "$WORK/x.md" \
+     --today "$TODAY" 2> "$WORK/err10"; then
+  fail "an election governing a future series rendered"
+fi
+grep -q "a series other than this tree" "$WORK/err10" || fail "refusal did not name the series"
+ok "an election governing 0.11 or 1.1 is refused, and the refusal names the series"
 
 # 13. An election of 1.0 names the claim it stands on: an anonymous 1.0 is a number without a fact.
 mutate nomet "doc['election'].pop('met_claim')"
@@ -149,4 +175,9 @@ fi
 grep -q "after the signature" "$WORK/err8" || fail "refusal did not name the ordering"
 ok "a claim met after the signature is refused, not read backwards"
 
+# The count is printed with the names that make it up, so a reader checks the number against the list
+# rather than against a sentence about the list. A patch that adds a check gets a longer list, not a
+# larger integer in prose.
 echo "status: $pass checks pass, each one a rule the generator refuses to break"
+i=0
+for c in "${CHECKS[@]}"; do i=$((i + 1)); printf '  %2d. %s\n' "$i" "$c"; done

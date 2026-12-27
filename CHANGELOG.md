@@ -5,6 +5,144 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
+## 1.0.1, 2026-12-26 — six attacks answered in prose, and rung B measured
+
+**Class: patch, and the measurement is the evidence rather than the sentence.** No clause gains a
+field, no threshold moves, no acceptance set narrows. Against 1.0.0:
+
+```
+$ python3 tools/acceptance_delta.py --all --base-rev v1.0.0
+ok    closure-delta    0 closed, 0 reopened, 0 added, 0 removed
+ok    structure        0 closure hunk(s), 0 field hunk(s), validator unchanged
+ok    probes           0 probe(s)
+ok    field-witnesses  0 witness(es) for this delta, 1 already spent at the base
+ok    replay           30 case(s), 0 drifted
+```
+
+Zero hunks on the verification surface, zero probes, zero drifted cases: the acceptance set of
+1.0.1 is the acceptance set of the deposited 1.0.0 — **0 rows, 0 flips**, and that is the release's
+whole claim, so it is measured against the release and not against a commit near it. The base is
+`v1.0.0` = `829b2c5`, the object Zenodo deposited as `10.5281/zenodo.25611959`; the deposit commit
+`9455fe9` sits between that tag and this tree and touches bookkeeping only (registry row, CHANGELOG
+record, CITATION identifier, the default `--base-rev` in two tools), so the delta spans it without a
+clause entering. What changed is what a reader is told a verification state means, and one finding
+about a rung.
+
+**ERS-3, ERS-6, ERS-7, ERS-11, ERS-12, ERS-13 — what a state does not carry.** Each clause now prints
+the limit of its own label, in the place a reader of the clause will find it. `attested` does not carry
+the direction of the preregistration date (#8). `vacuous` does not carry that the clause is
+inapplicable, only that its trigger is absent (#7). `verified` on ERS-11 does not carry that `κ` was
+computed, nor that the data precondition holds; it carries that `κ` was recomputed from the reference
+artifact where those bytes exist (#9). `verified` on ERS-12 does not carry that the planner was
+observable: for a closed API the object to recompute does not exist, and the absence is not a finding
+about cost (#11). `declared` on ERS-13 does not carry that the seeds could have been sampled: for a
+frozen checkpoint seed dispersion is unavailable in principle, not withheld (#10).
+
+Two of the six arrived after the first draft of this entry, and #10/#11 are the same class as #9 —
+a precondition failing into the same compliance signal — which is why they are answered here rather
+than in a fifth release. The five fields those paragraphs point at — `registration_timing`, an
+explicit negative declaration, `kappa_status`, `seed_status`, `instrumentation` — are one decision and
+one minor version, not six patch releases.
+
+**CONTRIBUTING.md — the closure rule, answered.** Q1 (the fifteen closed objects and the criterion),
+Q2 (no extension mechanism today; `extensions` remains undecided), Q3 (the validator names the object
+and the key, and the two `R-SCHEMA` messages are different sentences), Q4 (adding a field is a
+versioned act) (#3). The closure itself is unchanged, and `spec/closure-impact.md` still generates the
+list.
+
+**Rung B — declared, unreachable, and unguarded.** `tools/probe_rung_b.py` builds a report at Rung B
+with the three inputs `spec/rungs.md` §3 names and no cluster table. It is REJECTED by
+`ERS-2 R-2.3`, and the number Rung B exists to produce — `n_eff` — is never computed; adding the
+standard error the rung is built on fails `R-SCHEMA` because `correlation.se_clust` has no field. Two
+obstructions, five deposited versions, no report in the tree ever claiming the level. Separately, the
+input condition admits a posterior interval: applied to PhAIL's published intervals the formula returns
+`ESS > N` on 13 of 13 policies, which `deff >= 1` makes impossible. Filed as
+`ATTACK: clause spec/rungs.md §3` — editor-authored, `readings/phail-rung-b-clause-defect.md`, exhibit
+`python3 tools/probe_rung_b.py --check` in CI.
+
+**Two new pages, both generated.** `readings/phail-rung-b-audit.md` (the thirteen rows and the
+diagnosis) and `readings/phail-multistep-slice.md` (the only published count table, bounded and
+compared), from one transcription in `readings/data/phail-table3-2026-12-10.json`; the CSVs beside it
+are the script's output. `readings/attack-responses-2026-12-26.md` holds the six dispositions as
+postable text, with the standing paragraph corrected: #3, #8, #9, #10 and #11 are external, #7 is
+editor-authored and does not count toward §0.9(b).
+
+**One gate narrowed, and the narrowing is paid for in the same commit.** `tests/run_status.sh` check 12
+compared `election.governs` to `VERSION` exactly, so a patch inside a signed series failed a test
+written for a status transition. It now compares major.minor — and that weaker claim is carried by
+three things rather than asserted:
+
+- **ERS-0 §0.9** now says the scope of an election is the series it names, major.minor, not the byte
+  version, and that a signature naming another series is refused.
+- **`tools/gen_status.py`** refuses a signature whose `governs` names a different series, in either
+  direction, with a message that names the series.
+- **`tests/run_status.sh` 12b** is the two refusals, executed: `governs: 0.11.0-draft` and
+  `governs: 1.1.0` each fail to render. `STATUS.md` prints the scope beside the signature, so the
+  page and the rule say the same sentence. `tests/run_status.sh` now prints the fifteen names under
+  its own count — `1` through `14`, with `12b` between `12` and `13` — so the integer is checked
+  against a list rather than against prose, and a patch that adds a check lengthens the list.
+
+**Defect D7 — Rung B is declared, unreachable, and its input has no field.** The ledger's seventh item
+and the first one that shipped in every deposited version, so the numbering rule applies: it existed
+in a tagged, deposited artifact (0.9.1 through 1.0.0), and it is not an erratum found before a tag.
+Three mechanisms, one repair, and they are separable because they fail in different places:
+
+| # | target | mechanism | repair |
+|---|---|---|---|
+| 1 | `tools/validate.py` `R-2.3` | demands a cluster table at every rung above the floor, without reading `rung.claimed`, so Rung A-'s artifact is required at B | branch on the rung |
+| 2 | `schema` `correlation` | closed, and carries `se_basis` but no `se_clust`; Rung B's only added input cannot be written down | add the field (minor) |
+| 3 | `spec/rungs.md` §3 | declares an input the schema cannot hold, and requires no check on what the number means | align with 1 and 2, add the four input conditions |
+
+The first is measurable today: `python3 tools/probe_rung_b.py` builds a report at Rung B with the
+three inputs §3 names and no cluster table, and it is REJECTED with no rule ever printing `n_eff`.
+The second is measurable in the same command: the same report plus `correlation.se_clust` fails
+`R-SCHEMA` with `'se_clust' was unexpected`. The third is the input condition Findings B records —
+`ESS > N` on 13 of 13 PhAIL policies, our arithmetic and not the validator's, since the validator
+computes no `ESS` at all.
+
+Why it survived five deposits: no report in this tree ever claimed the level. Thirty golden fixtures
+and two worked examples, none at B; the level has been in the spec since the draft series and has
+never been executed. That is "a check nobody can observe" one level up — not a rule that never fires,
+but a whole rung no report can enter.
+
+The fix is one minor version with a `claimed: "B"` golden fixture that must reach ACCEPTED, because a
+rung repaired without an example is a rung still never walked. It lands with the five status fields,
+the `extensions` mechanism and the model-based-release question, in one 1.1.0.
+
+**The README's tense, which no metadata check reads.** `tools/meta_check.py` compares version
+fields: `VERSION`, `.zenodo.json`, `CITATION.cff` and the README status line's version. It cannot read
+the sentence around them, so a release whose README still said "deposit pending" after a deposit — or
+still named the previous release after a bump whose anchor had drifted — would be green in all five
+places and wrong to a reader. `tools/bump_version.py` is the bump, and every edit it makes is an
+asserted anchor followed by one replacement: a drifted anchor stops the run, names the file and the
+anchor, and writes nothing. It also refuses to repoint `.zenodo.json`'s `isIdenticalTo` at a tag other
+than the previous release's, and leaves the DOI row alone, because minting one is a deposit and not a
+string.
+
+**`RELEASE.md` said the default base was `v0.10.2-draft`.** The deposit commit moved the
+default `--base-rev` in `tools/acceptance_delta.py` to `v1.0.0` and left the page that tells a
+releaser which command to run describing the old default, so the gate and its instructions
+disagreed about which release a patch is measured against — the same shape as a status line that
+names the previous release, one file over. The page now names `v1.0.0`, and its checklist line runs
+the command with that base.
+
+**`spec/closure-impact.md` is one release's record, and the checklist rewrote it.** The gate in
+`RELEASE.md` ran `acceptance_delta.py --all --write-doc` at every release, but that document is the
+closure list of the version that changed the acceptance set — README and the 0.11.0 entry both cite
+it for the fifteen objects 0.11.0 closed. Run against `v1.0.0` it replaces those fifteen rows with
+"0 rows", which is true about 1.0.1 and false about the doc it overwrites. A patch now measures and
+does not write: the fifteen rows stay, and this release's zero is the console output and the block
+above.
+
+**Not in this release, and deliberately.** No `extensions` namespace (#3), no negative declarations
+(#7), no `registration_timing`, `kappa_status`, `seed_status` or `instrumentation` (#8, #9, #10, #11),
+no change to §3's input condition pending the same decision, and no `claimed: "B"` fixture — the
+fixture belongs with the repair, since a fixture that documents an unreachable level would freeze the
+defect as expected behaviour. Each of those is 1.1.0, with a probe per rule and one acceptance delta
+covering all of them.
+
+---
+
 ## 1.0.0, 2026-12-25 — the status transition
 
 **Class: major.** ERS-0 §0.8 reserves major for 1.0 and for retiring a clause, so the number

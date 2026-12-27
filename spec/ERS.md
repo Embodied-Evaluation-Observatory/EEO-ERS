@@ -239,6 +239,17 @@ date is not later than the release date, that the evidence link resolves to a do
 rule fields are non-empty. The reader
 checks whether the evidence says what the attestation claims.
 
+**What `attested` does not carry.** It does not carry the *direction of the date*. A registration
+written before the first scored run and one written after the results were known produce the same
+`attested` state: the validator sees a signer, a role, a date, a digest and a link in both cases,
+and the field that would separate them — `registration_timing` — is inside a closed object, so a
+report cannot carry it at all. What the state records is that a dated, signed, digest-bound record
+exists and is not later than the release; what it leaves to the reader is whether that record
+predates the run. Where the distinction matters, the reader reads the linked record, which is the
+only place the direction is written down. Issue #8 holds the exhibit for this and asks for the field
+at the next minor version; until then this paragraph is the whole of the claim, and a report is not
+weaker for saying so.
+
 **Why.** A cohort rule chosen after the fact can reorder a leaderboard without any number
 being wrong; the discipline is procedural, and the standard says so rather than pretending
 otherwise.
@@ -364,6 +375,16 @@ value, `attainable_max = 0` and no `p` the test can emit is below `α`, so the t
 reject at its own level on any data. `B ≥ 999` guarantees a step of `0.001`; it guarantees
 nothing about `α`, and `α = 0.001` at `B = 999` is exactly this case.
 
+**What `vacuous` does not carry.** It does not carry that the clause is inapplicable to the
+system, and it does not carry that the release claims nothing. The state records one thing: the
+trigger field is absent from the report, so the clause was never entered. A report that omits
+`claims_tests` and a report that makes no significance claim are the same JSON, and only the
+validator's console line — `no significance is claimed (no claims_tests, no type1)` — tells a reader
+which silence this is. A reader of the report alone cannot tell. Issue #7 proposes making the
+negative a declaration rather than an omission and asks which classes of clause should bear one;
+the answer is a decision this version does not take, and the criterion it would be taken on is
+printed there rather than here.
+
 **Rungs.** A, A-, B. At C the clause applies only if the release prints p-values; a
 release that prints none is not asked to calibrate any.
 
@@ -386,6 +407,14 @@ alongside the size-weighted one.
 that all fields are present, that the subpopulation list is non-empty when more than one
 subpopulation is declared, and that an equal-weighted estimate exists whenever the clock
 makes cluster size an outcome. It cannot check the numbers; the evidence link is the check.
+
+**What `vacuous` does not carry.** It does not carry that a human ever looked, and it does not
+carry that none did. The state says only that `annotation` is absent, so provenance was not entered.
+For a fully automated benchmark that is the ordinary case and the label is the most a reader can be
+told; for a benchmark that did annotate and left the block out it is indistinguishable from the
+first. Issue #7 calls this its hardest case and says why: in a fully automated pipeline annotation
+quality is less a claim about analysis than a component that does not exist, which is exactly the
+line between a required negative and scope creep.
 
 **Rungs.** A, A-, B. At C the clause applies only when the reported rates are
 classifier-derived; a release that reports only human-reviewed counts states that and
@@ -531,6 +560,17 @@ reference fails on `R-11.2`. Human–human `κ` is required; a judge scoring abo
 ceiling is a **warning**, not a failure — when a judge beats its own label set, the labels are
 what needs re-reading.
 
+**What `verified` does not carry.** It does not carry that `κ` was computed, and it does not
+carry that the precondition behind the calibration still holds. `verified` here means one thing: `κ`
+was recomputed from the reference artifact, on the bytes, where those bytes exist and resolve. When
+the original items no longer exist, the two annotations cannot be redone, `human_human_kappa` is not
+merely unreported but uncomputable — and the report has no field in which to say so, because the
+calibration record is closed. The absence then reads as `not satisfied`, which is the same signal as
+"not tested" and as "tested and the number is missing". Those are three different facts and the
+verdict distinguishes none of them. Until a `kappa_status` field exists (issue #9), a release in
+that position should state the reason in the free text of its ERS-11 attestation: the attestation
+changes no verdict, and no reader should mistake it for one.
+
 **What the width check absorbs, and what it does not.** `R-11.7c` lets the printed width
 differ from `upper − lower` by `0.002`, which is the room that reparsing two printed numbers
 needs and nothing more. Rounding is a larger error than that: two-decimal rounding moves each
@@ -586,6 +626,18 @@ model in this class reads video natively, costs a few dollars a task, and posts 
 rate on an open factuality benchmark — cheap enough that reaching for one is the default, wrong
 often enough that the calibration table is the only thing standing between a report and its
 scorer's optimism. This clause does not forbid an automated judge. It prices one.
+
+**What `verified` does not carry, on ERS-12.** It does not carry that the planner's internals were
+observable. `verified` means the validator recomputed `K × I` from a published artifact; for a
+closed-source API planner that returns an action and nothing else, the artifact does not exist and
+`K × I` is not unreported but unobservable — the count is outside the API boundary, and no
+instrumentation of the caller recovers it. The closed `planner.search` object then has no field in
+which to say so, and a missing field is read as a clause failure. The distinction an auditor needs
+most is "the budget is known and withheld" versus "the budget cannot be observed"; `verified`
+answers neither, and this clause should not be read as if it did. Until an `instrumentation:
+full | partial | black_box` declaration exists (issue #11), a release in that position should state
+it in the free text of its ERS-12 attestation, and a reader should not read the absence of a
+recomputed `K × I` as a finding about the planner's cost.
 
 **Rungs.** All four, conditional: it applies when the release reports an automated judge, and is
 silent when every verdict is human.
@@ -783,6 +835,17 @@ full credit does not mean every attempt succeeded. Neither rule is dishonest; le
 unstated is, because the reader cannot tell which number they are reading. `selection_rule` is
 therefore disclosed and not judged: best-of-k is a legitimate way to score, and a clause that
 forbade it would get silence instead of a label.
+
+**What `declared` does not carry, on ERS-13.** It does not carry that the seeds could have been
+sampled. The stability block presupposes an engineering fact: that weights can be resampled from the
+same training configuration under different seeds. That holds for a model this project trained and
+not for a frozen third-party checkpoint, a closed API whose training is not the report's, or a
+release whose training configuration is unpublished — for those, seed dispersion is not missing, it
+is unavailable in principle, and the schema's closed seed block leaves nowhere to say so. `declared`
+then reads as "the release did not bother", which is the wrong finding. Until a
+`seed_status: retrained | frozen_pretrained | unavailable` declaration exists (issue #10), a release
+holding a frozen checkpoint should say so in the free text of its ERS-13 attestation, and its point
+estimate should be read as a point estimate, not as a stability claim that failed.
 
 **Rungs.** All four, conditional: it applies when a release reports seeds or a run diagnostic, and
 is silent for a single-run evaluation that makes no stability claim.

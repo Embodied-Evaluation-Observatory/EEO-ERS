@@ -26,6 +26,64 @@ must) and the verdict.
 `registry.md` explains the entry format. A partial adoption is a valid entry: one column is
 enough to be listed, and ERS-2 alone changes how a table is read.
 
+## Adding a field: what the closure rule means (answers to #3)
+
+The schema is closed by rule: fifteen data objects carry `additionalProperties: false`, and the list
+is generated, not asserted — `spec/closure-impact.md` names each object with its JSON Pointer and the
+clause that owns it, and `tools/acceptance_delta.py` regenerates it from the schema pair. A key inside
+one of those objects, and not named in its `properties`, is not "not yet in the schema": it is
+rejected.
+
+**Q1 — which objects are closed.** Exactly the fifteen listed there (`artifacts` and its three
+sub-objects, `correlation`, `degenerate`, `preregistration`, `report` and `report.release`, `rung`,
+`triple` and its two sub-objects, `type1[]` items, `units`), plus every object whose schema entry
+says `additionalProperties: false` in `schema/ers-report.schema.json`. The two lists are the same
+list; the document is the readable projection of it. The criterion is not editorial: an object is
+closed when a clause enumerates its fields, because an enumerated field set that a report may extend
+is not an enumeration.
+
+**Q2 — is there an extension mechanism.** Not today. There is no `extensions` namespace, no
+`schema_version` with a migration path, and no declared rule that additions ride a minor release —
+though the last is what happens in practice, since a field the clauses enumerate is a schema change
+and a schema change is a version. An `extensions` object with a declared naming convention is the
+leading candidate and remains undecided: it trades the discipline that produces a decidable field set
+for the ability to add a field without a release, and that trade is the same decision as #7's
+question about negative declarations and as the rung a model-based release belongs to. One decision,
+three faces; this file does not take it.
+
+**Q3 — how the validator treats an unknown field.** It rejects, and it names both the object and the
+key. Two messages, and the difference between them is the answer to the question:
+
+```console
+$ python3 tools/validate.py /tmp/probe_b2.json
+  [       fail] ERS-2 R-SCHEMA  schema violation at correlation: Additional properties are not allowed ('se_clust' was unexpected)
+```
+
+That is an **unknown field**: the object is named (`correlation`) and the key is named
+(`se_clust`). An **invalid value** reads differently — same rule ID, same shape, a different
+sentence:
+
+```console
+  [       fail] ERS-9 R-SCHEMA  schema violation at rung/claimed: 'out-of-ladder' is not one of ['A', 'A-', 'B', 'C']
+```
+
+A reporter can therefore tell "the schema does not know this field" from "the schema knows this field
+and refuses this value" without reading the schema. There is no provisional namespace, and no warning
+tier: unknown fields do not warn.
+
+**Q4 — is adding a field a versioned act.** Yes, and it is now stated: a field the clauses enumerate
+is added in a minor version, with the clause text, `schema/clauses.json`, the regenerated closure map,
+`spec/matrix.md` and the golden fixtures moving together. The alternative — a field in the text that
+the schema does not declare — is the mismatch that produced issue #1, and the closure rule exists to
+make it fail loudly instead of passing quietly.
+
+*Cost, measured and then admitted unmeasurable.* `tools/whatif_triggers.py --corpus` prices a schema
+change against this repository's own reports: 32 of them, 6 accepted, all produced by one generator.
+Whatever a new field costs a release outside this tree is unknown here, which is why additions wait
+for the version rather than riding a patch.
+
+---
+
 ## 3. Change the standard
 
 - One clause per pull request, and the PR title starts with the clause ID (`ERS-2: …`).

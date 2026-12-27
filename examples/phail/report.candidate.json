@@ -1,0 +1,39 @@
+{
+  "ers_version": "1.0.0",
+  "standard_version_cited": "EEO-ERS 1.0.0",
+  "conformance_target": "benchmark_report",
+  "report": {
+    "benchmark": "PhAIL — Physical AI Leaderboard, physical DROID suite",
+    "url": "https://phail.ai"
+  },
+  "triple": {
+    "trial_unit": "episode",
+    "cluster_unit": "task",
+    "cell": "policy × task",
+    "estimand": "suite mean over the 266 live DROID tasks (289 in the catalog)",
+    "estimand_form": "cluster-average",
+    "single_cluster_per_cell": true,
+    "clock": {
+      "tau_s": 240,
+      "event": "the task is completed within the 240 s wall-clock cap"
+    },
+    "booking": {
+      "failure": "an episode that has not completed the task at the cap is counted as a failure",
+      "censoring": "runs reaching 240 s are booked as failures; the four general-purpose LLMs were allowed to continue to 480 s to measure late completions and are still scored at 240 s"
+    }
+  },
+  "rung": {
+    "claimed": "out-of-ladder",
+    "estimator": "empirical-Bayes Rasch completion model: R_p is a posterior mean over 266 task effects, shrunk across tasks and policies; the printed interval is a posterior spread, not a design-based standard error. No rung applies to this number: rung B's ESS formula returns ESS > N on 13 of 13 policies (1.19-1.27), which deff >= 1 makes impossible. See readings/phail-rung-b-audit.md and attacks/2026-12-26-rung-b-model-interval.md."
+  },
+  "units": {
+    "N": 3788,
+    "k": 266
+  },
+  "correlation": {
+    "se_basis": "cluster"
+  },
+  "cells": [],
+  "clusters": [],
+  "attestations": []
+}

@@ -403,7 +403,12 @@ that says so. A reader deciding whether to wait or to argue needs that differenc
 prints one word for both withholds it.
 
 **Election.** 1.0 is declared by a sentence that names an author — a person or the organisation
-speaking for it — a date and the version it governs. A declaration requires eligibility; eligibility
+speaking for it — a date and the version it governs. The scope of that sentence is the **series** it
+names, major.minor, and not the byte version: an election decides a status transition (0.11 → 1.0),
+and the patches inside the transition's series are still the release the signature made possible, so
+they do not re-sign it and they are recorded in `CHANGELOG.md` rather than in a second election. A
+signature naming another series — the previous one or the next one — is refused by the generator, and
+`STATUS.md` prints the scope beside the signature so that a reader is not asked to infer it. A declaration requires eligibility; eligibility
 does not require a declaration. An eligible series that remains draft MUST state the condition it
 waits for — a deliverable, named as the claim that will record it, or a date — in the election's own
 sentence, published next to the status, and the generator refuses a signed sentence whose waiting

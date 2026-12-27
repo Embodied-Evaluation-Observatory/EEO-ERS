@@ -1,0 +1,43 @@
+{
+ "source": {
+  "paper": "PhAIL: Real-Robot Policy Benchmarking from First Principles",
+  "arxiv": "2612.16633v1",
+  "date": "2026-12-10",
+  "locator": "Table 3 (leaderboard) and its footnote; §4 (protocol); §5.1 (interval width)",
+  "pdf_sha256": "b037a3b32661f12d6c3eb02d5b6c56abcfc4fb88a35b232f3e9d6523238aea0e",
+  "retrieved": "2026-12-26",
+  "note": "Transcribed from the PDF with pdftotext -layout. Three counts in the text are the transcription check: Runs sum to 3,788; the multi-step slice sums to k = 80 over n = 317; Table 3 has 13 rows."
+ },
+ "columns": ["policy", "paradigm", "runs", "raw_pct", "cal_pct", "ci_lo", "ci_hi",
+             "one_step_pct", "ms_k", "ms_n", "med_time_s", "rank95"],
+ "rows": [
+  ["Human teleop",    "Baseline", 263, 95.8, 95.6, 93.3, 97.8, 96.8, 19, 23, 26.7, "-"],
+  ["GPT-6.2 Astra",   "LLM",      100, 81.0, 81.1, 74.1, 88.0, 85.3,  2,  8, 61.5, "1"],
+  ["FLUX-mimic-x",    "Video",    200, 67.5, 68.3, 62.5, 74.0, 71.0,  7, 18, 13.0, "2-4"],
+  ["Cosmos3 Nano",    "World",    504, 62.9, 64.5, 60.8, 68.3, 68.3,  9, 41, 33.1, "2-5"],
+  ["Praxis-1",        "Video",    263, 63.1, 63.0, 57.7, 68.2, 66.1,  6, 22, 22.3, "2-6"],
+  ["Claude Fable 5.2","LLM",      100, 61.0, 60.9, 52.3, 69.4, 65.7,  0,  8, 116.0, "2-7"],
+  ["FLUX 3 Action",   "World",    522, 59.6, 60.6, 56.9, 64.4, 63.7, 12, 41, 19.1, "3-6"],
+  ["GPT-6 Astra",     "LLM",      264, 51.9, 52.3, 47.0, 57.7, 53.9,  8, 23, 117.4, "6-9"],
+  ["\u03c00.5",       "VLA",      252, 51.6, 51.7, 46.2, 57.2, 54.2,  6, 23, 22.4, "6-10"],
+  ["GR00T N1.7",      "VLA",      258, 50.0, 50.0, 44.5, 55.4, 53.0,  4, 23, 19.6, "7-10"],
+  ["Gemini 4 Neon",   "LLM",      100, 43.0, 42.9, 34.2, 51.6, 45.3,  1,  8, 161.9, "8-12"],
+  ["MolmoAct2",       "VLA",      482, 41.1, 41.5, 37.5, 45.5, 44.6,  3, 37, 27.1, "10-12"],
+  ["Galaxea G0.5",    "VLA",      480, 36.0, 36.6, 32.6, 40.5, 39.4,  3, 42, 35.9, "11-12"]
+ ],
+ "footnote": {
+  "judged_trials": 3788,
+  "scene_batches": 1029,
+  "live_tasks": 266,
+  "catalog_tasks": 289,
+  "zero_run_live_tasks": 23,
+  "multi_step_tasks": "22 of 25 live",
+  "multi_step_runs": 317,
+  "mean_ci_width_pp": 10.6,
+  "setup_swing_pp": 18,
+  "remote_grading_share": "57% of clips: 99.6% teleoperation, 40-71% earlier cohorts, 11-29% late-November waves",
+  "double_graded_clips": 5000,
+  "raw_agreement": 0.954,
+  "auto_grader_agreement": 0.925
+ }
+}
