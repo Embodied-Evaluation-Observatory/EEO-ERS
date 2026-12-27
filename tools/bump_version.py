@@ -33,14 +33,14 @@ ROOT = Path(__file__).resolve().parent.parent
 # (file, anchor, replacement-template) — `{v}` and `{prev}` are filled per run. Each anchor is a
 # sentence this tree actually contains; a miss is a refusal, never a skipped edit.
 EDITS = [
-    ("VERSION", "1.0.0", "{v}"),
-    ("CITATION.cff", 'version: "1.0.0"', 'version: "{v}"'),
-    ("CITATION.cff",
-     'description: "version DOI of {prev}, the release this file describes"',
-     'description: "version DOI of {prev}, the release before this one"'),
+    ("VERSION", "{prev}", "{v}"),
+    ("CITATION.cff", 'version: "{prev}"', 'version: "{v}"'),
     # The abstract is prose and states the version in a sentence; meta_check reads the field above it
     # and not this, which is the same blind spot the README tense had.
     ("CITATION.cff", "Version {prev};", "Version {v};"),
+    # `date-released` is a third date in the tree, beside the README status line's; both must be the
+    # date this release carries, and a stale one is a deposit record dated to the previous release.
+    ("CITATION.cff", 'date-released: "{prev_date}"', 'date-released: "{date}"'),
 ]
 
 
@@ -48,7 +48,7 @@ def read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def plan(v: str, prev: str, date: str) -> list[tuple[Path, str, str]]:
+def plan(v: str, prev: str, date: str, prev_date: str) -> list[tuple[Path, str, str]]:
     # Edits accumulate per file: two edits to the same file must both survive, so each one starts from
     # the text the previous one produced rather than from the file on disk (which nothing has written
     # yet). Reading disk per edit is how a second replacement silently reverts the first.
@@ -56,7 +56,8 @@ def plan(v: str, prev: str, date: str) -> list[tuple[Path, str, str]]:
     for rel, anchor, repl in EDITS:
         p = ROOT / rel
         text = state.get(p, read(p))
-        a, r = anchor.format(v=v, prev=prev), repl.format(v=v, prev=prev)
+        a = anchor.format(v=v, prev=prev, date=date, prev_date=prev_date)
+        r = repl.format(v=v, prev=prev, date=date, prev_date=prev_date)
         # the assertion that closes the silent no-op: an anchor that is not there is a refusal
         if a not in text:
             raise SystemExit(f"anchor drifted: {rel}: {a!r} not found — refusing to write, because a "
@@ -64,6 +65,26 @@ def plan(v: str, prev: str, date: str) -> list[tuple[Path, str, str]]:
                              "previous release while every version field agrees")
         state[p] = text.replace(a, r, 1)
     out: list[tuple[Path, str, str]] = [(p, read(p), t) for p, t in state.items()]
+
+    # The entry that says "the release this file describes" is the previous version's own DOI, and it
+    # moves to the past tense exactly once — when that version is deposited, which is a row in
+    # registry.md. The rule is biconditional: the entry says "describes" iff the registry has no row for
+    # that version. Both halves are refusals, because either mismatch is a citation pointing at the
+    # wrong release.
+    reg = read(ROOT / "registry.md")
+    deposited = re.search(rf"^\|\s*{re.escape(prev)}\s*\|", reg, re.M) is not None
+    cp = ROOT / "CITATION.cff"
+    ctext = state.get(cp, read(cp))
+    anchor = f'description: "version DOI of {prev}, the release this file describes"'
+    if deposited and anchor in ctext:
+        state[cp] = ctext.replace(
+            anchor, f'description: "version DOI of {prev}, the release before this one"', 1)
+    elif deposited:
+        raise SystemExit(f"CITATION.cff does not carry the entry describing {prev}, but registry.md "
+                         "records its deposit: the file describes some other release")
+    elif anchor in ctext:
+        raise SystemExit(f"CITATION.cff says its entry describes {prev}, and registry.md has no row "
+                         f"for {prev}: the description asserts a deposit the registry does not record")
 
     # The README status line carries three facts in one sentence — the version, the date, and the
     # deposit state — so it is edited as one replacement. The previous version's deposit facts stay
@@ -101,6 +122,22 @@ def plan(v: str, prev: str, date: str) -> list[tuple[Path, str, str]]:
         raise SystemExit(".zenodo.json isIdenticalTo does not name the previous tag: refusing to "
                          "repoint a provenance claim that is not where this script expects it")
     tags[0]["identifier"] = tags[0]["identifier"][: -len(prev)] + v
+
+    notes = doc.get("notes", "")
+    if "Released " + prev not in notes:
+        raise SystemExit(f".zenodo.json notes do not start from 'Released {prev}': the deposit copies "
+                         "this field verbatim, so a note that does not name the release it describes "
+                         "is refused rather than appended to")
+    doc["notes"] = notes.replace("Released " + prev, "Released " + v, 1)
+
+    # The description is prose no script can compose: it has to say what this version is. What a
+    # script can do is refuse to ship one that never names it — the failure this release hit, where
+    # the tagged `.zenodo.json` still ended at "1.0.0 changes no clause" and the deposit would have
+    # described the previous release as this one.
+    if v not in doc.get("description", ""):
+        raise SystemExit(f".zenodo.json description does not name {v}. The Zenodo deposit copies this "
+                         "field verbatim, so write the paragraph first: what this version changes, and "
+                         "what it does not")
     out.append((zp, read(zp), json.dumps(doc, indent=2, ensure_ascii=False) + "\n"))
     return out
 
@@ -116,6 +153,11 @@ def main() -> int:
     if not re.fullmatch(r"\d+\.\d+\.\d+", args.version):
         raise SystemExit("a version is X.Y.Z")
     prev = args.prev or read(ROOT / "VERSION").strip()
+    m = re.search(r'date-released: "(\d{4}-\d{2}-\d{2})"', read(ROOT / "CITATION.cff"))
+    if not m:
+        raise SystemExit("CITATION.cff has no date-released to move; refusing to guess the date this "
+                         "release carries")
+    prev_date = m.group(1)
     date = args.date
     if date is None:
         m = re.search(r"\*\*Status: released, [^*]+\*\* on (\d{4}-\d{2}-\d{2})", read(ROOT / "README.md"))
@@ -123,7 +165,7 @@ def main() -> int:
     if not date:
         raise SystemExit("no --date and no date in the README status line to keep")
 
-    for path, before, after in plan(args.version, prev, date):
+    for path, before, after in plan(args.version, prev, date, prev_date):
         rel = path.relative_to(ROOT)
         if before == after:
             print(f"  unchanged  {rel}")

@@ -126,6 +126,14 @@ deposit onward the rule applies without exception. The erroneous commit stays in
 history rather than being rewritten out of it: a tag that had to be moved is worth being
 able to see.
 
+A third exception, same test and a different cause. `v1.0.1` was first tagged on a commit whose
+`.zenodo.json` still ended its description at 1.0.0 and whose `notes` said "Released 1.0.0", with
+`CITATION.cff` dated `2026-12-25` — three prose fields `meta_check` does not read, and the three the
+Zenodo deposit copies verbatim. No deposit had been made, no release page published, and nothing
+cited it, so the tag was re-pointed once, to the commit that names 1.0.1 in all three. This is the
+case the exception exists for: a tag may move while it is still unreachable by any citation, and it
+may not move after a DOI or a release page exists.
+
 ## 2. DOI, per tag
 
 DOIs are minted **by hand**. Zenodo's GitHub integration has never produced a deposit for

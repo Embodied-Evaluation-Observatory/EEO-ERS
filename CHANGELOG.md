@@ -134,6 +134,17 @@ it for the fifteen objects 0.11.0 closed. Run against `v1.0.0` it replaces those
 does not write: the fifteen rows stay, and this release's zero is the console output and the block
 above.
 
+**The deposit record described the previous release.** `.zenodo.json` is copied into the Zenodo
+deposit verbatim, and the tagged 1.0.1 tree still ended its description at "1.0.0 changes no clause",
+carried `notes: Released 1.0.0`, and dated `CITATION.cff` `2026-12-25` — so the record a reader would
+cite for 1.0.1 would have described 1.0.0. `meta_check` reads version fields and none of these three,
+which is the README-tense failure one file over, and this time inside the tag the deposit is made
+from. The fields now name 1.0.1; `tools/bump_version.py` asserts all three (the date against the one
+the README carries, the release string in `notes`, and a refusal to ship a description that never
+names the version), and the entry saying "the release this file describes" now moves to the past
+tense only when `registry.md` holds a deposit row for that version — the entry asserts a deposit, so
+the registry is what decides it.
+
 **Not in this release, and deliberately.** No `extensions` namespace (#3), no negative declarations
 (#7), no `registration_timing`, `kappa_status`, `seed_status` or `instrumentation` (#8, #9, #10, #11),
 no change to §3's input condition pending the same decision, and no `claimed: "B"` fixture — the
