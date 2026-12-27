@@ -174,3 +174,14 @@ before it reached `status.json`, which is the only reason it is worth writing do
 **Editor-authored, and separately filed:** the Rung B finding (`ATTACK: clause spec/rungs.md §3`).
 It attacks the standard, not a third party, and it is numbered in the defect ledger as D7 because the
 defect shipped in five deposited versions.
+
+## Credit owed
+
+- **1.0.1 answered #8, #9, #10 and #11 without naming anyone.** `ATTACK.md` ("What we owe you") asks
+  the entry for the answering version to name the sender by public handle, and the 1.0.1 entry names
+  issues only. Those bytes are deposited, so the line lands in 1.1.0: `zhigang2010` for #8 and #9,
+  `Pingruo2015` for #10 and #11 — recorded as "1.0.1 answered them unnamed", not as if the credit had
+  been given.
+- **D7 — self-filed, ATTACK issue #12, editor-authored.** The ledger attributes each item to the issue
+  that reported it (D1 to #3, D3 to #6); #12 is the report for the rung-B defect, and its state is the
+  item's status until 1.1.0 answers it with a patch.
