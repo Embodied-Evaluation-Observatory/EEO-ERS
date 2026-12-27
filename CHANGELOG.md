@@ -154,6 +154,8 @@ covering all of them.
 
 ---
 
+- **1.0.1** deposited on 2026-12-27: version DOI `10.5281/zenodo.25683788`, concept `10.5281/zenodo.24982254`, archive `EEO-ERS-1.0.1-codeload.tar.gz` sha256 `ff21af18d44ddb5d7f4ad21edff122b348d2d22cb3cfd4f42b364c9821b91917`.
+
 ## 1.0.0, 2026-12-25 — the status transition
 
 **Class: major.** ERS-0 §0.8 reserves major for 1.0 and for retiring a clause, so the number
