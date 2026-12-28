@@ -25,6 +25,7 @@ to adopt.
 
 | Version | Version DOI | Concept DOI | Archive(s) — file, size, sha256 |
 |---|---|---|---|
+| 1.0.2 | `10.5281/zenodo.25732434` | `10.5281/zenodo.24982254` | deposit archive `EEO-ERS-1.0.2-codeload.tar.gz`, 1 441 909 B, sha256 `b5ce993096440b6dadf9b8eec51b3f42f1969315b7283a078008193d5aedc4d3`; tag archive `EEO-ERS-1.0.2-codeload.tar.gz`, 1 441 909 B, sha256 `b5ce993096440b6dadf9b8eec51b3f42f1969315b7283a078008193d5aedc4d3`, byte-identical |
 | 1.0.1 | `10.5281/zenodo.25683788` | `10.5281/zenodo.24982254` | deposit archive `EEO-ERS-1.0.1-codeload.tar.gz`, 1 425 023 B, sha256 `ff21af18d44ddb5d7f4ad21edff122b348d2d22cb3cfd4f42b364c9821b91917`; tag archive `EEO-ERS-1.0.1-codeload.tar.gz`, 1 425 023 B, sha256 `ff21af18d44ddb5d7f4ad21edff122b348d2d22cb3cfd4f42b364c9821b91917`, byte-identical |
 | 1.0.0 | `10.5281/zenodo.25611959` | `10.5281/zenodo.24982254` | deposit archive `EEO-ERS-1.0.0.tar.gz`, 1 384 956 B, sha256 `a8f8ccfa115acafe19e0cb375e05fe346ae648744cefd2514b9a3d33708fbf1b`; tag archive `EEO-ERS-1.0.0.tar.gz`, 1 384 956 B, sha256 `a8f8ccfa115acafe19e0cb375e05fe346ae648744cefd2514b9a3d33708fbf1b`, byte-identical |
 | 0.11.0-draft | `10.5281/zenodo.25541158` | `10.5281/zenodo.24982254` | deposit archive `EEO-ERS-0.11.0-draft.tar.gz`, 1 336 197 B, sha256 `ff038a9715368cd57c78343c677914b4d9da59ce9b129d1bcaa3d844884778f4`; tag archive (codeload, refs/tags/v0.11.0-draft), 1 336 215 B, sha256 `b776ca6845ce10fa5be50927da1b0e96ed626a277eb185dc70352307184b6762`, content-identical — 150 files, same per-file sha256 |

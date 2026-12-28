@@ -233,6 +233,8 @@ Corrected here: three commands in `Ran:` (the third, `grep -c`, exits 1 on no ma
 does not prove, the rejection moved out of §3's evidence and pointing at §5, and the fifth assertion
 in `tools/probe_rung_b.py`, wired into CI. The reading itself now opens with the one-line note.
 
+- **1.0.2** deposited on 2026-12-29: version DOI `10.5281/zenodo.25732434`, concept `10.5281/zenodo.24982254`, archive `EEO-ERS-1.0.2-codeload.tar.gz` sha256 `b5ce993096440b6dadf9b8eec51b3f42f1969315b7283a078008193d5aedc4d3`.
+
 ## 1.0.1, 2026-12-26 — six attacks answered in prose, and rung B measured
 
 **Class: patch, and the measurement is the evidence rather than the sentence.** No clause gains a
