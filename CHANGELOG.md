@@ -76,6 +76,33 @@ It found two on the first run:
 The two broken paths are described here rather than retyped: a check that fails on a path cannot be
 satisfied by an entry that reproduces it, and the defect was the promise, not the string.
 
+**The RoboTwin reading corrects five earlier draft statements; none is on the normative surface.**
+The reading is a measured instance, so it and its derived tables, generator and rendered
+console ship in the EEO-Archive findings rather than in this standard repository; the ERS
+standard cites the Archive exhibit by its DOI. Each correction went into the Archive generator
+and its reading was regenerated rather than hand-edited. The earlier wording circulated in an
+unpublished draft and its console page; the permanent record here pairs the draft wording with
+what the reading now states.
+
+3. **Design-effect estimand.** The draft fed the 0.92–0.98 task-rate reliability into the design
+   effect and quoted a 51-observation effective size. The reading now feeds only the unit-level
+   ICC(1) into deff — 0.336 pooled, 0.370 Easy, 0.219 Hard, 0.458 embodiment; the reliability is a
+   separate estimand and is not used for the design effect.
+4. **Contrast-card estimand label.** The draft labelled ρ on the contrast card as a cluster
+   correlation without naming its estimand. The card now names the value as the appendix-K
+   cluster ICC(1) beside the number, and keeps the reliability in its own row marked "does not
+   feed deff".
+5. **Clean-setting component, printed not derived.** The draft back-derived the clean-setting
+   component of 91.3 as 92.7 from the randomized component 89.9. The reading quotes the printed
+   C2C component 92.8 (Table 8, arXiv:2612.00978v1); the average is not re-split by subtraction.
+6. **Count scope.** The draft split the headline into a "12 transcribed pairs" view and the public
+   17/3 view, each carrying its own scope note. The reading now transcribes the full 20-pair grid
+   and reports 17 separated / 3 unresolved, with 14 surviving one joint Holm family over all 20.
+7. **Direction agreement under the null.** The draft described the 44% direction agreement on the
+   ACT–DP Easy pair as a near-coin-flip directional result. The pair's interval contains zero
+   (Δ +1.7, [−4.1, +7.5]); the near-coin-flip agreement is the expected null signature and is
+   recorded as unresolved, not as a directional finding.
+
 **A commit id is a citation too, and the rule is a convention, not an inference.** A 7-to-40
 character lowercase-hex token written alone in backticks is treated as a commit id: it must be an
 object in this clone and an ancestor of `HEAD`, because a commit reachable from no branch is the same

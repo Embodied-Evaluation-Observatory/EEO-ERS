@@ -17,6 +17,11 @@ the report. A benchmark can conform without reading a single page of it, which i
 point of writing the standard down separately — a standard whose normative content lives in
 someone else's paper is a standard you have to cite before you can obey.
 
+Worked measurements sit outside this repository: the RoboTwin 2.0 separation readout, with
+its derived tables, generator and console, is deposited as an EEO-Archive finding with its
+own version DOI. This standard cites that Archive exhibit by DOI; it does not ship the
+instance, so the standard's version DOI pins the clauses, not a particular measured dataset.
+
 ## ERS-1 — the triple
 
 One release of 594 episodes supports four different intraclass correlations depending on

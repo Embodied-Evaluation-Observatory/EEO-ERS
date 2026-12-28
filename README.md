@@ -8,6 +8,14 @@ assumes an independence the run never had. This repository holds the reporting s
 that closes that gap — thirteen clauses, a compliance ladder, a JSON schema and a validator
 that recomputes what can be recomputed and refuses to pretend about the rest.
 
+**Have a benchmark number to recompute.** Submit one row per cell: the success count `k` and
+trial count `n`, broken out by task and setting; per-rollout records and timestamps are welcome,
+not required. The readout returns what those numbers support: recomputable intervals, the cluster
+structure, and how many more tasks a still-unresolved difference would need. Worked examples are
+the phail slice in `readings/` and the RoboTwin 2.0 separation readout in the EEO-Archive
+findings (a measured instance that receives its own version DOI at the Archive deposit); the clauses are in `spec/ERS.md`,
+the checker in `tools/validate.py`.
+
 **Attack it, do not just read it.** `ATTACK.md` is the standing invitation: what counts as an
 attack, what happens to one, and where the soft spots already are. A standard published for comment
 should be cheaper to refute than to ignore.
