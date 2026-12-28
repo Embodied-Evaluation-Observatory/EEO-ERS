@@ -7,6 +7,12 @@ label followed the claims rather than the other way round.
 
 ## 0. Before the tag: the acceptance gate
 
+**Before the tag, the section becomes a version.** Rename `## Unreleased — …` to
+`## <version>, <date> — <the same title>`, and move it to its date position in the file. A tag cut
+while the newest heading is `Unreleased` deposits a correction that no version owns: the 1.0.1
+archive happened to one such section, and it sat between 0.10.2 and 0.10.1 for two releases before
+this rule existed. The gate below fails on the count, so the rename is not a thing to remember.
+
 A tag cannot be moved, so every check that would have caught a defect afterwards runs
 before it. All of these must pass on the commit being tagged, and the output of the third
 is what the release notes quote:
@@ -37,11 +43,23 @@ python3 tools/meta_check.py          # VERSION, .zenodo.json, CITATION.cff and t
 python3 tools/gen_matrix.py && python3 tools/gen_counts.py
 python3 tools/gen_manifest.py --check  # hashes the index; refuses a tree that differs from it
 git diff --exit-code                   # a generated file that changed is a file to commit
-! grep -m1 '^## ' CHANGELOG.md | grep -q '^## Unreleased'   # the newest entry is a version, not Unreleased
-                                       # the section moves into the version's own entry at the tag,
-                                       # or the correction it records is left without a version to
-                                       # belong to (a legacy `## Unreleased` further down is history,
-                                       # not a failure: the check reads the first heading only)
+test "$(grep -c '^## Unreleased' CHANGELOG.md)" -eq 0   # release mode: no Unreleased heading
+                                       # survives the tag. It is renamed to `## <version>, <date>`
+                                       # and moved into date order first — the step is above, because
+                                       # a guard without the action it guards is the failure it
+                                       # detects. Between releases the count is 1, and that is the
+                                       # point: a correction to a deposited version has to live
+                                       # somewhere, and it lives in the next version's entry.
+test "$(grep -c 'uses: actions/checkout' .github/workflows/validate.yml)" \
+  -eq "$(grep -c 'fetch-depth: 0' .github/workflows/validate.yml)"
+                                       # sha-lint reads history, and actions/checkout defaults to
+                                       # depth 1: a shallow clone makes that branch print `skipped`
+                                       # and check nothing. The gate binds the setting to each
+                                       # checkout step by count: a second checkout without the
+                                       # setting, or the string left in a comment, leaves the two
+                                       # counts unequal and fails here. The step this guards is
+                                       # `with: fetch-depth: 0` on every `actions/checkout` in that
+                                       # file — the action sits beside the gate, like the rename above.
 bash tests/run_status.sh               # the status page is derived, and its refusals still fire
                                        # (it pins --today: the runner is UTC and a signature carries
                                        # the signer's date, so an unpinned check is red for eight
@@ -99,6 +117,9 @@ default, and the `.zenodo.json` / `CITATION.cff` DOI fields, only after the tag 
 the deposit is recorded.
 
 ## 1. Tag
+
+The `## Unreleased` section was renamed into a version at the start of §0; this section assumes the
+newest heading is a version, and the gate there is what enforces the order.
 
 ```bash
 git tag -a v0.9.1-draft -m "EEO-ERS 0.9.1-draft: draft for comment"
@@ -189,7 +210,14 @@ Once per tag:
    sha256` when the manifest check passes on both, and no note at all when it does not — an
    unverifiable relation is not written. `--check-archive` alone runs only the archive
    comparison; `--self-test` checks the checker in both directions on a throwaway archive built
-   from `HEAD`.
+   from `HEAD`. `--check-archive` is a deposit-time check, not a standing one: it compares the
+   archive with the tree that wrote it, so any later correction to a reading makes it fail by
+   design — the 1.0.1 archive now differs from `main` in two readings for exactly that reason.
+   Nothing in `.github/workflows/validate.yml` runs it, and nothing should: pinning it to
+   `git show <tag>:MANIFEST.json` would compare two immutable things — a deposited archive and the
+   manifest it shipped — and pass forever while testing nothing. What it tests is an act: that the
+   deposit trusted nothing it could not check. That is a claim about a moment, not a property of a
+   tree, and a permanent check cannot carry it.
 
 Two consequences of how this failed are now rules. The repository carries the concept DOI
 because it is the only identifier that stays correct across versions. And a tag can never

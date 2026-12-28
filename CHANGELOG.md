@@ -17,6 +17,117 @@ and neither is retracted by being corrected. Issue #3 set the precedent (accepte
 defect, answered, not numbered); this entry applies it to a file we shipped ourselves, and writes the
 criterion down so the next case does not need a ruling.
 
+**Class: patch — the next version is 1.0.2, and it moves a tool and a document, not a clause.** No
+clause, threshold, schema field, validator rule, fixture verdict or acceptance-set row changes.
+Against the deposited 1.0.1, measured rather than asserted:
+
+```
+$ python3 tools/acceptance_delta.py --all --base-rev v1.0.1
+ok    fields           0 field(s) in clauses.json absent from the schema
+ok    fields-base      0 field(s) in clauses.json absent from the schema
+ok    orphans          0 new, 0 stale; debt 19 (printed with the version)
+ok    closure-policy   32 closed + 3 open = 35 data objects; 2 non-data nodes
+ok    closure-delta    0 closed, 0 reopened, 0 added, 0 removed
+ok    params           6/12 printed in their clause
+ok    prose-fields     0 field(s) named in prose and absent from the table
+ok    structure        0 closure hunk(s), 0 field hunk(s), validator unchanged
+ok    probes           0 probe(s)
+ok    field-witnesses  0 witness(es) for this delta, 1 already spent at the base
+        triple.attribution = whole-system: REJECTED -> REJECTED (already rejected at base; the witness belongs to an earlier release)
+ok    replay           30 case(s), 0 drifted
+```
+
+Zero rows, zero hunks: a patch that claims to change nothing on the verification surface prints that,
+and the claim is the printed block. `VERSION` moves at the tag, not here.
+
+**`ref_lint` gains a path branch, and the branch prints its own boundary.** An identifier that
+resolves is half of a citation a reader can follow; the other half is a file that exists. The rule:
+a repository-relative path written in backticks, under `readings|spec|schema|tools|tests|examples|
+scripts`, ending `.md|.json|.py|.sh|.csv` — 196 references at `181ab0d`, 2 of them
+missing. The count at this commit is whatever the tool prints when you run it: the number is an
+output, never a sentence, so it cannot be older than the tree it describes. **The count
+is printed with the rule's scope, including what it cannot see** (root-level files, `.github/`, paths
+outside backticks), because a number without its boundary reads as "every path resolves", which is
+the defect this check exists to fix, one level up. The three kinds of finding — a dangling identifier, an unverifiable quotation, a path that resolves
+to nothing — print under one heading, `msg` and `scope` once, then each list; a failing run can no
+longer show its paths without its boundary, which is the shape this entry is about. The scope
+sentence carries two further boundaries a reader would otherwise have to infer: the backtick span
+must be the path alone (a command line containing one is out), and `--ids-only` skips this branch
+entirely, so such a run says nothing about paths. Findings are named by the path a reader can open
+(`readings/phail-multistep-slice.md:69`), not by a basename.
+
+It found two on the first run:
+
+1. `CHANGELOG.md` named a `tools/` path for `field_crosscheck.py`; the file is
+   `tests/field_crosscheck.py`. The document now follows reality. Whether the tool belongs in
+   `tools/` is a placement question and is left alone: moving it would move `MANIFEST` and every
+   reference, which is not this commit's work.
+2. `readings/phail-multistep-slice.md` promised a companion reading on the RoboTwin separation —
+   a document that exists only in an unpushed patch — and wrote its path as though it shipped. The
+   sentence now says the computation is unpublished and quotes no path. The page is generated:
+   `tools/phail_audit.py --write` rewrites it, so the correction went into the generator and the page
+   was regenerated — a hand edit would have been undone by the next `--write`, the second
+   generated-file trap in one commit. The same sentence appears in the outreach draft and the letter
+   to the PhAIL authors, neither of which is in this tree — the one place a gate cannot look, and the
+   one place a promise matters most. The letter went out before this patch; the copy in hand quotes
+   no path, but the sent copy is outside the tree and this entry cannot verify it. The draft was
+   corrected in the copy in hand, likewise outside the gate.
+
+The two broken paths are described here rather than retyped: a check that fails on a path cannot be
+satisfied by an entry that reproduces it, and the defect was the promise, not the string.
+
+**A commit id is a citation too, and the rule is a convention, not an inference.** A 7-to-40
+character lowercase-hex token written alone in backticks is treated as a commit id: it must be an
+object in this clone and an ancestor of `HEAD`, because a commit reachable from no branch is the same
+defect as a path to no file. The rule cannot tell a commit from any other hex token, so it does not
+try — **in this repository, a backticked hex token of that shape is a commit id**, and a date, a mask
+or a hash fragment written that way is a violation by the writer, not a false positive of the
+checker. `CONTRIBUTING.md` states it beside the path rule. A full 64-character sha256 is out of scope
+by length, which is why the manifest's hashes do not trip it; an id written with an ellipsis is out
+because the ellipsis breaks the token. Cost is at most three `git` invocations per run — a shallow
+probe, one `rev-list HEAD`, one `cat-file --batch-check` for whatever that list does not resolve —
+not two per reference, and the count of calls is printed beside the count of references. A shallow
+clone, a non-checkout, or a machine without `git` prints `sha-lint: skipped (…)` rather than a zero,
+the same rule as the `--ids-only` line. Three instances in this entry share one shape: a guard that
+passes without ruling on what it claims to rule on. The first was the original `grep -q 'fetch-depth: 0'`
+gate, which matched the string in a comment or in another job and is tightened here to a count bound to
+every checkout step. The other two are silent failures in this branch, caught in review and fixed here:
+a failed `rev-list HEAD` was read as an empty history, and a `cat-file --batch-check` that dropped a row
+was read as zero missing — both would have printed a clean count while ruling on nothing. The branch now
+checks both return codes, and on failure prints `skipped` instead of a zero.
+
+The locator this tool itself prints, `path:line`, is inside the path rule — the existence check runs
+on the segment before the colon — so the format the checker recommends is a format it checks. A
+command line containing a path is still out of it.
+
+**Full history is a gate, not a claim.** A shallow clone makes the commit branch print `skipped` and
+check nothing, so the workflow's `fetch-depth: 0` is a dependency of this check, not a detail of the
+runner's mood. It was already there — it exists because `acceptance_delta.py` measures against the
+previous release tag, and a depth-1 clone has no tags — and §0 of `RELEASE.md` now greps
+`.github/workflows/validate.yml` for it, because a check that depends on a setting nobody tests is the
+defect this entry is about, one file over.
+
+**A commit cannot cite itself.** Reachability is read against the `HEAD` that exists when the gate
+runs, which is the commit *before* the one being written. A measurement is therefore pinned to an
+existing commit, and this commit's own id is recorded by the next entry — the same ordering rule as a
+tag that does not name its own DOI.
+
+**The orphaned `## Unreleased` heading is folded into 0.11.0.** A section titled `Unreleased — a check
+that cannot run is not a check that passed` sat between 0.10.2 and 0.10.1 for two releases, and its
+change did ship — in 0.11.0, whose entry never named it. It now sits at the end of that entry, with
+the archive fact written down rather than the intention.
+
+**`RELEASE.md` gains the action its guard guards.** The gate is now `test "$(grep -c '^## Unreleased'
+CHANGELOG.md)" -eq 0`, and §1 says what happens before it: rename the section to `## <version>,
+<date> — …` and move it into date order. A guard without that step would fail the next release for
+the right reason and no remedy; a step without the guard depends on someone remembering, which is how
+the orphan happened.
+
+**`CONTRIBUTING.md` states the path rule for the next person.** A path that resolves to no file
+fails, and there is no allowlist: "planned" cannot exempt a path, it can only become prose, and the
+reference and its target land in the same commit — the same discipline as a claim and its
+re-signature.
+
 **1.0.1 (`10.5281/zenodo.25683788`) deposited `readings/phail-rung-b-clause-defect.md` with three
 mislabelled exhibits** (archived sha256 `846787dbf2b8…3bcfe4`; corrected in this tree). Enumerated
 from the diff:
@@ -635,6 +746,26 @@ changed is which keys a report may carry, and which values one field admits.
 
 - **0.11.0-draft** deposited on 2026-12-23: version DOI `10.5281/zenodo.25541158`, concept `10.5281/zenodo.24982254`, archive `EEO-ERS-0.11.0-draft.tar.gz` sha256 `ff038a9715368cd57c78343c677914b4d9da59ce9b129d1bcaa3d844884778f4`.
 
+
+**A check that cannot run is not a check that passed (folded late).**
+**Tooling, ERS-10's schema step. No clause, no rung, no threshold, no fixture's verdict.**
+`tools/validate.py` had an escape hatch: when `jsonschema` was not installed it wrote one `ok`
+note, `R-10.0 schema not enforced`, and carried on with every other check. The output then read
+like a verdict, and the golden suite failed with `6 case(s) drifted in verdict, clause or rule
+ID` — a message pointing at the fixtures, when the cause was a missing package. Six expected
+sets assert `R-SCHEMA` precisely because a schema violation must be attributed to the clause
+that owns the field; the skip removed a rule from six sets and looked, from the outside, like
+the fixtures had moved.
+
+A check that cannot run now fails: `validate.py` exits 2 and names the missing dependency,
+`--no-schema` is the explicit way to say the skip is intended, and `tests/run_fixture.sh`
+verifies the dependency before it runs a case. With the dependency present nothing about a
+verdict changes; this is the failure mode of the checker, not a rule about reports.
+
+Folded late: written as Unreleased between 0.10.2 and this release, and shipped in it — not in
+`v0.10.1-draft` or `v0.10.2-draft`, first in 0.11.0, whose deposited archive carries the orphaned
+heading. The record now sits where it belongs.
+
 ## 0.10.2-draft, 2026-12-22 — ERS-13 normative change: the bounds are computed at the effective size
 
 **ERS-13 only.** Found while answering issue #2, not raised by it. The reporter asked whether the
@@ -735,25 +866,6 @@ with the new version DOI at deposit, since they describe the deposited artifact 
 working tree.
 
 - **0.10.2-draft** deposited on 2026-12-22: version DOI `10.5281/zenodo.25524946`, concept `10.5281/zenodo.24982254`, archive `EEO-ERS-0.10.2-draft.tar.gz` sha256 `fd7c229b281b8a3538e8da1e91bbe8c14940e2123680d3b76f300570c09c0344`.
-
-## Unreleased — a check that cannot run is not a check that passed
-
-**Tooling, ERS-10's schema step. No clause, no rung, no threshold, no fixture's verdict.**
-`tools/validate.py` had an escape hatch: when `jsonschema` was not installed it wrote one `ok`
-note, `R-10.0 schema not enforced`, and carried on with every other check. The output then read
-like a verdict, and the golden suite failed with `6 case(s) drifted in verdict, clause or rule
-ID` — a message pointing at the fixtures, when the cause was a missing package. Six expected
-sets assert `R-SCHEMA` precisely because a schema violation must be attributed to the clause
-that owns the field; the skip removed a rule from six sets and looked, from the outside, like
-the fixtures had moved.
-
-A check that cannot run now fails: `validate.py` exits 2 and names the missing dependency,
-`--no-schema` is the explicit way to say the skip is intended, and `tests/run_fixture.sh`
-verifies the dependency before it runs a case. With the dependency present nothing about a
-verdict changes; this is the failure mode of the checker, not a rule about reports.
-
-Not in `v0.10.1-draft`: the tag predates this commit and is not moved. It ships with the next
-deposit, and until then the change is visible in `main` rather than in any archive.
 
 ## 0.10.1-draft, 2026-12-22 — ERS-12 erratum: the three declared items become reachable
 
@@ -871,7 +983,7 @@ recompute the claim.
   the cell's `n` (the trigger point moves: 240 needs 97.5 %, 2,000 about 96 %), and the clause now
   says SHOULD on reporting the difference interval for comparisons inside a marked cell.
 - **ERS-5's script list is resolved, not merely present.** A path that resolves to no file fails;
-  an entry with `sha256` is checked against it. `tools/field_crosscheck.py` also fails on any
+  an entry with `sha256` is checked against it. `tests/field_crosscheck.py` also fails on any
   top-level schema key that no clause owns, which is how `judges`, `planner` and `stability` had
   gone unverified from 0.9 to 0.10.
 

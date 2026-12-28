@@ -94,6 +94,40 @@ for the version rather than riding a patch.
 - Run `bash tests/run_fixture.sh`. If a change alters a verdict, either the golden fixture or
   the rule is wrong; say which in the PR.
 
+## A path is a citation
+
+A repository-relative path in backticks is checked by `tools/ref_lint.py`, and the check prints the
+boundary of its own rule beside its count: backticked paths under `readings`, `spec`, `schema`,
+`tools`, `tests`, `examples`, `scripts`, ending `.md`, `.json`, `.py`, `.sh` or `.csv`. Root-level
+files, `.github/`, and any path written outside backticks are outside it, and the output says so —
+a count without its scope reads as "every citation resolves", which is how a narrow check gets
+mistaken for a wide one.
+
+Four consequences follow, and the first one is the one people argue with.
+
+**"Planned" is not an exemption.** A path that resolves to no file fails the check, and there is no
+allowlist to add it to. If a companion document is not published yet, say so in prose — "the
+computation, unpublished" — and do not write a path that promises it. A path is a promise a reader
+can follow; prose is a statement about what does not exist yet. The two are not interchangeable, and
+the check is what keeps them from becoming so.
+
+**A backticked hex token is a commit id, by convention.** A 7-to-40 character lowercase-hex token
+written alone in backticks must be an object in this clone and an ancestor of `HEAD`; a commit
+reachable from no branch is the same defect as a path to no file. The linter cannot distinguish a
+commit from a date, a mask or a hash fragment of the same shape, so the rule is on the writer: do not
+write a bare date such as 20261210, or a bare mask such as deadbeef, that way — they read as commit
+ids, and the check will say so. A full 64-character sha256 is out of scope by length, and an
+id written with an ellipsis is out because the ellipsis breaks the token. `path:line` — the locator
+the linter prints — is accepted and checked against the path before the colon.
+
+**A commit cannot cite itself.** Reachability is read against the `HEAD` that exists when the gate
+runs, so a measurement is pinned to a commit that already exists and this commit's own id is recorded
+by the next entry — the same ordering rule as a tag that does not name its own DOI.
+
+**The reference and its target land in the same commit.** A path in this tree pointing at a file in
+an unpushed patch is not a citation, it is a plan. This is the same discipline as a claim and its
+re-signature landing together: what a reader can clone is the only thing that exists.
+
 ## Style
 
 One requirement per clause, one sentence per requirement where possible. Numbers carry

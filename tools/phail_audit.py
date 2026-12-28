@@ -378,9 +378,9 @@ def render_slice(doc: dict, rows: list[dict], sl: list[dict], cmps: list[dict]) 
     A("")
     A("The paper says wider multi-step coverage would sharpen the top of the separation without giving the")
     A("number. With per-(policy, task) counts it is a budget computation: the required number of tasks")
-    A("follows from the between-task spread of the difference, exactly as")
-    A("`readings/robotwin-separation.md` does it for a 50-task suite. Without those counts, any number")
-    A("quoted here would be an assumption wearing a decimal point.")
+    A("follows from the between-task spread of the difference — the computation we ran on a 50-task")
+    A("suite and have not yet published, which is why this page quotes no path for it. Without the")
+    A("counts, any number quoted here would be an assumption wearing a decimal point.")
     A("")
     return "\n".join(L).rstrip("\n") + "\n"
 
