@@ -10,8 +10,10 @@ happened, which is `registry.md`.
 
 Rules:
 
-1. `VERSION`, `.zenodo.json` `version`, `CITATION.cff` `version` and the README status line
-   agree, and all carry `draft` while the series is a draft.
+1. `VERSION`, `.zenodo.json` `version`, `CITATION.cff` `version`, the README status line and the
+   two README prose anchors (citation block, licensing example) agree, and all carry `draft` while
+   the series is a draft. The status line's deposited-history list is exempt: it names earlier
+   versions and their DOIs on purpose.
 2. `.zenodo.json`'s `isIdenticalTo` related identifier points at the tag of *this* version.
 3. In `CITATION.cff`, a description of the form "version DOI of <version>" must carry the DOI
    that `registry.md` records for that version — a file cannot cite a real DOI under the wrong
@@ -67,6 +69,27 @@ def main() -> int:
         fail(f"README status line does not name {VERSION}")
     if VERSION.endswith("-draft") and "-draft" not in json.dumps(zen.get("version", "")):
         fail(".zenodo.json version lost its draft marker")
+
+    # 1b. The two README prose anchors — the citation block and the licensing example — name
+    # VERSION too. The status line's deposited-history list legally names earlier versions and
+    # their DOIs, so this checks those two sections only, not every version string in the README.
+    readme_text = (ROOT / "README.md").read_text()
+
+    def readme_section(name, following):
+        start = readme_text.index(f"## {name}")
+        end = readme_text.index(f"## {following}", start) if following else len(readme_text)
+        return readme_text[start:end]
+
+    licensing = readme_section("Licensing", "Citation")
+    citation = readme_section("Citation", None)
+    lic = re.search(r"reported under EEO-ERS\s+([0-9]+\.[0-9]+\.[0-9]+) \(CC BY 4\.0\)", licensing)
+    cit = re.search(r"version ([0-9]+\.[0-9]+\.[0-9]+), 2026\.", citation)
+    if not lic or lic.group(1) != VERSION:
+        fail(f"README licensing example names {lic.group(1) if lic else None!r}, "
+             f"not VERSION {VERSION!r}")
+    if not cit or cit.group(1) != VERSION:
+        fail(f"README citation block names {cit.group(1) if cit else None!r}, "
+             f"not VERSION {VERSION!r}")
 
     # 2. the tag the deposit claims to be identical to
     tags = [r for r in zen.get("related_identifiers", [])

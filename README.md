@@ -132,12 +132,12 @@ about adoption is made: `reference implementation` for this repository's fixture
 
 ## Versioning
 
-0.9 and 0.10 are draft series. Clause numbering is permanent: `ERS-7` is `ERS-7` in every future
-version, retired clauses keep their number and move to `spec/retired/`. The standard
-becomes 1.0 when at least one external organisation has adopted a clause in a public
-release **or** the draft has drawn a substantive public review; until then this README and
-every release tag carry `draft`. Releases are tagged `v0.9.0-draft`, `v0.9.1-draft`, `v0.10.0-draft`, `v0.10.1-draft`, … and
-each tag gets its own Zenodo DOI; the concept DOI resolves to the latest.
+The draft series closed at 1.0.0 on 2026-12-25, under the §0.9 condition derived from claims on
+the record — branch B, a substantive public review that was dispositioned; `STATUS.md` carries
+the derivation and the signed election. Clause numbering is permanent: `ERS-7` is `ERS-7` in
+every future version, retired clauses keep their number and move to `spec/retired/`. Releases
+are tagged plain semver `v1.0.0`, `v1.0.1`, `v1.0.2`, … and each tag gets its own Zenodo DOI;
+the concept DOI resolves to the latest.
 
 ## Licensing
 
@@ -148,7 +148,7 @@ Two licences, two files, because the two things being licensed are different:
 - **Code** (`tools/`, `tests/`): Apache-2.0 — see `LICENSE-APACHE-2.0.txt`.
 
 Attribution should name the standard and its version, e.g. "reported under EEO-ERS
-1.0.0 (CC BY 4.0)".
+1.0.1 (CC BY 4.0)".
 
 ## Citation
 
@@ -156,8 +156,8 @@ Attribution should name the standard and its version, e.g. "reported under EEO-E
 whole, and the version DOI for the bytes you followed:
 
 > Embodied Evaluation Observatory. *EEO-ERS: Reporting Standard for Real-Robot VLA
-> Benchmarks*, version 1.0.0, 2026. https://doi.org/10.5281/zenodo.24982254
-> (concept DOI; version DOI: https://doi.org/10.5281/zenodo.25611959).
+> Benchmarks*, version 1.0.1, 2026. https://doi.org/10.5281/zenodo.24982254
+> (concept DOI; version DOI: https://doi.org/10.5281/zenodo.25683788).
 > github.com/Embodied-Evaluation-Observatory/EEO-ERS
 
 Companion rationale: *From Trial Counts to Evidence: Effective Sample Sizes and a

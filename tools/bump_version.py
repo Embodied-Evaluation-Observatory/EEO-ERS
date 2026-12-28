@@ -4,9 +4,10 @@
     python3 tools/bump_version.py 1.0.1 --date 2026-12-26            # write
     python3 tools/bump_version.py 1.0.1 --date 2026-12-26 --check    # dry run: report, change nothing
 
-`VERSION`, `.zenodo.json`, `CITATION.cff` and the README status line have to say the same version, and
-`tools/meta_check.py` is the check that they do. That check reads **version fields**; it cannot read
-prose. The failure this script exists for is the one meta_check cannot see: a bump performed by
+`VERSION`, `.zenodo.json`, `CITATION.cff`, the README status line and the two README prose anchors
+(citation block, licensing example) have to say the same version, and `tools/meta_check.py` is the
+check that they do. That check reads **version fields** and the two prose anchors; it cannot read
+other prose. The failure this script exists for is the one meta_check cannot see: a bump performed by
 find-and-replace whose anchor has drifted, which matches nothing, leaves the version fields correct
 everywhere and the prose still describing the previous release — green everywhere, and a reader told
 the wrong thing.
@@ -41,6 +42,13 @@ EDITS = [
     # `date-released` is a third date in the tree, beside the README status line's; both must be the
     # date this release carries, and a stale one is a deposit record dated to the previous release.
     ("CITATION.cff", 'date-released: "{prev_date}"', 'date-released: "{date}"'),
+    # Two README prose anchors name the version outside the machine fields. They lagged through two
+    # tags because no gate read them; they move here with the rest, and meta_check asserts the two
+    # equal VERSION. The status line's deposited-history list is exempt: it legally names earlier
+    # versions and their DOIs, and this anchor is the citation block and the licensing example only.
+    ("README.md", "version {prev}, 2026.", "version {v}, 2026."),
+    ("README.md", "reported under EEO-ERS\n{prev} (CC BY 4.0)",
+     "reported under EEO-ERS\n{v} (CC BY 4.0)"),
 ]
 
 

@@ -139,6 +139,26 @@ what the reading now states.
    the page was regenerated; the three pairs are also written to `readings/data/phail-pairs.csv`, and
    `--check` confirms the pages and CSVs match the script.
 
+9. **README facade: the citation block, licensing example and Versioning prose had not moved since
+   the draft series, and the two prose version anchors are now machine-checked.** `bump_version.py`
+   asserts the version anchors and machine fields, and `meta_check.py` read those fields and the
+   first eight README lines; neither read the prose below the status line. Three README spots lagged
+   the release through two tags: the citation block still named version 1.0.0 and its version DOI
+   10.5281/zenodo.25611959 (the 1.0.0 deposit), the licensing example still read "reported under
+   EEO-ERS 1.0.0", and the Versioning section still described the 0.9/0.10 draft rule in the present
+   tense with draft tag examples.
+   The Versioning section now states that the draft series closed at 1.0.0 under branch B and that
+   released tags are plain semver. The citation block and licensing example are brought to 1.0.1,
+   the version this release carries, rather than ahead of it: moving prose to the next version while
+   the machine fields still name 1.0.1 would reproduce the same mismatch in reverse, in a window no
+   gate reads. The two prose anchors now move with the machine fields in the same `bump_version.py`
+   run, and `meta_check.py` asserts the two equal `VERSION`; the status line's deposited-history
+   list is exempt, because it names earlier versions and their DOIs on purpose. The normative spec
+   headers keep their 1.0-series stamp: no gate reads the spec prose version. The example report
+   payloads keep their cited version too, but for a different reason: ERS-10 reads the version
+   string and accepts any string in the 1.0 series; it does not pin a sample report to `VERSION` —
+   a report cites the version it followed.
+
 **A commit id is a citation too, and the rule is a convention, not an inference.** A 7-to-40
 character lowercase-hex token written alone in backticks is treated as a commit id: it must be an
 object in this clone and an ancestor of `HEAD`, because a commit reachable from no branch is the same
