@@ -2,8 +2,8 @@
 
 The multi-step column of Table 3 is the only place this release prints raw counts: `k/n` for
 two- and three-step tasks, 317 runs over 22 live tasks. Everything below is computed from those counts
-and nothing else — Clopper-Pearson bounds, and Fisher's exact test for three pairs read from the
-slice.
+and nothing else — Clopper-Pearson bounds per row, a Newcombe hybrid Wilson interval for each
+pair's difference, and Fisher's exact test alongside.
 
 ## The 13 rows
 
@@ -32,26 +32,24 @@ are printed so neither is quoted as 'the' bound.
 
 ## The three comparisons
 
-| A | B | k/n | difference | Fisher p | verdict |
-|---|---|---|---|---|---|
-| FLUX-mimic-x | GPT-6.2 Astra | 7/18 vs 2/8 | +13.9 pts | 0.667 | **too close to call** |
-| FLUX-mimic-x | GPT-6 Astra | 7/18 vs 8/23 | +4.1 pts | 1.000 | **too close to call** |
-| Human teleop | FLUX-mimic-x | 19/23 vs 7/18 | +43.7 pts | 0.008 | **separated** |
+| A | B | k/n | Δ | Newcombe 95% CI | Fisher p | verdict |
+|---|---|---|---|---|---|---|
+| FLUX-mimic-x | GPT-6.2 Astra | 7/18 vs 2/8 | +13.9 pts | [-24.9, +42.6] | 0.667 | **too close to call** |
+| FLUX-mimic-x | GPT-6 Astra | 7/18 vs 8/23 | +4.1 pts | [-23.4, +31.7] | 1.000 | **too close to call** |
+| Human teleop | FLUX-mimic-x | 19/23 vs 7/18 | +43.7 pts | [+13.8, +65.0] | 0.008 | **separated** |
 
 The paper states (Sec. 5.1, third bullet; Table 3, arXiv:2612.16633v1) that on the 22 two- and
-three-step tasks every autonomous model drops to 7.9–36.6%, with overlapping intervals on small
-sample counts. The three pairs below are our own reading of the raw `k/n` slice — Fisher exact
-tests, not the paper's calibrated intervals:
+three-step tasks every autonomous model drops to a calibrated `R_p` in the 7.9–36.6% range, with
+overlapping intervals on small sample counts. That range is the calibrated headline, not this
+slice's raw `k/n` range: the autonomous rows here run 0.0–38.9% on the raw rates in the table.
+The three pairs below are our own reading of the raw `k/n` slice — Newcombe
+difference intervals and Fisher exact tests, not the paper's calibrated intervals. The verdict
+follows the Newcombe interval (excludes zero); the Fisher p is printed as a second test statistic:
 
-- FLUX-mimic-x against GPT-6.2 Astra: 7/18 vs 2/8, p = 0.667 — too close to call.
-- FLUX-mimic-x against GPT-6 Astra: 7/18 vs 8/23, p = 1.000 — too close to call.
-  The three involved rows' single-row Clopper–Pearson bounds run 40.9–61.9 points
-  wide, against point gaps of 13.9 and 4.1 points. Those widths
-  bound one policy's own rate, not the difference between two policies; the gaps do not fall
-  inside them.
-- Human teleop against FLUX-mimic-x: 19/23 vs 7/18, p = 0.008 — the only pair
-  that separates in this raw slice. Read the limits below before treating it as a
-  human-over-autonomous result.
+- FLUX-mimic-x against GPT-6.2 Astra: 7/18 vs 2/8, Δ +13.9 pts, Newcombe 95% CI [-24.9, +42.6], Fisher p = 0.667 — too close to call; the interval spans zero.
+- FLUX-mimic-x against GPT-6 Astra: 7/18 vs 8/23, Δ +4.1 pts, Newcombe 95% CI [-23.4, +31.7], Fisher p = 1.000 — too close to call; the interval spans zero.
+- Human teleop against FLUX-mimic-x: 19/23 vs 7/18, Δ +43.7 pts, Newcombe 95% CI [+13.8, +65.0], Fisher p = 0.008 — the only pair that separates
+  in this raw slice. Read the limits below before treating it as a human-over-autonomous result.
 
 ## Limits that must be printed beside those rows
 
@@ -65,7 +63,9 @@ tests, not the paper's calibrated intervals:
   a 2×2 independence test on the raw counts. Each policy ran on a different subset of the 22 tasks
   (n = 18, 8, 23, 23 across the pairs), so there is no matched per-task pairing here and no table
   from which the task-difficulty and session term could be averaged out. A human-over-autonomous
-  reading confounds policy with the draw of tasks and sessions.
+  reading confounds policy with the draw of tasks and sessions. The Newcombe interval likewise
+  treats the two policies' trials as independent; it does not pair by task and cannot remove the
+  task-difficulty term either.
 
 **3. The PDF human-row aggregation rule is undeclared.** Table 3's human teleop row (19/23) does
   not state whether it keeps a per-task mean or the best run per task; the public site's human row
@@ -74,8 +74,9 @@ tests, not the paper's calibrated intervals:
   best-of, 19/23 is selection-inflated; this slice does not assume it is a mean.
 
 **4. These are the raw slice rates, not the calibrated headline.** The paper's `R_p` recalibrates
-  across the whole grid, and its overlapping intervals are posterior Rasch intervals; the bounds
-  here are frequentist Clopper–Pearson count bounds on the raw `k/n`. A reader comparing the two
+  across the whole grid, and its overlapping intervals are posterior Rasch intervals; the row
+  Clopper–Pearson bounds and the Newcombe intervals here are frequentist count statistics on
+  the raw `k/n`. A reader comparing the two
   compares a design-based count to a model quantity, which is the error the companion page
   (`readings/phail-rung-b-audit.md`) records.
 
@@ -84,5 +85,5 @@ tests, not the paper's calibrated intervals:
 The paper says wider multi-step coverage would sharpen the top of the separation without giving the
 number. With per-(policy, task) counts it is a budget computation: the required number of tasks
 follows from the between-task spread of the difference — the computation we ran on a 50-task
-suite and have not yet published, which is why this page quotes no path for it. Without the
-counts, any number quoted here would be an assumption wearing a decimal point.
+suite, published separately in the EEO-Archive findings; this page quotes neither a path nor a
+commit for it. Without the counts, any number quoted here would be an assumption wearing a decimal point.

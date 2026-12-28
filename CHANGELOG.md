@@ -107,16 +107,25 @@ what the reading now states.
    The reading labelled the release's own headline as *"video/world models beat LLMs on multi-step
    tasks"* and read the two FLUX-mimic-x / LLM pairs as the pairs behind it. The paper does not
    make that claim. Sec. 5.1 (third bullet) and Table 3 of arXiv:2612.16633v1 state that on the 22
-   two- and three-step tasks every autonomous model drops to 7.9–36.6%, with overlapping intervals
-   on small samples; that statement is now cited to Sec. 5.1 / Table 3, and the three Fisher pairs
-   are presented as our own reading of the raw `k/n` slice, not the paper's headline. The
+   two- and three-step tasks every autonomous model drops to a calibrated `R_p` in the 7.9–36.6%
+   range, with overlapping intervals on small samples; that range is the calibrated headline, not the
+   raw `k/n` range in the table (autonomous rows run 0.0–38.9%). The statement is cited to
+   Sec. 5.1 / Table 3, and the three pairs are presented as our own reading of the raw `k/n` slice,
+   not the paper's headline. The
    human-teleop pair, p = 0.008, is kept only as a count-level separation in this transcription,
    with the unpaired / unequal-task-set and human-row selection limits printed beside it.
    Two stale figures went out in the same pass, because neither was derived from the rows: the old
    "47 to 62" width range omitted the GPT-6 Astra row's 40.89-point bound, and the old "18-point
-   difference" matched neither observed gap (13.9 and 4.1 points). The width range is now the min/max
-   of the three involved rows' Clopper–Pearson widths, computed in the generator, and the text states
-   these are single-row rate bounds, not intervals for the difference.
+   difference" matched neither observed gap (13.9 and 4.1 points). A single row's Clopper–Pearson
+   width bounds that policy's own rate, not the difference between two policies, so it cannot be
+   printed as an interval for the gap. The difference is now bracketed by a Newcombe hybrid Wilson
+   interval computed in the generator for each pair (two independent proportions). The verdict
+   follows that interval (excludes zero), matching the RoboTwin readout; the Fisher exact p is printed
+   beside it as a second test statistic, not as the driver. Fisher is conservative and the Newcombe
+   interval near-nominal, so under small counts the two can disagree — a p-driven verdict could print
+   "too close to call" for an interval that excludes zero, which is the self-contradiction this rule
+   guards against. On these three pairs the interval spans zero for the two FLUX-mimic-x pairs and
+   excludes it for the human–FLUX pair.
    Facts that come from the author reply (sent 2026-12-28 author local time, six hours behind
    UTC+8; received 2026-12-29, UTC+8), not from the paper text: the paper's
    reported intervals are posterior (the slice's Clopper–Pearson bounds are our own count bounds,
@@ -124,8 +133,11 @@ what the reading now states.
    phail.ai/benchmark/droid has added runs since Table 3 and its human row now keeps the best run
    per task, so it will not match this PDF transcription; the signature and other requests were
    declined and are not acted on here.
-   The page is generated (`tools/phail_audit.py --write`), so the wording changed in the generator and
-   the page was regenerated; `--check` confirms the page and both CSVs match the script.
+   The 50-task budget computation the closing paragraph refers to is published separately in the
+   EEO-Archive findings; the page quotes neither a path nor a commit for it. The page is generated
+   (`tools/phail_audit.py --write`), so the wording changed in the generator and
+   the page was regenerated; the three pairs are also written to `readings/data/phail-pairs.csv`, and
+   `--check` confirms the pages and CSVs match the script.
 
 **A commit id is a citation too, and the rule is a convention, not an inference.** A 7-to-40
 character lowercase-hex token written alone in backticks is treated as a commit id: it must be an

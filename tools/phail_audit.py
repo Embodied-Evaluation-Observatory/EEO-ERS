@@ -42,6 +42,7 @@ SLICE = ROOT / "readings" / "phail-multistep-slice.md"
 DATA = ROOT / "readings" / "data" / "phail-table3-2026-12-10.json"
 CSV_ESS = ROOT / "readings" / "data" / "phail-ess.csv"
 CSV_MS = ROOT / "readings" / "data" / "phail-multistep.csv"
+CSV_PAIRS = ROOT / "readings" / "data" / "phail-pairs.csv"
 
 Z = 1.959963984540054
 
@@ -117,6 +118,29 @@ def fisher_exact(a: int, b: int, c: int, d: int) -> float:
     return min(1.0, total)
 
 
+def wilson_score(k: int, n: int) -> tuple[float, float]:
+    """Wilson score interval for one binomial proportion, at the 95% level in `Z`."""
+    z = Z
+    p = k / n
+    den = 1 + z * z / n
+    center = (p + z * z / (2 * n)) / den
+    half = z / den * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return center - half, center + half
+
+
+def newcombe(ka: int, na: int, kb: int, nb: int) -> tuple[float, float]:
+    """Newcombe hybrid (Wilson) 95% interval for the difference of two independent proportions.
+
+    Bounds pair the opposite-sided Wilson limits, not two normal SEs; returned in points.
+    """
+    pA, pB = ka / na, kb / nb
+    lA, uA = wilson_score(ka, na)
+    lB, uB = wilson_score(kb, nb)
+    lo = pA - pB - math.sqrt((pA - lA) ** 2 + (uB - pB) ** 2)
+    hi = pA - pB + math.sqrt((uA - pA) ** 2 + (pB - lB) ** 2)
+    return lo * 100, hi * 100
+
+
 # --------------------------------------------------------------------------- data
 
 def load() -> dict:
@@ -187,11 +211,16 @@ def comparisons(rows: list[dict]) -> list[dict]:
     for a, b in pairs:
         ra, rb = by[a], by[b]
         p = fisher_exact(ra["ms_k"], ra["ms_n"] - ra["ms_k"], rb["ms_k"], rb["ms_n"] - rb["ms_k"])
+        nc_lo, nc_hi = newcombe(ra["ms_k"], ra["ms_n"], rb["ms_k"], rb["ms_n"])
+        # The verdict follows the difference interval (excludes 0), matching the RoboTwin
+        # readout; the Fisher p is printed alongside as a second statistic, not as the driver.
+        separated = nc_lo > 0 or nc_hi < 0
         out.append({
             "a": a, "b": b, "ka": ra["ms_k"], "na": ra["ms_n"], "kb": rb["ms_k"], "nb": rb["ms_n"],
             "pa": 100.0 * ra["ms_k"] / ra["ms_n"], "pb": 100.0 * rb["ms_k"] / rb["ms_n"],
             "diff": 100.0 * (ra["ms_k"] / ra["ms_n"] - rb["ms_k"] / rb["ms_n"]),
-            "p": p, "verdict": "separated" if p < 0.05 else "too close to call",
+            "nc_lo": nc_lo, "nc_hi": nc_hi,
+            "p": p, "verdict": "separated" if separated else "too close to call",
         })
     return out
 
@@ -318,14 +347,6 @@ def render_slice(doc: dict, rows: list[dict], sl: list[dict], cmps: list[dict]) 
     fn = doc["footnote"]
     widths = [s["width"] for s in sl]
     zero = [s for s in sl if s["k"] == 0][0]
-    w_by = {s["policy"]: s["width"] for s in sl}
-    involved = []
-    for c in cmps[:2]:
-        for pol in (c["a"], c["b"]):
-            if pol not in involved:
-                involved.append(pol)
-    iw = [w_by[p] for p in involved]
-    wmin, wmax = min(iw), max(iw)
     L = []
     A = L.append
 
@@ -334,8 +355,8 @@ def render_slice(doc: dict, rows: list[dict], sl: list[dict], cmps: list[dict]) 
     A("The multi-step column of Table 3 is the only place this release prints raw counts: `k/n` for")
     A(f"two- and three-step tasks, {fn['multi_step_runs']} runs over "
       f"{fn['multi_step_tasks'].split(' ')[0]} live tasks. Everything below is computed from those counts")
-    A("and nothing else — Clopper-Pearson bounds, and Fisher's exact test for three pairs read from the")
-    A("slice.")
+    A("and nothing else — Clopper-Pearson bounds per row, a Newcombe hybrid Wilson interval for each")
+    A("pair's difference, and Fisher's exact test alongside.")
     A("")
     A("## The 13 rows")
     A("")
@@ -353,26 +374,28 @@ def render_slice(doc: dict, rows: list[dict], sl: list[dict], cmps: list[dict]) 
     A("")
     A("## The three comparisons")
     A("")
-    A("| A | B | k/n | difference | Fisher p | verdict |")
-    A("|---|---|---|---|---|---|")
+    A("| A | B | k/n | Δ | Newcombe 95% CI | Fisher p | verdict |")
+    A("|---|---|---|---|---|---|---|")
     for c in cmps:
         A(f"| {c['a']} | {c['b']} | {c['ka']}/{c['na']} vs {c['kb']}/{c['nb']} | {c['diff']:+.1f} pts | "
-          f"{c['p']:.3f} | **{c['verdict']}** |")
+          f"[{c['nc_lo']:+.1f}, {c['nc_hi']:+.1f}] | {c['p']:.3f} | **{c['verdict']}** |")
     A("")
     A("The paper states (Sec. 5.1, third bullet; Table 3, arXiv:2612.16633v1) that on the 22 two- and")
-    A("three-step tasks every autonomous model drops to 7.9–36.6%, with overlapping intervals on small")
-    A("sample counts. The three pairs below are our own reading of the raw `k/n` slice — Fisher exact")
-    A("tests, not the paper's calibrated intervals:")
+    A("three-step tasks every autonomous model drops to a calibrated `R_p` in the 7.9–36.6% range, with")
+    A("overlapping intervals on small sample counts. That range is the calibrated headline, not this")
+    A("slice's raw `k/n` range: the autonomous rows here run 0.0–38.9% on the raw rates in the table.")
+    A("The three pairs below are our own reading of the raw `k/n` slice — Newcombe")
+    A("difference intervals and Fisher exact tests, not the paper's calibrated intervals. The verdict")
+    A("follows the Newcombe interval (excludes zero); the Fisher p is printed as a second test statistic:")
     A("")
-    A(f"- FLUX-mimic-x against GPT-6.2 Astra: 7/18 vs 2/8, p = {cmps[0]['p']:.3f} — too close to call.")
-    A(f"- FLUX-mimic-x against GPT-6 Astra: 7/18 vs 8/23, p = {cmps[1]['p']:.3f} — too close to call.")
-    A(f"  The three involved rows' single-row Clopper–Pearson bounds run {wmin:.1f}–{wmax:.1f} points")
-    A(f"  wide, against point gaps of {cmps[0]['diff']:.1f} and {cmps[1]['diff']:.1f} points. Those widths")
-    A("  bound one policy's own rate, not the difference between two policies; the gaps do not fall")
-    A("  inside them.")
-    A(f"- Human teleop against FLUX-mimic-x: 19/23 vs 7/18, p = {cmps[2]['p']:.3f} — the only pair")
-    A("  that separates in this raw slice. Read the limits below before treating it as a")
-    A("  human-over-autonomous result.")
+    c0, c1, c2 = cmps
+    A(f"- FLUX-mimic-x against GPT-6.2 Astra: 7/18 vs 2/8, Δ {c0['diff']:+.1f} pts, Newcombe 95% CI "
+      f"[{c0['nc_lo']:+.1f}, {c0['nc_hi']:+.1f}], Fisher p = {c0['p']:.3f} — too close to call; the interval spans zero.")
+    A(f"- FLUX-mimic-x against GPT-6 Astra: 7/18 vs 8/23, Δ {c1['diff']:+.1f} pts, Newcombe 95% CI "
+      f"[{c1['nc_lo']:+.1f}, {c1['nc_hi']:+.1f}], Fisher p = {c1['p']:.3f} — too close to call; the interval spans zero.")
+    A(f"- Human teleop against FLUX-mimic-x: 19/23 vs 7/18, Δ {c2['diff']:+.1f} pts, Newcombe 95% CI "
+      f"[{c2['nc_lo']:+.1f}, {c2['nc_hi']:+.1f}], Fisher p = {c2['p']:.3f} — the only pair that separates")
+    A("  in this raw slice. Read the limits below before treating it as a human-over-autonomous result.")
     A("")
     A("## Limits that must be printed beside those rows")
     A("")
@@ -386,7 +409,9 @@ def render_slice(doc: dict, rows: list[dict], sl: list[dict], cmps: list[dict]) 
     A("  a 2×2 independence test on the raw counts. Each policy ran on a different subset of the 22 tasks")
     A("  (n = 18, 8, 23, 23 across the pairs), so there is no matched per-task pairing here and no table")
     A("  from which the task-difficulty and session term could be averaged out. A human-over-autonomous")
-    A("  reading confounds policy with the draw of tasks and sessions.")
+    A("  reading confounds policy with the draw of tasks and sessions. The Newcombe interval likewise")
+    A("  treats the two policies' trials as independent; it does not pair by task and cannot remove the")
+    A("  task-difficulty term either.")
     A("")
     A("**3. The PDF human-row aggregation rule is undeclared.** Table 3's human teleop row (19/23) does")
     A("  not state whether it keeps a per-task mean or the best run per task; the public site's human row")
@@ -395,8 +420,9 @@ def render_slice(doc: dict, rows: list[dict], sl: list[dict], cmps: list[dict]) 
     A("  best-of, 19/23 is selection-inflated; this slice does not assume it is a mean.")
     A("")
     A("**4. These are the raw slice rates, not the calibrated headline.** The paper's `R_p` recalibrates")
-    A("  across the whole grid, and its overlapping intervals are posterior Rasch intervals; the bounds")
-    A("  here are frequentist Clopper–Pearson count bounds on the raw `k/n`. A reader comparing the two")
+    A("  across the whole grid, and its overlapping intervals are posterior Rasch intervals; the row")
+    A("  Clopper–Pearson bounds and the Newcombe intervals here are frequentist count statistics on")
+    A("  the raw `k/n`. A reader comparing the two")
     A("  compares a design-based count to a model quantity, which is the error the companion page")
     A("  (`readings/phail-rung-b-audit.md`) records.")
     A("")
@@ -405,8 +431,8 @@ def render_slice(doc: dict, rows: list[dict], sl: list[dict], cmps: list[dict]) 
     A("The paper says wider multi-step coverage would sharpen the top of the separation without giving the")
     A("number. With per-(policy, task) counts it is a budget computation: the required number of tasks")
     A("follows from the between-task spread of the difference — the computation we ran on a 50-task")
-    A("suite and have not yet published, which is why this page quotes no path for it. Without the")
-    A("counts, any number quoted here would be an assumption wearing a decimal point.")
+    A("suite, published separately in the EEO-Archive findings; this page quotes neither a path nor a")
+    A("commit for it. Without the counts, any number quoted here would be an assumption wearing a decimal point.")
     A("")
     return "\n".join(L).rstrip("\n") + "\n"
 
@@ -437,7 +463,12 @@ def build():
     ms_csv = csv_of(["policy", "k", "n", "raw_pct", "ci_lo", "ci_hi", "width_pts"],
                     [[s["policy"], s["k"], s["n"], f'{s["raw"]:.1f}', f'{s["lo"]:.2f}', f'{s["hi"]:.2f}',
                       f'{s["width"]:.2f}'] for s in sl])
-    return audit, page, ess_csv, ms_csv
+    pairs_csv = csv_of(["policy_a", "policy_b", "ka", "na", "kb", "nb", "diff_pts",
+                        "newcombe_lo", "newcombe_hi", "fisher_p", "verdict"],
+                       [[c["a"], c["b"], c["ka"], c["na"], c["kb"], c["nb"], f'{c["diff"]:.1f}',
+                         f'{c["nc_lo"]:.2f}', f'{c["nc_hi"]:.2f}', f'{c["p"]:.3f}', c["verdict"]]
+                        for c in cmps])
+    return audit, page, ess_csv, ms_csv, pairs_csv
 
 
 def main() -> int:
@@ -445,8 +476,8 @@ def main() -> int:
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    audit, page, ess_csv, ms_csv = build()
-    files = {AUDIT: audit, SLICE: page, CSV_ESS: ess_csv, CSV_MS: ms_csv}
+    audit, page, ess_csv, ms_csv, pairs_csv = build()
+    files = {AUDIT: audit, SLICE: page, CSV_ESS: ess_csv, CSV_MS: ms_csv, CSV_PAIRS: pairs_csv}
     if args.write:
         for path, text in files.items():
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -459,7 +490,7 @@ def main() -> int:
         if bad:
             print("out of date: " + ", ".join(bad), file=sys.stderr)
             return 1
-        print("both audit pages and both CSVs match the script")
+        print("the audit pages and CSVs match the script")
         return 0
     print(audit)
     return 0

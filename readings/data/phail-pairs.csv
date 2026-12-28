@@ -1,0 +1,4 @@
+policy_a,policy_b,ka,na,kb,nb,diff_pts,newcombe_lo,newcombe_hi,fisher_p,verdict
+FLUX-mimic-x,GPT-6.2 Astra,7,18,2,8,13.9,-24.92,42.60,0.667,too close to call
+FLUX-mimic-x,GPT-6 Astra,7,18,8,23,4.1,-23.44,31.69,1.000,too close to call
+Human teleop,FLUX-mimic-x,19,23,7,18,43.7,13.79,65.02,0.008,separated
