@@ -1,6 +1,6 @@
 # EEO-ERS — Reporting Standard for Real-Robot VLA Benchmarks
 
-**Status: released, 1.0.1** on 2026-12-26 · the draft series is closed, and 1.0.0 changes no clause, rule, schema or acceptance set · deposited: 1.0.0, DOI 10.5281/zenodo.25611959 · deposited: 1.0.1, DOI 10.5281/zenodo.25683788· before it 0.11.0-draft, DOI 10.5281/zenodo.25541158 (concept 10.5281/zenodo.24982254); before it 0.10.2-draft, DOI 10.5281/zenodo.25524946, 0.10.1-draft, DOI 10.5281/zenodo.25508145, and 0.10.0-draft, DOI 10.5281/zenodo.25322878. 0.10.2 is a normative change — ERS-13 computes its bounds at the effective size — so a report that printed them at the operation count conforms to 0.10.1. 0.11.0 is a minor version: the schema is closed by rule, so fifteen objects no longer accept keys the standard does not name; the impacted objects and a probe for each are in `spec/closure-impact.md`, and no recomputed number moves.
+**Status: released, 1.0.2** on 2026-12-29 · the draft series is closed, and 1.0.0 changes no clause, rule, schema or acceptance set · deposited: 1.0.0, DOI 10.5281/zenodo.25611959 · deposit pending for 1.0.2: the version DOI is recorded in `registry.md` by the deposit commit, and until then a report should cite the release as 1.0.2 without a DOI· deposited: 1.0.1, DOI 10.5281/zenodo.25683788· before it 0.11.0-draft, DOI 10.5281/zenodo.25541158 (concept 10.5281/zenodo.24982254); before it 0.10.2-draft, DOI 10.5281/zenodo.25524946, 0.10.1-draft, DOI 10.5281/zenodo.25508145, and 0.10.0-draft, DOI 10.5281/zenodo.25322878. 0.10.2 is a normative change — ERS-13 computes its bounds at the effective size — so a report that printed them at the operation count conforms to 0.10.1. 0.11.0 is a minor version: the schema is closed by rule, so fifteen objects no longer accept keys the standard does not name; the impacted objects and a probe for each are in `spec/closure-impact.md`, and no recomputed number moves.
 
 A benchmark reports a number of trials. A reader supplies a binomial standard error. Both
 are usually wrong: the trials nest, the nesting is not published, and the standard error
@@ -148,7 +148,7 @@ Two licences, two files, because the two things being licensed are different:
 - **Code** (`tools/`, `tests/`): Apache-2.0 — see `LICENSE-APACHE-2.0.txt`.
 
 Attribution should name the standard and its version, e.g. "reported under EEO-ERS
-1.0.1 (CC BY 4.0)".
+1.0.2 (CC BY 4.0)".
 
 ## Citation
 
@@ -156,8 +156,8 @@ Attribution should name the standard and its version, e.g. "reported under EEO-E
 whole, and the version DOI for the bytes you followed:
 
 > Embodied Evaluation Observatory. *EEO-ERS: Reporting Standard for Real-Robot VLA
-> Benchmarks*, version 1.0.1, 2026. https://doi.org/10.5281/zenodo.24982254
-> (concept DOI; version DOI: https://doi.org/10.5281/zenodo.25683788).
+> Benchmarks*, version 1.0.2, 2026. https://doi.org/10.5281/zenodo.24982254
+> (concept DOI; the 1.0.2 version DOI will be recorded in `registry.md` when the deposit lands).
 > github.com/Embodied-Evaluation-Observatory/EEO-ERS
 
 Companion rationale: *From Trial Counts to Evidence: Effective Sample Sizes and a

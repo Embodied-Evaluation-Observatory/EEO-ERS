@@ -9,7 +9,7 @@
     }
   ],
   "license": "cc-by-4.0",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "keywords": [
     "benchmark reporting",
     "effective sample size",
@@ -18,11 +18,11 @@
     "robot learning",
     "evaluation methodology"
   ],
-  "notes": "Released 1.0.1. Where this standard and its companion rationale paper differ, the standard governs.",
+  "notes": "Released 1.0.2. Where this standard and its companion rationale paper differ, the standard governs.",
   "related_identifiers": [
     {
       "relation": "isIdenticalTo",
-      "identifier": "https://github.com/Embodied-Evaluation-Observatory/EEO-ERS/releases/tag/v1.0.1",
+      "identifier": "https://github.com/Embodied-Evaluation-Observatory/EEO-ERS/releases/tag/v1.0.2",
       "scheme": "url",
       "resource_type": "software"
     },

@@ -5,7 +5,7 @@ citing `ERS-2` can find every change that clause ever had. The 0.9 series is a d
 amendments are made in place only while the series is draft, and each one is recorded here
 against its clause.
 
-## Unreleased — where a correction is recorded, and three mislabelled exhibits in 1.0.1
+## 1.0.2, 2026-12-29 — where a correction is recorded, and three mislabelled exhibits in 1.0.1
 
 **A defect is filed by what it is a defect in, and both files are permanent.** A defect on the
 normative surface — a clause, `clauses.json`, the schema, the validator, a rung's reachability — takes
@@ -17,7 +17,7 @@ and neither is retracted by being corrected. Issue #3 set the precedent (accepte
 defect, answered, not numbered); this entry applies it to a file we shipped ourselves, and writes the
 criterion down so the next case does not need a ruling.
 
-**Class: patch — the next version is 1.0.2, and it moves a tool and a document, not a clause.** No
+**Class: patch — this release 1.0.2 moves a tool and a document, not a clause.** No
 clause, threshold, schema field, validator rule, fixture verdict or acceptance-set row changes.
 Against the deposited 1.0.1, measured rather than asserted:
 
