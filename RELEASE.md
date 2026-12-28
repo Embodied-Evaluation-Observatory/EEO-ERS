@@ -97,6 +97,16 @@ and `MANIFEST.json` are all generated, so a clean tree after regeneration is the
 that the published list and the measured delta are the same object — ERS-0 §0.8 asks for
 exactly that, and a hand-written impact list is what the generator replaces.
 
+**MANIFEST between cuts.** A reading-level correction in the `## Unreleased` entry is still a
+working-tree change: regenerate `MANIFEST.json` so its hashes match the current tree
+(`gen_manifest.py --write`, then `--check`), but leave `version` and `status` at the last released
+version. Both fields are read off `VERSION`; they move only at the cut, when `VERSION` bumps and the
+manifest is regenerated with the new version. The previous deposited archive is immutable: it keeps
+the manifest it was deposited with, and the main-tree manifest describing the pre-cut tree is not a
+claim that the deposited bytes changed. A tree that holds the next release's reading corrections
+while its `version` still names the prior release is the normal between-releases state, not a
+modified release.
+
 The gate is also the check the release class leans on. A **patch** needs a verification surface
 identical to the version it patches — the schema with annotations stripped, byte for byte, and
 an unchanged `tools/validate.py`; the corpus replay is carried as evidence and is not what makes

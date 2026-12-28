@@ -2,8 +2,8 @@
 
 The multi-step column of Table 3 is the only place this release prints raw counts: `k/n` for
 two- and three-step tasks, 317 runs over 22 live tasks. Everything below is computed from those counts
-and nothing else — Clopper-Pearson bounds, and Fisher's exact test for the three pairs the paper's
-headline rests on.
+and nothing else — Clopper-Pearson bounds, and Fisher's exact test for three pairs read from the
+slice.
 
 ## The 13 rows
 
@@ -38,17 +38,22 @@ are printed so neither is quoted as 'the' bound.
 | FLUX-mimic-x | GPT-6 Astra | 7/18 vs 8/23 | +4.1 pts | 1.000 | **too close to call** |
 | Human teleop | FLUX-mimic-x | 19/23 vs 7/18 | +43.7 pts | 0.008 | **separated** |
 
-Read as pairs, that is the state of the release's own headline:
+The paper states (Sec. 5.1, third bullet; Table 3, arXiv:2612.16633v1) that on the 22 two- and
+three-step tasks every autonomous model drops to 7.9–36.6%, with overlapping intervals on small
+sample counts. The three pairs below are our own reading of the raw `k/n` slice — Fisher exact
+tests, not the paper's calibrated intervals:
 
-- *video/world models beat LLMs on multi-step tasks* — the two pairs behind it do not separate:
-  FLUX-mimic-x 7/18 against GPT-6.2 Astra 2/8 is p = 0.667, and against GPT-6 Astra
-  8/23 it is p = 1.000. A 18-point difference in point estimates sits inside a
-  bound that is 47 to 62 points wide.
-- *human teleoperation is ahead of the strongest autonomous system* — that one separates:
-  p = 0.008. It is the only one of the three that does, and it is the comparison the
-  paper does not headline.
+- FLUX-mimic-x against GPT-6.2 Astra: 7/18 vs 2/8, p = 0.667 — too close to call.
+- FLUX-mimic-x against GPT-6 Astra: 7/18 vs 8/23, p = 1.000 — too close to call.
+  The three involved rows' single-row Clopper–Pearson bounds run 40.9–61.9 points
+  wide, against point gaps of 13.9 and 4.1 points. Those widths
+  bound one policy's own rate, not the difference between two policies; the gaps do not fall
+  inside them.
+- Human teleop against FLUX-mimic-x: 19/23 vs 7/18, p = 0.008 — the only pair
+  that separates in this raw slice. Read the limits below before treating it as a
+  human-over-autonomous result.
 
-## Two limits that must be printed beside those rows
+## Limits that must be printed beside those rows
 
 **1. The task is the cluster, and these bounds treat trials as independent.** The slice spans
   22 tasks; 317 runs spread over them means
@@ -56,9 +61,22 @@ Read as pairs, that is the state of the release's own headline:
   computed — only asserted as a direction: the true intervals are wider than the ones above, and
   the two `too close to call` verdicts can only get harder to overturn.
 
-**2. These are the raw slice rates, not the calibrated headline.** The paper's `R_p` recalibrates
-  across the whole grid; the raw counts are what it prints. A reader comparing the two is comparing
-  a design-based count to a model quantity, which is the error the companion page
+**2. Unpaired, over unequal task sets; the policy–task term cannot be removed.** Fisher's test is
+  a 2×2 independence test on the raw counts. Each policy ran on a different subset of the 22 tasks
+  (n = 18, 8, 23, 23 across the pairs), so there is no matched per-task pairing here and no table
+  from which the task-difficulty and session term could be averaged out. A human-over-autonomous
+  reading confounds policy with the draw of tasks and sessions.
+
+**3. The PDF human-row aggregation rule is undeclared.** Table 3's human teleop row (19/23) does
+  not state whether it keeps a per-task mean or the best run per task; the public site's human row
+  now uses the best run per task (author correspondence, sent 2026-12-28 author local time;
+  received 2026-12-29, UTC+8). If the PDF row is likewise
+  best-of, 19/23 is selection-inflated; this slice does not assume it is a mean.
+
+**4. These are the raw slice rates, not the calibrated headline.** The paper's `R_p` recalibrates
+  across the whole grid, and its overlapping intervals are posterior Rasch intervals; the bounds
+  here are frequentist Clopper–Pearson count bounds on the raw `k/n`. A reader comparing the two
+  compares a design-based count to a model quantity, which is the error the companion page
   (`readings/phail-rung-b-audit.md`) records.
 
 ## What it would take to sharpen this

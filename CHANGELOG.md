@@ -103,6 +103,30 @@ what the reading now states.
    (Δ +1.7, [−4.1, +7.5]); the near-coin-flip agreement is the expected null signature and is
    recorded as unresolved, not as a directional finding.
 
+8. **PhAIL slice headline: a claim the paper does not make, and two stale figures it carried.**
+   The reading labelled the release's own headline as *"video/world models beat LLMs on multi-step
+   tasks"* and read the two FLUX-mimic-x / LLM pairs as the pairs behind it. The paper does not
+   make that claim. Sec. 5.1 (third bullet) and Table 3 of arXiv:2612.16633v1 state that on the 22
+   two- and three-step tasks every autonomous model drops to 7.9–36.6%, with overlapping intervals
+   on small samples; that statement is now cited to Sec. 5.1 / Table 3, and the three Fisher pairs
+   are presented as our own reading of the raw `k/n` slice, not the paper's headline. The
+   human-teleop pair, p = 0.008, is kept only as a count-level separation in this transcription,
+   with the unpaired / unequal-task-set and human-row selection limits printed beside it.
+   Two stale figures went out in the same pass, because neither was derived from the rows: the old
+   "47 to 62" width range omitted the GPT-6 Astra row's 40.89-point bound, and the old "18-point
+   difference" matched neither observed gap (13.9 and 4.1 points). The width range is now the min/max
+   of the three involved rows' Clopper–Pearson widths, computed in the generator, and the text states
+   these are single-row rate bounds, not intervals for the difference.
+   Facts that come from the author reply (sent 2026-12-28 author local time, six hours behind
+   UTC+8; received 2026-12-29, UTC+8), not from the paper text: the paper's
+   reported intervals are posterior (the slice's Clopper–Pearson bounds are our own count bounds,
+   already separated from the calibrated `R_p` headline on the companion page); the live table at
+   phail.ai/benchmark/droid has added runs since Table 3 and its human row now keeps the best run
+   per task, so it will not match this PDF transcription; the signature and other requests were
+   declined and are not acted on here.
+   The page is generated (`tools/phail_audit.py --write`), so the wording changed in the generator and
+   the page was regenerated; `--check` confirms the page and both CSVs match the script.
+
 **A commit id is a citation too, and the rule is a convention, not an inference.** A 7-to-40
 character lowercase-hex token written alone in backticks is treated as a commit id: it must be an
 object in this clone and an ancestor of `HEAD`, because a commit reachable from no branch is the same

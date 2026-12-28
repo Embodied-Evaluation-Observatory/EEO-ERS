@@ -19,8 +19,8 @@ input the clause admits is. That is an attack on ERS, not on the release, and it
 (`readings/phail-rung-b-clause-defect.md`).
 
 The second page exists because the multi-step column is the only place in the release where raw
-counts are printed. It bounds each row exactly, compares the three pairs the paper's own headline
-rests on, and prints the two limitations that make the bounds optimistic.
+counts are printed. It bounds each row exactly, compares three pairs read from the slice, and
+prints the limitations that make the bounds optimistic.
 
 Nothing here ranks a policy. The pages print intervals, differences, and what a reader would have to
 accept to read them as more.
@@ -318,6 +318,14 @@ def render_slice(doc: dict, rows: list[dict], sl: list[dict], cmps: list[dict]) 
     fn = doc["footnote"]
     widths = [s["width"] for s in sl]
     zero = [s for s in sl if s["k"] == 0][0]
+    w_by = {s["policy"]: s["width"] for s in sl}
+    involved = []
+    for c in cmps[:2]:
+        for pol in (c["a"], c["b"]):
+            if pol not in involved:
+                involved.append(pol)
+    iw = [w_by[p] for p in involved]
+    wmin, wmax = min(iw), max(iw)
     L = []
     A = L.append
 
@@ -326,8 +334,8 @@ def render_slice(doc: dict, rows: list[dict], sl: list[dict], cmps: list[dict]) 
     A("The multi-step column of Table 3 is the only place this release prints raw counts: `k/n` for")
     A(f"two- and three-step tasks, {fn['multi_step_runs']} runs over "
       f"{fn['multi_step_tasks'].split(' ')[0]} live tasks. Everything below is computed from those counts")
-    A("and nothing else — Clopper-Pearson bounds, and Fisher's exact test for the three pairs the paper's")
-    A("headline rests on.")
+    A("and nothing else — Clopper-Pearson bounds, and Fisher's exact test for three pairs read from the")
+    A("slice.")
     A("")
     A("## The 13 rows")
     A("")
@@ -351,17 +359,22 @@ def render_slice(doc: dict, rows: list[dict], sl: list[dict], cmps: list[dict]) 
         A(f"| {c['a']} | {c['b']} | {c['ka']}/{c['na']} vs {c['kb']}/{c['nb']} | {c['diff']:+.1f} pts | "
           f"{c['p']:.3f} | **{c['verdict']}** |")
     A("")
-    A("Read as pairs, that is the state of the release's own headline:")
+    A("The paper states (Sec. 5.1, third bullet; Table 3, arXiv:2612.16633v1) that on the 22 two- and")
+    A("three-step tasks every autonomous model drops to 7.9–36.6%, with overlapping intervals on small")
+    A("sample counts. The three pairs below are our own reading of the raw `k/n` slice — Fisher exact")
+    A("tests, not the paper's calibrated intervals:")
     A("")
-    A("- *video/world models beat LLMs on multi-step tasks* — the two pairs behind it do not separate:")
-    A(f"  FLUX-mimic-x 7/18 against GPT-6.2 Astra 2/8 is p = {cmps[0]['p']:.3f}, and against GPT-6 Astra")
-    A(f"  8/23 it is p = {cmps[1]['p']:.3f}. A 18-point difference in point estimates sits inside a")
-    A("  bound that is 47 to 62 points wide.")
-    A(f"- *human teleoperation is ahead of the strongest autonomous system* — that one separates:")
-    A(f"  p = {cmps[2]['p']:.3f}. It is the only one of the three that does, and it is the comparison the")
-    A("  paper does not headline.")
+    A(f"- FLUX-mimic-x against GPT-6.2 Astra: 7/18 vs 2/8, p = {cmps[0]['p']:.3f} — too close to call.")
+    A(f"- FLUX-mimic-x against GPT-6 Astra: 7/18 vs 8/23, p = {cmps[1]['p']:.3f} — too close to call.")
+    A(f"  The three involved rows' single-row Clopper–Pearson bounds run {wmin:.1f}–{wmax:.1f} points")
+    A(f"  wide, against point gaps of {cmps[0]['diff']:.1f} and {cmps[1]['diff']:.1f} points. Those widths")
+    A("  bound one policy's own rate, not the difference between two policies; the gaps do not fall")
+    A("  inside them.")
+    A(f"- Human teleop against FLUX-mimic-x: 19/23 vs 7/18, p = {cmps[2]['p']:.3f} — the only pair")
+    A("  that separates in this raw slice. Read the limits below before treating it as a")
+    A("  human-over-autonomous result.")
     A("")
-    A("## Two limits that must be printed beside those rows")
+    A("## Limits that must be printed beside those rows")
     A("")
     A("**1. The task is the cluster, and these bounds treat trials as independent.** The slice spans")
     A(f"  {fn['multi_step_tasks'].split(' ')[0]} tasks; {fn['multi_step_runs']} runs spread over them means")
@@ -369,9 +382,22 @@ def render_slice(doc: dict, rows: list[dict], sl: list[dict], cmps: list[dict]) 
     A("  computed — only asserted as a direction: the true intervals are wider than the ones above, and")
     A("  the two `too close to call` verdicts can only get harder to overturn.")
     A("")
-    A("**2. These are the raw slice rates, not the calibrated headline.** The paper's `R_p` recalibrates")
-    A("  across the whole grid; the raw counts are what it prints. A reader comparing the two is comparing")
-    A("  a design-based count to a model quantity, which is the error the companion page")
+    A("**2. Unpaired, over unequal task sets; the policy–task term cannot be removed.** Fisher's test is")
+    A("  a 2×2 independence test on the raw counts. Each policy ran on a different subset of the 22 tasks")
+    A("  (n = 18, 8, 23, 23 across the pairs), so there is no matched per-task pairing here and no table")
+    A("  from which the task-difficulty and session term could be averaged out. A human-over-autonomous")
+    A("  reading confounds policy with the draw of tasks and sessions.")
+    A("")
+    A("**3. The PDF human-row aggregation rule is undeclared.** Table 3's human teleop row (19/23) does")
+    A("  not state whether it keeps a per-task mean or the best run per task; the public site's human row")
+    A("  now uses the best run per task (author correspondence, sent 2026-12-28 author local time;")
+    A("  received 2026-12-29, UTC+8). If the PDF row is likewise")
+    A("  best-of, 19/23 is selection-inflated; this slice does not assume it is a mean.")
+    A("")
+    A("**4. These are the raw slice rates, not the calibrated headline.** The paper's `R_p` recalibrates")
+    A("  across the whole grid, and its overlapping intervals are posterior Rasch intervals; the bounds")
+    A("  here are frequentist Clopper–Pearson count bounds on the raw `k/n`. A reader comparing the two")
+    A("  compares a design-based count to a model quantity, which is the error the companion page")
     A("  (`readings/phail-rung-b-audit.md`) records.")
     A("")
     A("## What it would take to sharpen this")
